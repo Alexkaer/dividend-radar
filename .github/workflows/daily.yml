@@ -56,8 +56,10 @@ jobs:
           node --check strategy.js
           node --check strategy-live.js
           node --check strategy-ranking.js
+          node --check bfl.js
           node scripts/test_strategy_ranking.cjs
           node scripts/test_strategy_live.cjs
+          node scripts/test_bfl.cjs
           python scripts/test_strategy.py
           node scripts/test_strategy_crypto.cjs
       - name: Refresh complete market data
@@ -135,6 +137,7 @@ jobs:
           cp data/industry-codes.json data/dividend-base.json _site/data/
           cp index.html style.css app.js share.js live-data.js market.html market.css market.js hardware.html hardware.css hardware.js hardware-metrics.js visitor-count.js dialog-dismiss.js _site/
           cp leaders.html leaders.css leaders.js _site/
+          cp bfl.html bfl.css bfl.js _site/
           cp data/leaders.json _site/data/
           cp strategy.html strategy.css strategy.js strategy-live.js strategy-ranking.js _site/
           cp data/stocks.json data/market.json data/hardware.json data/hardware-universe.json _site/data/
