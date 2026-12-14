@@ -1,0 +1,81 @@
+import datetime as dt
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import leader_sources as feeds
+import update_leaders as strategy
+
+
+class LeaderTests(unittest.TestCase):
+    def test_board(self):
+        for code in ('300001', '688001', '920001', '200001'):
+            self.assertFalse(strategy.eligible(code, '普通'))
+        for name in ('*ST测试', '退市测试', 'ST测试', 'Ｎ退'):
+            self.assertFalse(strategy.eligible('600000', name))
+        self.assertTrue(strategy.eligible('002001', '普通'))
+
+    def test_touch_and_hold(self):
+        prices = list(range(10, 31))
+        touch = strategy.technicals(prices, 25)
+        self.assertTrue(touch['trend'])
+        self.assertEqual([s['ma'] for s in touch['signals']], [5, 10])
+        self.assertFalse(strategy.technicals(prices, 29)['signals'])
+        stable = strategy.technicals(list(range(100, 121)), 119.8)
+        self.assertEqual(stable['signals'][0]['kind'], '站稳')
+        self.assertFalse(strategy.technicals(prices[::-1], 9)['trend'])
+        reclaim = strategy.technicals(prices[:-2] + [24, 30], 23)
+        self.assertEqual(reclaim['signals'][0]['kind'], '收复')
+        self.assertFalse(strategy.technicals(prices[:-1] + [20], 19)['signals'])
+
+    def test_rank_before_popularity(self):
+        members = [('60000' + str(i), '普通', '算力+算力') for i in range(3)]
+        pools = {f'2026-01-0{i}': (members[:i], feeds.THS) for i in range(1, 4)}
+        hits, leaders, themes, _ = strategy.sectors(pools)
+        self.assertEqual(len(hits['600000']), 3)
+        self.assertEqual(themes[0]['count'], 6)
+        self.assertEqual(leaders['600001'][0]['rank'], 2)
+        self.assertNotIn('600002', leaders)
+        self.assertFalse(strategy.sectors({'2026-01-01': (members[:1], feeds.EM)})[1])
+
+    @patch('leader_sources.request')
+    def test_incomplete_flow_switches_without_mixing(self, request):
+        days = [f'2026-01-0{i}' for i in range(1, 6)]
+        request.side_effect = [
+            {'data': {'code': '600001', 'klines': [day + ',999' for day in days[:-1]]}},
+            [dict(opendate=d, r0_net='30', r1_net='-10') for d in days]]
+        self.assertEqual(feeds.main_flow('600001', days), (100, feeds.SINA))
+        request.side_effect = OSError('offline')
+        with self.assertRaises(ValueError):
+            feeds.main_flow('600001', days)
+
+    @patch('leader_sources.request')
+    def test_no_duplicate_institution_totals(self, request):
+        days = ['2026-01-09']
+        request.return_value = {'result': {'count': 3, 'data': [
+            dict(TRADE_DATE=days[0], SECURITY_CODE='600001', NET_BUY_AMT=n)
+            for n in (-10, 42, 42)]}}
+        self.assertEqual(feeds.institutions(days)[0]['600001']['net'], 42)
+
+    @patch('leader_sources.request')
+    def test_stale_calendar_switches(self, request):
+        today = dt.date(2026, 12, 14)
+        days = [(today - dt.timedelta(days=i)).isoformat() for i in reversed(range(22))]
+        request.side_effect = [
+            {'data': {'sh000001': {'day': [[d, 1, 1, 1, 1, 1] for d in days[:-1]]}}},
+            [{'day': d} for d in days]]
+        self.assertEqual(feeds.daily(today=today), (days[-21:], feeds.SINA))
+
+    def test_preserve_newer_snapshot(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'snapshot.json'
+            strategy.publish({'asOf': '2026-12-14'}, path)
+            with self.assertRaises(ValueError):
+                strategy.publish({'asOf': '2026-12-11'}, path)
+            self.assertEqual(json.loads(path.read_text())['asOf'], '2026-12-14')
+
+
+if __name__ == '__main__':
+    unittest.main()
