@@ -183,27 +183,37 @@
   async function sectors(dates, seed) {
     const names = await get('./data/industry-codes.json');
     const compact = dates.slice(-6).map(d=>d.replaceAll('-',''));
+    let cached = 0;
     const rows = await pool(Object.keys(names), async code => {
       const symbol = 'bk_' + code;
-      const current = (await ths(symbol + '/00/today.js'))[symbol];
-      if (current[1] !== compact[5] || !(+current[11] > 0)) throw Error();
       let prior = new Map(seed?.history?.[code]);
+      let close;
+      try {
+        const current = (await ths(symbol + '/00/today.js'))[symbol];
+        if (current[1] !== compact[5] || !(+current[11] > 0)) throw Error();
+        close = +current[11];
+      } catch {
+        close = prior.get(compact[5]);
+        if (!(close > 0)) return null;
+        cached++;
+      }
       if (!compact.slice(0,5).every(d => prior.get(d)>0) || seed?.intraday && seed.items[0].endDate !== dates.at(-1)) {
-        const {data} = await ths(symbol + '/00/last.js');
+        const {data} = await ths(symbol + '/00/last.js').catch(()=>({data:''}));
         prior = new Map(data.split(';').map(line=>line.split(',')).filter(r=>+r[5]>0).map(r=>[r[0],+r[4]]));
       }
-      prior.set(compact[5], +current[11]);
-      if (compact.some(d => !(prior.get(d)>0))) throw Error();
+      prior.set(compact[5], close);
+      if (compact.some(d => !(prior.get(d)>0))) return null;
       return {code,name:names[code],startDate:dates.at(-6),priorDate:dates.at(-2),endDate:dates.at(-1),
-        change:(+current[11]/prior.get(compact[4])-1)*100,
-        fiveDayChange:(+current[11]/prior.get(compact[0])-1)*100,history:compact.map(d=>[d,prior.get(d)])};
+        change:(close/prior.get(compact[4])-1)*100,
+        fiveDayChange:(close/prior.get(compact[0])-1)*100,history:compact.map(d=>[d,prior.get(d)])};
     }, 3);
-    if (rows.length < 15) throw Error();
-    const history = Object.fromEntries(rows.map(r=>[r.code,r.history]));
-    const ordered = rows.map(({history,...row})=>row);
+    const valid = rows.filter(Boolean);
+    if (valid.length < Object.keys(names).length * .9 || cached === valid.length) throw Error();
+    const history = Object.fromEntries(valid.map(r=>[r.code,r.history]));
+    const ordered = valid.map(({history,...row})=>row);
     const items = [...ordered].sort((a,b)=>b.fiveDayChange-a.fiveDayChange).slice(0,15);
     const todayItems = ordered.sort((a,b)=>b.change-a.change).slice(0,15).map(r=>({...r,startDate:r.priorDate}));
-    return {provider:'ths',history,items,todayItems,universe:rows.length,scope:'同花顺行业指数，按最新点位和同一交易日窗口计算。'};
+    return {provider:'ths',history,items,todayItems,universe:valid.length, cached, missing:rows.length-valid.length,scope:'同花顺行业指数，按最新点位和同一交易日窗口计算。'};
   }
 
   async function refresh(seed, progress) {
@@ -224,6 +234,7 @@
       }).catch(()=>retain('行业榜',seed?.sectors))
     ]);
     if (!v || !s) throw Error('成交额或行业榜暂不可用');
+    if (s.cached || s.missing) warnings.push('行业榜中 ' + s.cached + ' 个沿用当日数据，' + s.missing + ' 个缺失');
     const previous = seed?.asOf === date ? seed : null;
     const counts = b || previous?.breadth || {total:0,up:null,down:null,flat:null,advanceShare:null};
     const poolData = l || previous?.limits || {up:null,down:null,scope:'涨跌停数据待核验'};
