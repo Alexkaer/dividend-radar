@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {screenLeaders, positionPlan, allocatePositions, DEFAULT_RISK} = require('../leaders.js');
+const {screenLeaders, positionPlan, allocatePositions, marketRegime, DEFAULT_RISK} = require('../leaders.js');
 const options = {rank: 20, hits: 3, leader: 2, ma: 0, flow: 5e7, mode: 'either'};
 const base = {rank: 1, hits: [1,2,3], leaders: [{rank: 2}], signals: [{ma: 10}],
   trend: true, flow: 5e7, institution: null};
@@ -69,9 +69,48 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   assert.equal(bullPlan.stop, 13.01);
   assert.ok(bullPlan.shares > 0 && bullPlan.actualLoss <= 1000);
 
+  // 20% single-stock cap + 10% trial + 10% confirm-add split (price 10, 60% winRate, full Kelly 40% -> capped to 20%)
+  const staged = positionPlan(
+    {...sample, price: 10, averages: [9.8, 9.5, 9.0], recentHigh: 12},
+    {...DEFAULT_RISK, winRate: 60, kellyFactor: 1, maxSinglePct: 20, targetMode: '2'}
+  );
+  assert.equal(staged.shares, 2000);
+  assert.equal(staged.trialShares, 1000); // 10% trial
+  assert.equal(staged.addShares, 1000);   // +10% confirm add
+  assert.equal(staged.constraint, '单只上限 20% 生效');
+
+  // Market regime gates: strong (>=55) 100% + add; neutral (45-54) 60% no add; weak (<45) 20% no add
+  assert.deepEqual(
+    (({maxTotalPct, allowAdd}) => ({maxTotalPct, allowAdd}))(marketRegime({asOf: '2026-12-14', sentiment: {score: 72, label: '偏强'}}, '2026-12-14', 'auto')),
+    {maxTotalPct: 1, allowAdd: true}
+  );
+  assert.deepEqual(
+    (({maxTotalPct, allowAdd}) => ({maxTotalPct, allowAdd}))(marketRegime({asOf: '2026-12-14', sentiment: {score: 50, label: '分歧'}}, '2026-12-14', 'auto')),
+    {maxTotalPct: 0.6, allowAdd: false}
+  );
+  assert.deepEqual(
+    (({maxTotalPct, allowAdd}) => ({maxTotalPct, allowAdd}))(marketRegime({asOf: '2026-12-14', sentiment: {score: 30, label: '偏弱'}}, '2026-12-14', 'auto')),
+    {maxTotalPct: 0.2, allowAdd: false}
+  );
+
+  // Same-theme correlation cap (<= 40% across 3 stocks in the same theme, each capped at 20% -> 60% scaled to 40%)
+  const sameTheme = Array.from({length: 3}, () => ({
+    ...sample, price: 10, averages: [9.8, 9.5, 9.0], recentHigh: 16, leaders: [{name: '算力', rank: 1}]
+  }));
+  const themeAllocated = allocatePositions(sameTheme, {...DEFAULT_RISK, winRate: 60, kellyFactor: 1, maxSinglePct: 20, maxThemePct: 40, targetMode: '3'});
+  assert.ok(themeAllocated.reduce((s, p) => s + p.amount, 0) <= 40000);
+  assert.ok(themeAllocated.every(p => p.scaled));
+
+  // Weak regime caps portfolio total <= 20% (20,000) and disables add-on
+  const weakAllocated = allocatePositions(sameTheme, {...DEFAULT_RISK, winRate: 60, kellyFactor: 1, maxSinglePct: 20, maxTotalPct: 0.2, allowAdd: false, targetMode: '3'});
+  assert.ok(weakAllocated.reduce((s, p) => s + p.amount, 0) <= 20000);
+  assert.ok(weakAllocated.every(p => p.addShares === 0));
+
   // Portfolio allocation strictly caps total capital <= 100,000 when many high-conviction picks sum > 100%
-  const many = Array.from({length: 4}, () => ({...sample, price: 10, averages: [9.8, 9.5, 9.0], recentHigh: 16}));
-  const allocated = allocatePositions(many, {...DEFAULT_RISK, winRate: 60, kellyFactor: 1, riskPct: 5, targetMode: '3'});
+  const many = Array.from({length: 6}, (_, i) => ({
+    ...sample, price: 10, averages: [9.8, 9.5, 9.0], recentHigh: 16, leaders: [{name: '题材' + i, rank: 1}]
+  }));
+  const allocated = allocatePositions(many, {...DEFAULT_RISK, winRate: 60, kellyFactor: 1, maxSinglePct: 20, riskPct: 5, targetMode: '3'});
   assert.ok(allocated.reduce((s, p) => s + p.amount, 0) <= 100000);
   assert.ok(allocated.every(p => p.scaled));
 }

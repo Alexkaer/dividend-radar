@@ -34,15 +34,83 @@ const DEFAULT_RISK = {
   winRate: 40,
   riskPct: 1,
   kellyFactor: 0.5,
+  maxSinglePct: 20,
+  maxThemePct: 40,
+  regimeMode: 'auto',
   stopBasis: 'auto',
   targetMode: 'high20',
 };
+
+function marketRegime(market, leadersDate, mode = 'auto') {
+  if (mode === 'normal') {
+    return {level: 'normal', label: '手动正常', score: market?.sentiment?.score ?? null,
+      maxTotalPct: 1, allowAdd: true, synced: true,
+      guidance: '按计划执行试错与企稳加仓，单只严格控仓并严守止损。'};
+  }
+  if (mode === 'cautious') {
+    return {level: 'cautious', label: '手动分歧防守', score: market?.sentiment?.score ?? null,
+      maxTotalPct: 0.6, allowAdd: false, synced: true,
+      guidance: '总仓位上限 60%，仅做轻仓试错，暂不追高加仓。'};
+  }
+  if (mode === 'defensive') {
+    return {level: 'defensive', label: '手动弱势控仓', score: market?.sentiment?.score ?? null,
+      maxTotalPct: 0.2, allowAdd: false, synced: true,
+      guidance: '总仓位上限 20%，仅 10% 极轻仓试错或空仓等待情绪回暖。'};
+  }
+  const score = Number(market?.sentiment?.score);
+  const synced = Boolean(market?.asOf && (!leadersDate || market.asOf === leadersDate));
+  if (!Number.isFinite(score) || !synced) {
+    return {level: 'unknown', label: market?.sentiment?.label || '待同步', score: Number.isFinite(score) ? score : null,
+      maxTotalPct: 1, allowAdd: true, synced: false,
+      guidance: '大盘情绪快照尚未同日同步，暂按常规上限测算，开仓前请先核对大盘概览。'};
+  }
+  if (score >= 55) {
+    return {level: 'strong', label: market.sentiment.label || '偏强', score,
+      maxTotalPct: 1, allowAdd: true, synced: true,
+      guidance: '赚钱效应较好：总仓位上限 100%，可按 10% 试错 + 企稳确认加仓至单只上限。'};
+  }
+  if (score >= 45) {
+    return {level: 'neutral', label: market.sentiment.label || '分歧', score,
+      maxTotalPct: 0.6, allowAdd: false, synced: true,
+      guidance: '市场处于分歧期：总仓位压缩至 ≤ 60%，仅做半仓试错，不急于加仓。'};
+  }
+  return {level: 'weak', label: market.sentiment.label || '偏弱', score,
+    maxTotalPct: 0.2, allowAdd: false, synced: true,
+    guidance: '市场偏弱/退潮期：总仓位压至 ≤ 20%，建议空仓观望或仅极轻仓试错，严禁加仓。'};
+}
+
+function splitEntry(shares, price, capital, allowAdd) {
+  if (!(shares > 0) || !(price > 0) || !(capital > 0)) {
+    return {trialShares: 0, addShares: 0, trialAmount: 0, addAmount: 0, trialPct: 0, addPct: 0};
+  }
+  if (!allowAdd || shares <= 100) {
+    const trialAmount = shares * price;
+    return {trialShares: shares, addShares: 0, trialAmount, addAmount: 0, trialPct: trialAmount / capital, addPct: 0};
+  }
+  const tenPctLots = Math.floor((capital * 0.10) / price / 100) * 100;
+  const halfLots = Math.floor(shares / 2 / 100) * 100;
+  const trialShares = Math.max(100, Math.min(shares, tenPctLots > 0 ? Math.min(tenPctLots, halfLots || shares) : (halfLots || 100)));
+  const addShares = Math.max(0, shares - trialShares);
+  const trialAmount = trialShares * price;
+  const addAmount = addShares * price;
+  return {
+    trialShares,
+    addShares,
+    trialAmount,
+    addAmount,
+    trialPct: trialAmount / capital,
+    addPct: addAmount / capital
+  };
+}
 
 function positionPlan(row, options = {}) {
   const capital = Math.max(0, Number(options.capital) || DEFAULT_RISK.capital);
   const winRatePct = Math.min(95, Math.max(5, Number(options.winRate) || DEFAULT_RISK.winRate));
   const riskPct = Math.min(10, Math.max(0.1, Number(options.riskPct) || DEFAULT_RISK.riskPct));
   const kellyFactor = Math.min(1, Math.max(0.1, Number(options.kellyFactor) || DEFAULT_RISK.kellyFactor));
+  const maxSinglePct = Math.min(100, Math.max(5, Number(options.maxSinglePct) || DEFAULT_RISK.maxSinglePct));
+  const singleCap = maxSinglePct / 100;
+  const allowAdd = options.allowAdd !== false;
   const kellyTag = kellyFactor === 1 ? '全凯利' : kellyFactor === 0.5 ? '1/2 凯利' : kellyFactor === 0.25 ? '1/4 凯利' : `${kellyFactor}×凯利`;
   const stopBasis = options.stopBasis || DEFAULT_RISK.stopBasis;
   const targetMode = options.targetMode || DEFAULT_RISK.targetMode;
@@ -89,12 +157,13 @@ function positionPlan(row, options = {}) {
 
   if (!(price > 0) || !(stop > 0) || !(stop < price)) {
     return {
-      valid: false, capital, winRatePct, riskPct, kellyFactor, kellyTag, maxLoss, breakEvenRR,
+      valid: false, capital, winRatePct, riskPct, kellyFactor, kellyTag, maxSinglePct, maxLoss, breakEvenRR,
       stopKey, stop, stopLabel, stopPct: null, riskPerShare: null,
       target: null, targetLabel: '—', rewardRisk: 0,
       riskPositionPct: 0, kellyRiskPct: 0, kellyFullPct: 0, kellyPositionPct: 0,
       targetPct: 0, scaled: false, rawPositionPct: 0,
       shares: 0, lots: 0, amount: 0, positionPct: 0, actualLoss: 0,
+      ...splitEntry(0, 0, capital, allowAdd),
       constraint: stop == null ? '缺少所选止损位数据，暂观望' : '所选止损位不低于现价，无法按以损定量建仓',
       warning: null, refs
     };
@@ -137,19 +206,22 @@ function positionPlan(row, options = {}) {
       ? '已处 20 日高点，可切换固定盈亏比测算'
       : `前高盈亏比 ${rewardRisk.toFixed(2)}:1 < ${breakEvenRR.toFixed(2)}:1，凯利为负建议观望`;
   } else {
-    targetPct = Math.min(riskPositionPct, kellyPositionPct, 1);
+    const effectiveSingleCap = allowAdd ? singleCap : Math.min(singleCap, 0.10);
+    targetPct = Math.min(riskPositionPct, kellyPositionPct, effectiveSingleCap, 1);
     shares = Math.floor((capital * targetPct) / price / 100) * 100;
     amount = shares * price;
     positionPct = capital > 0 ? amount / capital : 0;
     actualLoss = shares * riskPerShare;
     if (shares === 0) {
       constraint = '单手（100 股）金额超过建议仓位上限';
-    } else if (kellyPositionPct <= riskPositionPct && kellyPositionPct <= 1) {
+    } else if (!allowAdd && effectiveSingleCap < Math.min(riskPositionPct, kellyPositionPct, singleCap)) {
+      constraint = '分歧/弱势期仅保留 10% 试错上限';
+    } else if (kellyPositionPct <= riskPositionPct && kellyPositionPct <= effectiveSingleCap) {
       constraint = `${kellyTag}仓位 ${(kellyPositionPct * 100).toFixed(1)}% 生效`;
-    } else if (riskPositionPct <= 1) {
+    } else if (riskPositionPct <= effectiveSingleCap) {
       constraint = `以损定量 ${riskPct}% 生效`;
     } else {
-      constraint = '总资金 100% 上限生效';
+      constraint = `单只上限 ${maxSinglePct}% 生效`;
     }
     if (stopPct < 0.015) {
       warning = '止损距现价不足 1.5%，易被日内波动扫损，建议对比 10 日均线或企稳阳线低点。';
@@ -157,49 +229,85 @@ function positionPlan(row, options = {}) {
   }
 
   return {
-    valid: true, capital, winRatePct, riskPct, kellyFactor, kellyTag, maxLoss, breakEvenRR,
+    valid: true, capital, winRatePct, riskPct, kellyFactor, kellyTag, maxSinglePct, maxLoss, breakEvenRR,
     stopKey, stop, stopLabel, stopPct, riskPerShare,
     target, targetLabel, rewardRisk,
     riskPositionPct, kellyRiskPct, kellyFullPct, kellyPositionPct,
-    targetPct, scaled: false, rawPositionPct: positionPct,
+    targetPct, scaled: false, scaleReason: null, rawPositionPct: positionPct,
     shares, lots: shares / 100, amount, positionPct, actualLoss,
+    ...splitEntry(shares, price, capital, allowAdd),
     constraint, warning, refs
   };
 }
 
 function allocatePositions(rows, options = {}) {
-  const plans = rows.map(r => positionPlan(r, options));
+  const allowAdd = options.allowAdd !== false;
+  const maxTotalPct = Math.min(1, Math.max(0, options.maxTotalPct ?? 1));
+  const maxThemePct = Math.min(1, Math.max(0.1, (Number(options.maxThemePct) || DEFAULT_RISK.maxThemePct) / 100));
+  const plans = rows.map(r => positionPlan(r, {...options, allowAdd}));
   const capital = plans[0]?.capital ?? (Number(options.capital) || DEFAULT_RISK.capital);
-  const totalAmount = plans.reduce((s, p) => s + p.amount, 0);
-  if (!(capital > 0) || totalAmount <= capital) return plans;
-  const totalTarget = plans.reduce((s, p) => s + (p.shares > 0 ? p.targetPct : 0), 0);
-  if (!(totalTarget > 0)) return plans;
-  const scale = 1 / totalTarget;
-  return plans.map((p, idx) => {
-    if (!(p.shares > 0)) return p;
+  if (!(capital > 0)) return plans;
+
+  const working = plans.map(p => ({...p, allocatedPct: p.shares > 0 ? p.targetPct : 0}));
+
+  // 1. Same-theme correlation cap (default <= 40% per primary theme)
+  const themeBuckets = new Map();
+  rows.forEach((r, idx) => {
+    if (!(working[idx].allocatedPct > 0)) return;
+    const theme = r.leaders?.[0]?.name;
+    if (!theme) return;
+    if (!themeBuckets.has(theme)) themeBuckets.set(theme, []);
+    themeBuckets.get(theme).push(idx);
+  });
+  for (const [theme, indices] of themeBuckets) {
+    if (indices.length < 2) continue;
+    const themeSum = indices.reduce((s, i) => s + working[i].allocatedPct, 0);
+    if (themeSum > maxThemePct) {
+      const factor = maxThemePct / themeSum;
+      for (const i of indices) {
+        working[i].allocatedPct *= factor;
+        working[i].scaled = true;
+        working[i].scaleReason = `同主线「${theme}」上限 ${Math.round(maxThemePct * 100)}%`;
+      }
+    }
+  }
+
+  // 2. Portfolio / market-regime total capital cap (<= maxTotalPct * capital)
+  const totalPct = working.reduce((s, p) => s + p.allocatedPct, 0);
+  if (totalPct > maxTotalPct && totalPct > 0) {
+    const factor = maxTotalPct / totalPct;
+    const reason = maxTotalPct < 1 ? `情绪周期总仓上限 ${Math.round(maxTotalPct * 100)}%` : '组合总资金 100% 上限';
+    for (const p of working) {
+      if (!(p.allocatedPct > 0)) continue;
+      p.allocatedPct *= factor;
+      p.scaled = true;
+      p.scaleReason = p.scaleReason ? `${p.scaleReason} + ${reason}` : reason;
+    }
+  }
+
+  return working.map((p, idx) => {
+    if (!p.scaled) return p;
     const price = Number(rows[idx].price);
-    const allocatedPct = p.targetPct * scale;
-    const shares = Math.floor((capital * allocatedPct) / price / 100) * 100;
+    const shares = Math.floor((capital * p.allocatedPct) / price / 100) * 100;
     const amount = shares * price;
     const positionPct = amount / capital;
     const actualLoss = shares * p.riskPerShare;
     return {
       ...p,
-      scaled: true,
-      rawPositionPct: p.positionPct,
       shares,
       lots: shares / 100,
       amount,
       positionPct,
       actualLoss,
+      ...splitEntry(shares, price, capital, allowAdd),
       constraint: shares > 0
-        ? `组合等比缩仓（原单票 ${(p.positionPct * 100).toFixed(1)}%）`
-        : '组合缩放后不足 1 手（100 股）'
+        ? `${p.scaleReason}（原单票 ${(p.rawPositionPct * 100).toFixed(1)}%）`
+        : `${p.scaleReason}后不足 1 手（100 股）`
     };
   });
 }
 
-if (typeof module !== 'undefined') module.exports = {screenLeaders, positionPlan, allocatePositions, DEFAULT_RISK};
+if (typeof module !== 'undefined') module.exports = {screenLeaders, positionPlan, allocatePositions, marketRegime, DEFAULT_RISK};
 
 function init() {
   const $ = id => document.getElementById(id);
@@ -208,7 +316,7 @@ function init() {
   const amount = v => v == null ? '缺数据' : (v > 0 ? '+' : '') +
     (Math.abs(v) >= 1e8 ? (v / 1e8).toFixed(2) + ' 亿' : (v / 1e4).toFixed(1) + ' 万');
   const md = day => day.slice(5).replace('-', '/');
-  let data;
+  let data, marketData = null;
 
   function overview() {
     const {history, themes} = data;
@@ -248,6 +356,9 @@ function init() {
       ['ma10', 'MA10', plan.refs.ma10],
       ['bull', plan.refs.bullDate ? `企稳阳线低点(${md(plan.refs.bullDate)})` : '企稳阳线低点', plan.refs.bull]
     ].map(([key, label, value]) => `<span class="${plan.stopKey === key ? 'active-stop' : ''}">${label} ${value != null ? value.toFixed(2) : '暂无'}</span>`).join('');
+    const stagedHtml = observe ? '' : plan.addShares > 0
+      ? `<div class="position-stage"><span>① 首次试错 <b>${plan.trialShares} 股</b>（${(plan.trialPct * 100).toFixed(1)}% · ${money(plan.trialAmount)}）</span><span>② 企稳/符合预期加仓 <b>+${plan.addShares} 股</b>（+${(plan.addPct * 100).toFixed(1)}% · 加仓后整体止损上移至保本位 ¥${r.price.toFixed(2)} 附近）</span></div>`
+      : `<div class="position-stage"><span>① 仅轻仓试错 <b>${plan.trialShares} 股</b>（${(plan.trialPct * 100).toFixed(1)}% · ${money(plan.trialAmount)}），当前环境/手数不建议追加</span></div>`;
     return `<article class="pick">
       <div class="heading">
         <div><a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a> <small>${esc(r.code)}</small></div>
@@ -280,6 +391,7 @@ function init() {
             <small>${esc(kellyText)}</small>
           </div>
         </div>
+        ${stagedHtml}
         <div class="position-refs">${refItems}</div>
         ${plan.warning ? `<div class="position-note">⚠ ${esc(plan.warning)}</div>` : ''}
       </div>
@@ -305,26 +417,41 @@ function init() {
       winRate: Number(raw.winRate) || DEFAULT_RISK.winRate,
       riskPct: Number(raw.riskPct) || DEFAULT_RISK.riskPct,
       kellyFactor: Number(raw.kellyFactor) || DEFAULT_RISK.kellyFactor,
+      maxSinglePct: Number(raw.maxSinglePct) || DEFAULT_RISK.maxSinglePct,
+      regimeMode: raw.regimeMode || DEFAULT_RISK.regimeMode,
       stopBasis: raw.stopBasis || DEFAULT_RISK.stopBasis,
       targetMode: raw.targetMode || DEFAULT_RISK.targetMode,
     };
+    const regime = marketRegime(marketData, data.asOf, options.regimeMode);
     const {counts, selected, checks} = screenLeaders(data.rows, options);
-    const plans = allocatePositions(selected.map(r => ({...r, asOf: data.asOf})), options);
+    const plans = allocatePositions(selected.map(r => ({...r, asOf: data.asOf})), {
+      ...options,
+      allowAdd: regime.allowAdd,
+      maxTotalPct: regime.maxTotalPct,
+    });
     const totalAmount = plans.reduce((s, p) => s + p.amount, 0);
+    const totalTrialAmount = plans.reduce((s, p) => s + p.trialAmount, 0);
     const totalLoss = plans.reduce((s, p) => s + p.actualLoss, 0);
     const totalPct = options.capital > 0 ? totalAmount / options.capital * 100 : 0;
+    const trialTotalPct = options.capital > 0 ? totalTrialAmount / options.capital * 100 : 0;
     const maxLoss = options.capital * (options.riskPct / 100);
     const breakEven = ((100 - options.winRate) / options.winRate).toFixed(2);
     const kellyLabel = options.kellyFactor === 1 ? '全凯利' : options.kellyFactor === 0.5 ? '1/2 凯利' : options.kellyFactor === 0.25 ? '1/4 凯利' : `${options.kellyFactor}×凯利`;
     const wasScaled = plans.some(p => p.scaled);
+    $('regimeBar').className = 'regime-bar regime-' + regime.level;
+    $('regimeBar').innerHTML =
+      `<div class="regime-head"><strong>环境开关 · 大盘情绪 ${regime.score != null ? regime.score + ' 分（' + esc(regime.label) + '）' : esc(regime.label)}</strong>` +
+      `<span>总仓上限 <b>${Math.round(regime.maxTotalPct * 100)}%</b> · 单只上限 <b>${options.maxSinglePct}%</b> · 同主线上限 <b>40%</b> · ${regime.allowAdd ? '允许试错 + 确认加仓' : '仅试错，禁止加仓'}</span>` +
+      `<a href="market.html">核对大盘概览 ↗</a></div>` +
+      `<p>${esc(regime.guidance)} 交易纪律：盈亏比不达标直接放弃（宁可错过不买错）；连续 3 笔止损或回撤达 5% 强制减半仓复盘。</p>`;
     $('riskSummary').innerHTML =
       `<span>总资金 <b>${money(options.capital)}</b></span>` +
       `<span>单只止损 <b>${options.riskPct}%（${money(maxLoss)}）</b></span>` +
-      `<span>凯利口径 <b>${kellyLabel}</b></span>` +
-      `<span>胜率 <b>${options.winRate}%</b>（平衡 ${breakEven}:1）</span>` +
-      `<span>合计建议仓位 <b>${totalPct.toFixed(1)}%（${money(totalAmount)}）</b></span>` +
-      `<span>组合总止损敞口 <b>${money(totalLoss)}</b></span>` +
-      (wasScaled ? '<span class="warn">已按总资金上限等比缩仓，合计不超过 100%</span>' : '');
+      `<span>口径 <b>${kellyLabel}</b> · 胜率 <b>${options.winRate}%</b>（平衡 ${breakEven}:1）</span>` +
+      `<span>首笔试错合计 <b>${trialTotalPct.toFixed(1)}%（${money(totalTrialAmount)}）</b></span>` +
+      `<span>加仓后满计划 <b>${totalPct.toFixed(1)}%（${money(totalAmount)}）</b></span>` +
+      `<span>最大止损敞口 <b>${money(totalLoss)}</b></span>` +
+      (wasScaled ? '<span class="warn">已按主线/情绪总仓上限自动缩仓</span>' : '');
     $('stages').innerHTML = stages.map((s, i) => `<span>${s} <b>${counts[i]}</b></span>`).join('');
     $('count').textContent = selected.length + ' 只入选';
     $('cards').innerHTML = selected.map((r, i) => card(r, plans[i])).join('') ||
@@ -334,15 +461,38 @@ function init() {
       <span class="${reason === '入选' ? 'pass' : ''}">${reason}</span></div>`).join('');
   }
 
+  async function loadMarket() {
+    let cached = null;
+    try {
+      const raw = JSON.parse(localStorage.getItem('radar-live-market'));
+      if (raw?.version === 1 && raw.data?.sentiment) cached = raw.data;
+    } catch {}
+    try {
+      const response = await fetch('data/market.json', {cache: 'no-store', signal: AbortSignal.timeout(6000)});
+      if (response.ok) {
+        const published = await response.json();
+        if (!cached || published.asOf > cached.asOf ||
+            (published.asOf === cached.asOf && Date.parse(published.updatedAt || '') > Date.parse(cached.updatedAt || ''))) {
+          return published;
+        }
+      }
+    } catch {}
+    return cached;
+  }
+
   async function load() {
     $('reload').disabled = true;
     $('notice').textContent = '正在读取快照…';
     try {
-      const response = await fetch('data/leaders.json', {cache: 'no-store', signal: AbortSignal.timeout(15000)});
+      const [response, market] = await Promise.all([
+        fetch('data/leaders.json', {cache: 'no-store', signal: AbortSignal.timeout(15000)}),
+        loadMarket()
+      ]);
       if (!response.ok) throw Error();
       const next = await response.json();
       if (!next.rows?.length || !next.themes?.length || next.history?.length !== 10) throw Error();
       data = next;
+      marketData = market;
       overview();
       render();
       const notes = [...data.notes];
