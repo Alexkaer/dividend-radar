@@ -2,6 +2,8 @@ name: Validate and deploy dividend radar
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '30 6,9 * * 1-5'
   workflow_dispatch:
   workflow_run:
     workflows: ['Daily strategy screen']
@@ -33,6 +35,8 @@ jobs:
           python scripts/test_technicals.py
           python scripts/test_fundamentals.py
           python scripts/test_market.py
+          python scripts/test_leaders.py
+          node scripts/test_leaders.cjs
       - name: Validate browser scripts
         run: |
           node --check app.js
@@ -82,18 +86,46 @@ jobs:
         run: |
           python scripts/update_hardware.py
           node scripts/refresh_hardware_details.cjs
+      - name: Install optional daily bar providers
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: python -m pip install akshare==1.20.42 baostock==0.9.4
+      - name: Reuse verified historical limit-up pools
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/leader-pools
+          key: leader-pools-v1-${{ github.run_id }}
+          restore-keys: leader-pools-v1-
+      - name: Refresh short-term leaders
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        id: leaders
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          LEADER_POOL_CACHE: ${{ runner.temp }}/leader-pools
+        run: python scripts/update_leaders.py
+      - name: Preserve dated leader snapshot if public feeds are unavailable
+        if: steps.leaders.outcome == 'failure'
+        run: |
+          echo '::warning::Retaining the last verified leader snapshot.'
+          test -f data/leaders.json
       - name: Commit successful snapshots
-        if: steps.refresh.outcome == 'success' || steps.market_refresh.outcome == 'success' || steps.hardware_refresh.outcome == 'success'
+        if: steps.leaders.outcome == 'success' || steps.refresh.outcome == 'success' || steps.market_refresh.outcome == 'success' || steps.hardware_refresh.outcome == 'success'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/stocks.json data/market.json data/hardware.json
+          git add data/stocks.json data/market.json data/hardware.json data/leaders.json
           git diff --cached --quiet || git commit -m 'data: refresh dividend snapshot'
+          git pull --rebase origin main
           git push
       - name: Prepare public files
         run: |
           mkdir -p _site/data
           cp index.html style.css app.js share.js live-data.js market.html market.css market.js hardware.html hardware.css hardware.js hardware-metrics.js visitor-count.js dialog-dismiss.js _site/
+          cp leaders.html leaders.css leaders.js _site/
+          cp data/leaders.json _site/data/
           cp strategy.html strategy.css strategy.js strategy-ranking.js _site/
           cp data/stocks.json data/market.json data/hardware.json data/hardware-universe.json _site/data/
           if [ -f data/strategies.json ]; then cp data/strategies.json _site/data/; fi
