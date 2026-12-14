@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -54,7 +55,7 @@ def sectors(pools):
     return hits, leaders, themes, '题材' if use_themes else '行业'
 
 
-def technicals(closes, low, bars=None):
+def technicals(closes, low, bars=None, hits=None):
     now = {n: fmean(closes[-n:]) for n in (5, 10, 20)}
     prev = {n: fmean(closes[-n-1:-1]) for n in now}
     trend = now[5] > now[10] > now[20] and all(now[n] > prev[n] for n in now)
@@ -73,6 +74,7 @@ def technicals(closes, low, bars=None):
     recent_high = round(max(b[3] for b in bars[-20:]), 3) if bars else round(max(closes[-20:]), 3)
     stabilize_low = None
     stabilize_date = None
+    dip_count = 0
     if bars:
         total = len(bars)
         for idx in range(total - 1, max(-1, total - 6), -1):
@@ -82,13 +84,31 @@ def technicals(closes, low, bars=None):
                 stabilize_low = round(bar_low, 3)
                 stabilize_date = day
                 break
+        hit_set = set(hits or [])
+        if hit_set:
+            first_hit = min(hit_set)
+            for idx in range(max(1, total - 5), total):
+                day, _, _, _, bar_low, _ = bars[idx]
+                if day <= first_hit or day in hit_set:
+                    continue
+                ma5 = fmean(b[2] for b in bars[max(0, idx - 4):idx + 1])
+                prev_close = bars[idx - 1][2]
+                if bar_low <= ma5 * 1.01 or (prev_close > 0 and bar_low <= prev_close * 0.97):
+                    dip_count += 1
     gain10d = round((closes[-1] / closes[-11] - 1) * 100, 2) if len(closes) >= 11 and closes[-11] > 0 else None
     gain20d = round((closes[-1] / closes[-21] - 1) * 100, 2) if len(closes) >= 21 and closes[-21] > 0 else None
+    # Next trading session (T+1) 10-day rolling +100% trigger uses closes[-10] as base.
+    trigger10d = round(closes[-10] * 2.0, 2) if len(closes) >= 10 and closes[-10] > 0 else None
+    headroom10d = round((trigger10d / closes[-1] - 1) * 100, 1) if trigger10d and closes[-1] > 0 else None
+    boards_left10d = (max(0, int(math.log(trigger10d / closes[-1], 1.10)))
+                      if trigger10d and trigger10d > closes[-1] > 0 else (0 if trigger10d else None))
     return dict(price=closes[-1], low=low, trend=trend, signals=signals,
                 averages=[round(v, 3) for v in now.values()],
                 change=round((closes[-1] / closes[-2] - 1) * 100, 2),
                 recentHigh=recent_high, stabilizeLow=stabilize_low, stabilizeDate=stabilize_date,
-                gain10d=gain10d, gain20d=gain20d)
+                gain10d=gain10d, gain20d=gain20d,
+                trigger10d=trigger10d, headroom10d=headroom10d, boardsLeft10d=boards_left10d,
+                recentDips=dip_count)
 
 
 def get_pool(day, current):
@@ -133,9 +153,21 @@ def build(now):
         buys, board = {}, None
         notes.append('龙虎榜暂不可用，仅凭完整的五日资金数据入选。')
 
-    def inspect(pair):
-        rank, code = pair
-        row = dict(rank=rank, code=code, hits=hits.get(code, []), leaders=leaders.get(code, []),
+    top_heat = hot[0][2] if len(hot) >= 1 and len(hot[0]) >= 3 else None
+    second_heat = hot[1][2] if len(hot) >= 2 and len(hot[1]) >= 3 else None
+
+    def inspect(item):
+        rank, code = item[0], item[1]
+        heat = item[2] if len(item) >= 3 else None
+        pop_tag = item[3] if len(item) >= 4 else ''
+        heat_ratio = None
+        if heat and heat > 0:
+            if rank == 1 and second_heat and second_heat > 0:
+                heat_ratio = round(heat / second_heat, 2)
+            elif rank > 1 and top_heat and top_heat > 0:
+                heat_ratio = round(heat / top_heat, 2)
+        row = dict(rank=rank, code=code, heat=heat, heatRatio=heat_ratio, popularityTag=pop_tag or None,
+                   hits=hits.get(code, []), leaders=leaders.get(code, []),
                    institution=buys.get(code), flow=None, flowSource=None)
         if not eligible(code, 'A'):
             return dict(row, excluded=True)
@@ -147,7 +179,7 @@ def build(now):
             return dict(row, name=name, excluded=True)
         closes = [b[2] for b in bars]
         low = bars[-1][4]
-        row.update(name=name, source=source, **technicals(closes, low, bars))
+        row.update(name=name, source=source, **technicals(closes, low, bars, row['hits']))
         row['sealed'] = dates[-1] in row['hits']
         if len(row['hits']) >= 2:
             try:

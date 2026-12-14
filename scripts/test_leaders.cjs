@@ -114,27 +114,43 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   assert.ok(allocated.reduce((s, p) => s + p.amount, 0) <= 100000);
   assert.ok(allocated.every(p => p.scaled));
 
-  // Discipline checks: tiering, persistence span, mid-air warning, exit rule, and 10d/20d regulatory alert
+  // Discipline checks: tiering, heat runaway, dip count, persistence span, mid-air warning, exit/execution rules, and 10d headroom
   const core = evaluateDiscipline({
-    rank: 3, leaders: [{name: '主线', rank: 1}], hits: ['2026-11-20', '2026-12-14'],
-    change: 10.0, sealed: true, gain10d: 105.2, gain20d: 160.0
+    rank: 1, heat: 1929000, heatRatio: 1.84,
+    leaders: [{name: '主线', rank: 1}], hits: ['2026-11-20', '2026-12-14'],
+    change: 10.0, sealed: true, gain10d: 105.2, gain20d: 160.0, headroom10d: -2.0, boardsLeft10d: 0, trigger10d: 20.0, recentDips: 1
   });
   assert.equal(core.tier.code, 'core');
+  assert.equal(core.heatInfo.runaway, true);
   assert.equal(core.persistence.sustained, true);
   assert.equal(core.entryZone.code, 'sealed');
   assert.match(core.exitRule, /\+7%/);
+  assert.match(core.executionRule, /集合竞价/);
   assert.equal(core.regulation.level, 'danger');
 
   const midairFollow = evaluateDiscipline({
-    rank: 15, leaders: [{name: '主线', rank: 2}], hits: ['2026-12-11', '2026-12-14'],
-    change: 6.2, sealed: false, gain10d: 82.0, gain20d: 110.0
+    rank: 15, heat: 320000, heatRatio: 0.28,
+    leaders: [{name: '主线', rank: 2}], hits: ['2026-12-11', '2026-12-14'],
+    change: 6.2, sealed: false, gain10d: 75.0, gain20d: 110.0, headroom10d: 18.5, boardsLeft10d: 1, trigger10d: 16.5, recentDips: 3
   });
   assert.equal(midairFollow.tier.code, 'follow');
+  assert.equal(midairFollow.heatInfo.runaway, false);
+  assert.equal(midairFollow.dipStatus.code, 'exhausted');
+  assert.equal(midairFollow.dipStatus.warn, true);
   assert.equal(midairFollow.persistence.sustained, false);
   assert.equal(midairFollow.entryZone.code, 'midair');
   assert.equal(midairFollow.entryZone.warn, true);
   assert.equal(midairFollow.regulation.level, 'warn');
+  assert.match(midairFollow.regulation.label, /控异动压制区/);
   assert.match(midairFollow.exitRule, /次日早盘冲高必卖/);
+
+  const firstDip = evaluateDiscipline({
+    rank: 5, leaders: [{name: '主线', rank: 1}], hits: ['2026-12-01', '2026-12-12'],
+    change: -2.5, sealed: false, recentDips: 1, headroom10d: 55.0, boardsLeft10d: 4
+  });
+  assert.equal(firstDip.dipStatus.code, 'first');
+  assert.equal(firstDip.dipStatus.warn, false);
+  assert.equal(firstDip.regulation, null);
 }
 
 const data = require('../data/leaders.json');

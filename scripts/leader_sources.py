@@ -55,21 +55,30 @@ def secid(code):
 
 def popularity():
     def validate(rows):
-        ranked = sorted(rows)
-        require([r for r, _ in ranked[:20]] == list(range(1, 21)) and
-                len({code for _, code in ranked[:20]}) == 20 and
-                all(re.fullmatch(r'\d{6}', code) for _, code in ranked[:20]), '人气榜不完整')
-        return ranked[:20]
+        ranked = sorted(rows, key=lambda r: r[0])
+        top = ranked[:20]
+        require([r[0] for r in top] == list(range(1, 21)) and
+                len({r[1] for r in top}) == 20 and
+                all(re.fullmatch(r'\d{6}', r[1]) for r in top), '人气榜不完整')
+        return top
 
     def east():
         result = request('https://emappdata.eastmoney.com/stockrank/getAllCurrentList',
                          body=dict(appId='appId01', globalId='786e4c21-70dc-435a-93bb-38',
                                    marketType='', pageNo=1, pageSize=100))
-        return validate((int(r['rk']), r['sc'][-6:]) for r in result['data'])
+        return validate((int(r['rk']), r['sc'][-6:], None, '') for r in result['data'])
 
     def ths():
         result = request('https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/hour/data.txt')
-        return validate((int(r['order']), r['code']) for r in result['data']['stock_list'])
+        rows = []
+        for r in result['data']['stock_list']:
+            try:
+                heat = float(r.get('rate')) if r.get('rate') not in (None, '') else None
+            except (TypeError, ValueError):
+                heat = None
+            tag = (r.get('tag') or {}).get('popularity_tag') or ''
+            rows.append((int(r['order']), r['code'], heat, str(tag)))
+        return validate(rows)
 
     return first('人气', (THS, ths), (EM, east))
 

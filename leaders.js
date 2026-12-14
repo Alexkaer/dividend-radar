@@ -320,6 +320,26 @@ function evaluateDiscipline(row) {
     tier = {code: 'follow', label: '后排跟风 · 走弱先切', note: '非人气前 10 且为板块第 2，买错或走弱须次日果断纠错'};
   }
 
+  const heat = Number.isFinite(row.heat) && row.heat > 0 ? Number(row.heat) : null;
+  const heatRatio = Number.isFinite(row.heatRatio) && row.heatRatio > 0 ? Number(row.heatRatio) : null;
+  let heatInfo = null;
+  if (heat != null) {
+    const heatLabel = heat >= 1e4 ? (heat / 1e4).toFixed(1) + '万' : String(Math.round(heat));
+    const runaway = rank === 1 && heatRatio != null && heatRatio >= 1.5;
+    heatInfo = {
+      heat,
+      heatRatio,
+      runaway,
+      label: runaway
+        ? `🔥 热度断档 ${heatLabel}（${heatRatio.toFixed(2)}×第2）`
+        : rank === 1 && heatRatio != null
+          ? `热度 ${heatLabel}（${heatRatio.toFixed(2)}×第2）`
+          : heatRatio != null
+            ? `热度 ${heatLabel}（${Math.round(heatRatio * 100)}%榜首）`
+            : `热度 ${heatLabel}`
+    };
+  }
+
   const hits = Array.isArray(row.hits) ? row.hits.filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort() : [];
   let spanDays = null;
   let persistence = null;
@@ -328,6 +348,18 @@ function evaluateDiscipline(row) {
     persistence = spanDays >= 5
       ? {sustained: true, spanDays, label: `人气累积 ${spanDays} 天`}
       : {sustained: false, spanDays, label: `短期脉冲 ${spanDays} 天（持续度待验）`};
+  }
+
+  const recentDips = Number.isInteger(row.recentDips) ? row.recentDips : null;
+  let dipStatus = null;
+  if (recentDips != null && !row.sealed) {
+    if (recentDips === 1) {
+      dipStatus = {code: 'first', warn: false, count: 1, label: '首次低吸黄金点', note: '近 5 日第 1 次回调触线，大数定理胜率最优。'};
+    } else if (recentDips === 2) {
+      dipStatus = {code: 'second', warn: false, count: 2, label: '二次低吸（仅深水）', note: '近 5 日已第 2 次回调，仅在深水 -7% 附近具性价比，切忌半山腰追接。'};
+    } else if (recentDips >= 3) {
+      dipStatus = {code: 'exhausted', warn: true, count: recentDips, label: `⚠ 近 5 日第 ${recentDips} 次回调`, note: `近 5 日已出现 ${recentDips} 次回调低吸机会，接力动能持续消耗，属于模式外谨防接飞刀（已错过的买点按“拟制”跳过）。`};
+    }
   }
 
   const change = Number(row.change);
@@ -346,23 +378,37 @@ function evaluateDiscipline(row) {
       note: '处于温和回踩/收复均线区间，符合低吸安全边界。'};
   }
 
+  const executionRule = row.sealed
+    ? '严禁集合竞价盲目追高；若早盘卖飞后强势回封，可接受 3%～4% 反 T 确认成本；可做可不做一律不做。'
+    : '严禁集合竞价买卖（等开盘企稳）；低吸按 -3% / -7% 分档挂单，避免半山腰打光子弹；未买到教科书点位按“拟制”跳过不隔日追高。';
+
   let exitRule;
   if (row.sealed) {
-    exitRule = '次日连板持有；若冲高不封板或破板回落至 +7% 附近及时止盈；连续 2 日走弱直接淘汰。';
+    exitRule = '次日连板持有；若冲高不封板或破板回落至 +7% 附近及时止盈；开盘急杀超 -6% 借反抽控风险；连续 2 日走弱直接淘汰。';
   } else if (Number.isFinite(change) && change <= -3) {
-    exitRule = '深水低吸次日看反包/早盘冲高兑现，不封板冲高即卖；若连续 2 日走弱或破止损位果断离场。';
+    exitRule = '深水低吸次日看反包/早盘冲高兑现，不封板冲高即卖；开盘急杀超 -6% 借反抽离场；连续 2 日走弱果断淘汰。';
   } else {
-    exitRule = '低吸有盈利次日早盘冲高必卖（不赌连板）；买错跟风次日无条件纠错；连续 2 日走弱直接淘汰。';
+    exitRule = '低吸有盈利次日早盘冲高必卖（不赌连板）；开盘急杀超 -6% 借水下反抽先控风险；买错跟风次日无条件纠错，连续 2 日走弱淘汰。';
   }
 
   const gain10d = Number.isFinite(row.gain10d) ? Number(row.gain10d) : null;
   const gain20d = Number.isFinite(row.gain20d) ? Number(row.gain20d) : null;
+  const headroom10d = Number.isFinite(row.headroom10d) ? Number(row.headroom10d) : null;
+  const boardsLeft10d = Number.isInteger(row.boardsLeft10d) ? row.boardsLeft10d : null;
+  const trigger10d = Number.isFinite(row.trigger10d) ? Number(row.trigger10d) : null;
+
   let regulation = null;
-  if (gain10d != null && gain10d >= 100) {
+  if ((gain10d != null && gain10d >= 100) || (headroom10d != null && headroom10d <= 0)) {
     regulation = {
       level: 'danger',
-      label: `🚨 已触及 10 日严重异动红线（10日 +${gain10d.toFixed(1)}%）`,
-      note: '主板 10 个交易日累计涨幅达 100% 附近极易触发严重异动/重点监控，不与监管对抗，优先保利润。'
+      label: `🚨 已触及 10 日严重异动红线（10日 ${gain10d != null ? '+' + gain10d.toFixed(1) + '%' : '超限'}）`,
+      note: '主板 10 个交易日累计涨幅触及 100% 极易触发重点监控/停牌核查，不与监管对抗，优先保利润。'
+    };
+  } else if (headroom10d != null && headroom10d <= 22) {
+    regulation = {
+      level: 'warn',
+      label: `⚠ 控异动压制区 · 距 10 日异动线仅剩 +${headroom10d.toFixed(1)}%（约 ${boardsLeft10d ?? 0} 板）`,
+      note: `T+1 触发参考价 ¥${trigger10d != null ? trigger10d.toFixed(2) : '—'}，剩余主升空间受限，谨防控异动压制或进监管黑天鹅。`
     };
   } else if ((gain10d != null && gain10d >= 80) || (gain20d != null && gain20d >= 150)) {
     const detail = [
@@ -376,7 +422,8 @@ function evaluateDiscipline(row) {
     };
   }
 
-  return {tier, persistence, entryZone, exitRule, regulation, gain10d, gain20d};
+  return {tier, heatInfo, persistence, dipStatus, entryZone, executionRule, exitRule, regulation,
+    gain10d, gain20d, headroom10d, boardsLeft10d, trigger10d};
 }
 
 if (typeof module !== 'undefined') module.exports = {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, DEFAULT_RISK};
@@ -434,6 +481,7 @@ function init() {
       : `<div class="position-stage"><span>① 仅轻仓试错 <b>${plan.trialShares} 股</b>（${(plan.trialPct * 100).toFixed(1)}% · ${money(plan.trialAmount)}），当前环境/手数不建议追加</span></div>`;
     const alerts = [];
     if (disc.regulation) alerts.push(`<div class="position-alert ${disc.regulation.level}">${esc(disc.regulation.label)} · ${esc(disc.regulation.note)}</div>`);
+    if (disc.dipStatus?.warn) alerts.push(`<div class="position-alert warn">${esc(disc.dipStatus.label)} · ${esc(disc.dipStatus.note)}</div>`);
     if (disc.entryZone.warn) alerts.push(`<div class="position-note">⚠ ${esc(disc.entryZone.note)}</div>`);
     if (disc.tier.code === 'follow') alerts.push(`<div class="position-note">⚠ ${esc(disc.tier.note)}</div>`);
     if (plan.warning) alerts.push(`<div class="position-note">⚠ ${esc(plan.warning)}</div>`);
@@ -442,7 +490,7 @@ function init() {
         <div><a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a> <small>${esc(r.code)}</small></div>
         <div class="price">${r.price.toFixed(2)} <span class="${direction}">${r.change > 0 ? '+' : ''}${r.change.toFixed(2)}%</span></div>
       </div>
-      <div class="tags"><strong class="tier-badge tier-${disc.tier.code}">${esc(disc.tier.label)}</strong><strong>人气 #${r.rank}</strong><strong>20 日 ${r.hits.length} 次涨停</strong><span class="zone-badge zone-${disc.entryZone.code}">${esc(disc.entryZone.label)}</span>${disc.persistence ? `<span class="${disc.persistence.sustained ? '' : 'warn-tag'}">${esc(disc.persistence.label)}</span>` : ''}${r.sealed ? '<strong>当日涨停</strong>' : ''}
+      <div class="tags"><strong class="tier-badge tier-${disc.tier.code}">${esc(disc.tier.label)}</strong><strong>人气 #${r.rank}</strong>${disc.heatInfo ? `<span class="${disc.heatInfo.runaway ? 'heat-runaway' : 'heat-tag'}">${esc(disc.heatInfo.label)}</span>` : ''}${r.popularityTag ? `<span>${esc(r.popularityTag)}</span>` : ''}<strong>20 日 ${r.hits.length} 次涨停</strong><span class="zone-badge zone-${disc.entryZone.code}">${esc(disc.entryZone.label)}</span>${disc.dipStatus ? `<span class="dip-badge dip-${disc.dipStatus.code}">${esc(disc.dipStatus.label)}</span>` : ''}${disc.persistence ? `<span class="${disc.persistence.sustained ? '' : 'warn-tag'}">${esc(disc.persistence.label)}</span>` : ''}${r.sealed ? '<strong>当日涨停</strong>' : ''}
         ${r.leaders.map(t => `<span>${esc(t.name)} · 第 ${t.rank}</span>`).join('')}</div>
       <div class="signals">${r.signals.map(s => `<b>${s.kind} MA${s.ma} <small>+${s.gap.toFixed(2)}%</small></b>`).join('')}</div>
       <div class="ma">${r.averages.map((v, i) => `<span>MA${[5,10,20][i]} <b>${v.toFixed(3)}</b></span>`).join('')}</div>
@@ -470,8 +518,9 @@ function init() {
           </div>
         </div>
         ${stagedHtml}
-        <div class="position-exit"><b>退出 / 止盈纪律：</b>${esc(disc.exitRule)}</div>
-        <div class="position-refs">${refItems}${disc.gain10d != null ? `<span>10日涨幅 ${disc.gain10d > 0 ? '+' : ''}${disc.gain10d.toFixed(1)}%</span>` : ''}${disc.gain20d != null ? `<span>20日涨幅 ${disc.gain20d > 0 ? '+' : ''}${disc.gain20d.toFixed(1)}%</span>` : ''}</div>
+        <div class="position-exit"><b>买入执行：</b>${esc(disc.executionRule)}</div>
+        <div class="position-exit"><b>退出纪律：</b>${esc(disc.exitRule)}</div>
+        <div class="position-refs">${refItems}${disc.headroom10d != null ? `<span class="${disc.headroom10d <= 22 ? 'warn-ref' : ''}">10日异动空间 ${disc.headroom10d > 0 ? '+' : ''}${disc.headroom10d.toFixed(1)}%（约 ${disc.boardsLeft10d ?? 0} 板${disc.trigger10d != null ? ' · 触发价 ¥' + disc.trigger10d.toFixed(2) : ''}）</span>` : ''}${disc.gain10d != null ? `<span>10日涨幅 ${disc.gain10d > 0 ? '+' : ''}${disc.gain10d.toFixed(1)}%</span>` : ''}${disc.gain20d != null ? `<span>20日涨幅 ${disc.gain20d > 0 ? '+' : ''}${disc.gain20d.toFixed(1)}%</span>` : ''}</div>
         ${alerts.join('')}
       </div>
       <details><summary>核对涨停日期与信号</summary>
@@ -517,12 +566,18 @@ function init() {
     const breakEven = ((100 - options.winRate) / options.winRate).toFixed(2);
     const kellyLabel = options.kellyFactor === 1 ? '全凯利' : options.kellyFactor === 0.5 ? '1/2 凯利' : options.kellyFactor === 0.25 ? '1/4 凯利' : `${options.kellyFactor}×凯利`;
     const wasScaled = plans.some(p => p.scaled);
+    const disciplines = selected.map(evaluateDiscipline);
+    const actionableCore = selected.filter((_, i) => plans[i].shares > 0 && disciplines[i].tier.code === 'core').length;
+    const noCoreWarning = actionableCore === 0
+      ? '<p class="regime-empty-warn">⚠ 当前无凯利达标的「★ 核心总龙」，宁可空仓等待（不要倒在模式票出现以前，警惕鸡肋期为了交易而轻仓乱试错杂毛）。</p>'
+      : '';
     $('regimeBar').className = 'regime-bar regime-' + regime.level;
     $('regimeBar').innerHTML =
       `<div class="regime-head"><strong>环境开关 · 大盘情绪 ${regime.score != null ? regime.score + ' 分（' + esc(regime.label) + '）' : esc(regime.label)}</strong>` +
       `<span>总仓上限 <b>${Math.round(regime.maxTotalPct * 100)}%</b> · 单只上限 <b>${options.maxSinglePct}%</b> · 同主线上限 <b>40%</b> · ${regime.allowAdd ? '允许试错 + 确认加仓' : '仅试错，禁止加仓'}</span>` +
       `<a href="market.html">核对大盘概览 ↗</a></div>` +
-      `<p>${esc(regime.guidance)} 交易纪律：盈亏比不达标直接放弃（宁可错过不买错）；连续 3 笔止损或回撤达 5% 强制减半仓复盘。</p>`;
+      `<p>${esc(regime.guidance)} 交易纪律：严禁集合竞价买卖；盈亏比不达标直接放弃；连续 3 笔止损或回撤达 5% 强制减半仓复盘。</p>` +
+      noCoreWarning;
     $('riskSummary').innerHTML =
       `<span>总资金 <b>${money(options.capital)}</b></span>` +
       `<span>单只止损 <b>${options.riskPct}%（${money(maxLoss)}）</b></span>` +

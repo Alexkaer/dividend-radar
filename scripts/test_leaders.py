@@ -39,12 +39,16 @@ class LeaderTests(unittest.TestCase):
         bars.append(('2026-12-11', 14.0, 14.5, 15.2, 13.8, 1200))  # bullish candle
         bars.append(('2026-12-14', 14.8, 14.3, 15.0, 13.7, 1100))  # bearish pullback
         closes = [b[2] for b in bars]
-        info = strategy.technicals(closes, bars[-1][4], bars)
+        info = strategy.technicals(closes, bars[-1][4], bars, ['2026-11-18'])
         self.assertEqual(info['recentHigh'], 15.2)
         self.assertEqual(info['stabilizeLow'], 13.8)
         self.assertEqual(info['stabilizeDate'], '2026-12-11')
         self.assertEqual(info['gain10d'], round((14.3 / closes[-11] - 1) * 100, 2))
         self.assertEqual(info['gain20d'], round((14.3 / closes[-21] - 1) * 100, 2))
+        self.assertEqual(info['trigger10d'], round(closes[-10] * 2.0, 2))
+        self.assertGreater(info['headroom10d'], 0)
+        self.assertGreaterEqual(info['boardsLeft10d'], 1)
+        self.assertGreaterEqual(info['recentDips'], 1)
 
     def test_rank_before_popularity(self):
         members = [('60000' + str(i), '普通', '算力+算力') for i in range(3)]
