@@ -2,7 +2,8 @@
 (function(root) {
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
-  const LIVE_GROUPS = ['pullback', 'maPullback', 'second'];
+  const BFL_RULE_VERSION = '2026-12-14-bfl-m5-m20-m30-v2';
+  const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
 
@@ -151,6 +152,112 @@
     };
   }
 
+  function bflPullbackMatch(bars) {
+    if (bars.length < 31 || bars.slice(-20).some(b => b.limit !== 0 && b.limit !== 1)) return null;
+    const recent = bars.slice(-20);
+    const limitCount = recent.filter(b => b.limit === 1).length;
+    const last = bars[bars.length - 1];
+    const prev = bars[bars.length - 2];
+    if (limitCount < 3 || last.limit === 1) return null;
+    let latestLimitIdx = -1;
+    for (let i = bars.length - 20; i < bars.length; i++) {
+      if (bars[i].limit === 1) latestLimitIdx = i;
+    }
+    const pullDays = (bars.length - 1) - latestLimitIdx;
+    if (pullDays < 2 || pullDays > 8) return null;
+    if (!(last.change >= -3.0 && last.change <= 6.5)) return null;
+
+    const m5 = sum(bars.slice(-5).map(b => b.close)) / 5;
+    const m20 = sum(bars.slice(-20).map(b => b.close)) / 20;
+    const m20Prev = sum(bars.slice(-21, -1).map(b => b.close)) / 20;
+    const m30 = sum(bars.slice(-30).map(b => b.close)) / 30;
+    const m30Prev = sum(bars.slice(-31, -1).map(b => b.close)) / 30;
+    if (!(m5 > m20 && m20 > m30 && m20 > m20Prev && m30 > m30Prev && last.close > m30)) return null;
+
+    const avgAmount5 = sum(bars.slice(-5).map(b => Number(b.amount) || 0)) / 5;
+    if (!(avgAmount5 > 2e8)) return null;
+
+    const brokeM5 = lookback => {
+      const start = Math.max(4, bars.length - lookback);
+      for (let i = start; i < bars.length; i++) {
+        const ma5i = sum(bars.slice(i - 4, i + 1).map(b => b.close)) / 5;
+        if (bars[i].low < ma5i || bars[i].close < ma5i) return true;
+      }
+      return false;
+    };
+
+    const llv2 = Math.min(prev.low, last.low);
+    const modelA = brokeM5(4) && llv2 <= m20 * 1.03 && last.close >= m20 * 0.99 &&
+      (last.close >= last.open || last.low >= prev.low);
+    const modelB = brokeM5(3) && last.close >= m5 && last.close > last.open;
+    const modelK = prev.close < prev.open && last.low >= prev.low &&
+      last.close > last.open && last.close >= prev.open;
+    if (!(modelA || modelB || modelK)) return null;
+
+    const models = [];
+    if (modelA) models.push('模型A·回踩M20企稳');
+    if (modelB) models.push('模型B·破M5重站企稳阳');
+    if (modelK) models.push('模型K·阳线反包企稳');
+
+    let stopPrice;
+    if (modelA) {
+      stopPrice = Math.min(last.low, m20 * 0.995);
+      if (stopPrice >= last.close) stopPrice = Math.min(m20 * 0.99, last.close * 0.97);
+    } else {
+      stopPrice = last.low;
+      if (last.close - stopPrice < last.close * 0.012) {
+        stopPrice = Math.min(stopPrice, m5 * 0.99, last.close * 0.985);
+      }
+    }
+    if (stopPrice >= last.close) return null;
+
+    const stopDist = last.close - stopPrice;
+    const riskPct = (stopDist / last.close) * 100;
+    const firstTarget = last.close + 2.0 * stopDist;
+    const anchor = modelA ? m20 : m5 * 0.995;
+    let entryLow = Math.max(stopPrice * 1.005, Math.min(anchor, last.close));
+    const entryHigh = last.close;
+    if (entryLow > entryHigh) entryLow = entryHigh;
+    const midEntry = (entryLow + entryHigh) / 2;
+    const rr = midEntry > stopPrice ? (firstTarget - midEntry) / (midEntry - stopPrice) : 2.0;
+
+    const low30 = Math.min(...bars.slice(-30).map(b => b.low));
+    const gain30 = low30 > 0 ? ((last.close / low30) - 1) * 100 : 0;
+    const highPos = gain30 >= 65.0;
+    let pos, status, action;
+    if (riskPct > 8.0 || highPos) {
+      pos = highPos ? 0 : 5;
+      status = highPos ? `${models[0]} · 高位警惕仅观察` : `${models[0]} · 止损偏宽仅观察`;
+      action = highPos ? '高位观察' : '轻仓观察';
+    } else {
+      const sizing = Math.round(Math.min(10, Math.max(3, 100 / Math.max(riskPct, 1))));
+      pos = (gain30 >= 45.0 || riskPct > 5.5) ? Math.min(sizing, 5) : sizing;
+      status = `${models[0]} · 待尾盘/低开确认`;
+      action = pos >= 8 ? '企稳确认仓' : '半凯利试错仓';
+    }
+
+    return {
+      event: bars[latestLimitIdx],
+      limitCount20: limitCount,
+      pullDays,
+      models,
+      m5: roundTo(m5, 3),
+      m20: roundTo(m20, 3),
+      m30: roundTo(m30, 3),
+      avgAmount5: roundTo(avgAmount5 / 1e8, 2),
+      gain30: roundTo(gain30, 1),
+      riskPct: roundTo(riskPct, 2),
+      stopPrice: roundTo(stopPrice, 3),
+      firstTarget: roundTo(firstTarget, 3),
+      entryRange: [roundTo(entryLow, 3), roundTo(entryHigh, 3)],
+      rewardRisk: roundTo(rr, 2),
+      recommendedPosition: pos,
+      status,
+      action,
+      ruleVersion: BFL_RULE_VERSION
+    };
+  }
+
   function evaluate(bars) {
     const found = {};
     if (!bars?.length) return found;
@@ -210,6 +317,38 @@
         rewardRisk: roundTo(rr, 2),
         recommendedPosition: 0,
         action: '观察'
+      });
+    }
+
+    const bfl = bflPullbackMatch(bars);
+    if (bfl) {
+      record('bflPullback', bfl.event, bfl.stopPrice, bfl.entryRange,
+        bfl.status,
+        `近20日${bfl.limitCount20}次涨停 · 回调${bfl.pullDays}日 · ${bfl.models.join(' / ')} · 5日均额${bfl.avgAmount5.toFixed(2)}亿 · M5=${bfl.m5.toFixed(2)}/M20=${bfl.m20.toFixed(2)}↑/M30=${bfl.m30.toFixed(2)}↑ · 近30日涨幅${bfl.gain30.toFixed(1)}%`);
+      Object.assign(found.bflPullback, {
+        signalDate: last.date,
+        latestLimitDate: bfl.event.date,
+        limitCount20: bfl.limitCount20,
+        pullDays: bfl.pullDays,
+        models: bfl.models,
+        m5: bfl.m5,
+        m20: bfl.m20,
+        m30: bfl.m30,
+        avgAmount5: bfl.avgAmount5,
+        barOpen: roundTo(last.open, 3),
+        barHigh: roundTo(last.high, 3),
+        barLow: roundTo(last.low, 3),
+        gain30: bfl.gain30,
+        riskPct: bfl.riskPct,
+        entryRange: bfl.entryRange,
+        stopPrice: bfl.stopPrice,
+        firstTarget: bfl.firstTarget,
+        rewardRisk: bfl.rewardRisk,
+        recommendedPosition: bfl.recommendedPosition,
+        action: bfl.action,
+        ruleVersion: bfl.ruleVersion,
+        confirmation: '双窗口执行：尾盘14:30-14:45确认企稳 或 次日9:25低开水下结合1分钟放量阴+止稳阳；须先查早盘9:40-10:30涨跌停对比（跌停≥10家或涨停<50且有跌停时空仓）',
+        exit: '破企稳阳低点（或收盘破M5/M20）止损；达2:1目标/炸板/新高越强越减分批止盈留底仓。'
       });
     }
 
@@ -278,9 +417,10 @@
 
   function isGroupFresh(report, kind, clock, now = Date.now()) {
     if (!report?.groups || !clock?.session) return false;
-    const asOf = report.groupAsOf?.[kind] || (kind === 'maPullback' ? null : report.asOf);
+    const asOf = report.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback') ? null : report.asOf);
     if (!asOf || asOf < clock.session) return false;
     if (kind === 'pullback' && report.ruleVersions?.pullback !== PULLBACK_RULE_VERSION) return false;
+    if (kind === 'bflPullback' && report.ruleVersions?.bflPullback !== BFL_RULE_VERSION) return false;
     const mode = report.groupStats?.[kind]?.mode || report.mode;
     if (clock.phase === 'close') return mode === 'close';
     if (mode !== 'intraday' && mode !== 'close') return false;
@@ -319,8 +459,8 @@
     };
     const keys = new Set([...Object.keys(primary.groups || {}), ...Object.keys(secondary.groups || {})]);
     for (const kind of keys) {
-      const aDate = primary.groupAsOf?.[kind] || (kind === 'maPullback' ? '' : primary.asOf || '');
-      const bDate = secondary.groupAsOf?.[kind] || (kind === 'maPullback' ? '' : secondary.asOf || '');
+      const aDate = primary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback') ? '' : primary.asOf || '');
+      const bDate = secondary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback') ? '' : secondary.asOf || '');
       const aMode = modeRank(primary.groupStats?.[kind]?.mode || primary.mode);
       const bMode = modeRank(secondary.groupStats?.[kind]?.mode || secondary.mode);
       const aGen = Date.parse(primary.groupGeneratedAt?.[kind] || primary.generatedAt || '') || 0;
@@ -511,12 +651,12 @@
       const symbol = market + code;
       const limitDays = flags.get(code) || new Set();
       try {
-        const {rows} = await fetchTencentKline(symbol, 36, '', 'qfq');
+        const {rows} = await fetchTencentKline(symbol, 40, '', 'qfq');
         const byDate = new Map();
         for (const r of rows) {
           if (r[0] <= session) byDate.set(r[0], r);
         }
-        const days = [...byDate.keys()].sort().slice(-36);
+        const days = [...byDate.keys()].sort().slice(-40);
         if (days.length < 21 || days[days.length - 1] !== session) throw Error('日K不足');
         const bars = days.map((day, i) => {
           const r = byDate.get(day);
@@ -551,6 +691,8 @@
             if (!pullbackSecurityAllowed(code, name)) continue;
             const ageRes = await fetchTencentKline(symbol, 5, ageCutoff, '');
             if (!ageRes.rows.some(r => r[0] <= ageCutoff)) continue;
+          } else if (kind === 'bflPullback') {
+            if (!pullbackSecurityAllowed(code, name)) continue;
           } else if (kind === 'second') {
             if (/ST|退/i.test(name)) continue;
             const ageRes = await fetchTencentKline(symbol, 5, ageCutoff, '');
@@ -632,6 +774,7 @@
         source: sourceLabel
       };
       if (kind === 'pullback') report.ruleVersions[kind] = PULLBACK_RULE_VERSION;
+      if (kind === 'bflPullback') report.ruleVersions[kind] = BFL_RULE_VERSION;
     }
     report.asOf = session;
     report.generatedAt = stamp;
@@ -641,11 +784,13 @@
 
   const api = {
     PULLBACK_RULE_VERSION,
+    BFL_RULE_VERSION,
     LIVE_GROUPS,
     pullbackSecurityAllowed,
     bullishAverages,
     reclaimMatch,
     maPullbackPlan,
+    bflPullbackMatch,
     evaluate,
     classifyPhase,
     marketClock,

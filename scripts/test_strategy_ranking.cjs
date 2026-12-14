@@ -24,4 +24,7 @@ assert.equal(rank({pullback:[bullishItem]},quotes,'2026-11-04',now).top.length,1
 assert.equal(rank({pullback:[bullishItem]},{'000001':{price:9.85,change:1,time}},'2026-11-04',now).top.length,0);
 assert.equal(rank({pullback:[bullishItem]},{'000001':{price:10.7,change:6,time}},'2026-11-04',now).top.length,0);
 assert.equal(rank({pullback:[bullishItem]},{'000001':{price:10.1,change:2,time:time+86400}},'2026-11-04',now+86400000).top.length,0);
+const bflItem={code:'000002',name:'bfl-fixture',status:'模型A·回踩M20企稳 · 待尾盘/低开确认',zone:[10.0,10.2],invalidation:9.7,volumeRatio:.5};
+assert.equal(rank({bflPullback:[bflItem]},{'000002':{price:10.1,change:1.5,time}},'2026-11-04',now).top.length,1);
+assert.equal(rank({bflPullback:[{...bflItem,status:'模型A·回踩M20企稳 · 高位警惕仅观察'}]},{'000002':{price:10.1,change:1.5,time}},'2026-11-04',now).top.length,0);
 console.log('Top-five deduplication, risk gates, stale data and ranking checks passed.');

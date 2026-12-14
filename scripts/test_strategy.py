@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 import strategy_screen as strategy
-from strategy_screen import evaluate, bars_from_tables, check_quota, QuotaExceeded, reclaim_match, pullback_security_allowed, bullish_averages, apply_trade_plan
+from strategy_screen import evaluate, bars_from_tables, check_quota, QuotaExceeded, reclaim_match, pullback_security_allowed, bullish_averages, apply_trade_plan, bfl_pullback_match
 
 
 def history():
@@ -210,6 +210,65 @@ class StrategyTests(unittest.TestCase):
         self.assertEqual(bars_from_tables([block],'000001')[0]['limit'],1)
         bad=copy.deepcopy(block);bad['fieldSet'][0]['fixedParamValue']='AdjustFlag=0'
         self.assertEqual(bars_from_tables([bad],'000001'),[])
+
+    def test_bfl_pullback_models_and_parity(self):
+        # Construct 40 bars with M5 > M20 > M30, M20 rising, M30 rising, close > M30, avgAmount5 > 2e8, >=3 limits in last 20d
+        bars = history()
+        for i, b in enumerate(bars, 1):
+            px = round(10.0 + i * 0.08, 2)
+            b.update(open=px - 0.05, high=px + 0.15, low=px - 0.12, close=px, change=0.8, limit=0, amount=3e8)
+        bars[-6].update(limit=1, close=12.4, high=12.4, open=11.4, low=11.4, change=10.0, amount=3.5e8)
+        bars[-5].update(limit=1, close=13.5, high=13.5, open=12.4, low=12.4, change=10.0, amount=3.5e8)
+        bars[-4].update(limit=1, close=14.85, high=14.85, open=13.6, low=13.5, change=10.0, amount=3.5e8)
+        # Pullback 3 days: Case 1 (touches M20 -> Model A + Model B)
+        bars[-3].update(open=14.6, high=14.7, low=13.3, close=13.5, change=-9.09, limit=0, amount=3e8)
+        bars[-2].update(open=13.4, high=13.5, low=12.8, close=13.0, change=-3.7, limit=0, amount=3e8)
+        bars[-1].update(open=13.05, high=13.9, low=13.0, close=13.85, change=6.5, limit=0, amount=3e8)
+        res = evaluate(bars)
+        self.assertIn('bflPullback', res)
+        item = res['bflPullback']
+        self.assertEqual(item['limitCount20'], 3)
+        self.assertEqual(item['pullDays'], 3)
+        self.assertEqual(item['avgAmount5'], 3.2)
+        self.assertTrue(any('模型A' in m for m in item['models']))
+        self.assertTrue(any('模型B' in m for m in item['models']))
+        self.assertGreaterEqual(item['rewardRisk'], 2.0)
+        self.assertGreater(item['recommendedPosition'], 0)
+
+        # Case 2 (Pure Model B: breaks M5 without touching M20 -> stopPrice == 企稳阳低点 13.2)
+        pure_b = copy.deepcopy(bars)
+        pure_b[-2].update(open=13.6, high=13.7, low=13.3, close=13.35, change=-1.1, limit=0)
+        pure_b[-1].update(open=13.35, high=14.1, low=13.2, close=14.0, change=4.87, limit=0)
+        item_b = evaluate(pure_b)['bflPullback']
+        self.assertEqual(item_b['models'], ['模型B·破M5重站企稳阳'])
+        self.assertEqual(item_b['stopPrice'], 13.2)
+        self.assertAlmostEqual(item_b['firstTarget'], 14.0 + 2 * (14.0 - 13.2), places=2)
+
+        # Reject if only 2 limits (<3)
+        two_limits = copy.deepcopy(pure_b)
+        two_limits[-6]['limit'] = 0
+        self.assertIsNone(bfl_pullback_match(two_limits))
+
+        # Reject if 5-day avg turnover <= 2e8
+        low_amt = copy.deepcopy(pure_b)
+        for b in low_amt[-5:]:
+            b['amount'] = 1.8e8
+        self.assertIsNone(bfl_pullback_match(low_amt))
+
+        # Reject if M30 is falling (bars[-31] very high)
+        falling_m30 = copy.deepcopy(pure_b)
+        falling_m30[-31]['close'] = 25.0
+        self.assertIsNone(bfl_pullback_match(falling_m30))
+
+        # Reject if today is limit-up or change > 6.5%
+        chase = copy.deepcopy(bars)
+        chase[-1].update(change=7.2)
+        self.assertIsNone(bfl_pullback_match(chase))
+
+        # Reject if M5 <= M20 (bearish alignment)
+        flat = history()
+        flat[-6]['limit'] = flat[-5]['limit'] = flat[-4]['limit'] = 1
+        self.assertIsNone(bfl_pullback_match(flat))
 
     def test_delayed_close_skips_when_latest_session_already_closed(self):
         # Saturday morning run for Friday's close should not fail when Friday close is already present.

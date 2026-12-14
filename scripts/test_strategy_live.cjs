@@ -82,12 +82,12 @@ function makeHistory() {
     asOf: date,
     generatedAt,
     mode,
-    ruleVersions: {pullback: live.PULLBACK_RULE_VERSION},
-    groups: {pullback: [], maPullback: [], second: [], triple: []},
-    groupAsOf: {pullback: date, maPullback: date, second: date, triple: date},
-    groupGeneratedAt: {pullback: generatedAt, maPullback: generatedAt, second: generatedAt, triple: generatedAt},
+    ruleVersions: {pullback: live.PULLBACK_RULE_VERSION, bflPullback: live.BFL_RULE_VERSION},
+    groups: {pullback: [], maPullback: [], bflPullback: [], second: [], triple: []},
+    groupAsOf: {pullback: date, maPullback: date, bflPullback: date, second: date, triple: date},
+    groupGeneratedAt: {pullback: generatedAt, maPullback: generatedAt, bflPullback: generatedAt, second: generatedAt, triple: generatedAt},
     groupStats: {
-      pullback: {mode}, maPullback: {mode}, second: {mode}, triple: {mode}
+      pullback: {mode}, maPullback: {mode}, bflPullback: {mode}, second: {mode}, triple: {mode}
     }
   });
 
@@ -116,13 +116,47 @@ function makeHistory() {
   assert.equal(merged.groupStats.pullback.mode, 'close');
 }
 
-// 5. strategy.html CSP permits live screening endpoints and loads strategy-live.js
+// 5. bflPullback (84宝丰隆) matches Python logic and renders dedicated bfl.html page
 {
+  const bars = makeHistory();
+  bars.forEach((b, idx) => {
+    const px = Number((10.0 + (idx + 1) * 0.08).toFixed(2));
+    Object.assign(b, {open: px - 0.05, high: px + 0.15, low: px - 0.12, close: px, change: 0.8, limit: 0, amount: 3e8});
+  });
+  Object.assign(bars[34], {limit: 1, close: 12.4, high: 12.4, open: 11.4, low: 11.4, change: 10.0, amount: 3.5e8});
+  Object.assign(bars[35], {limit: 1, close: 13.5, high: 13.5, open: 12.4, low: 12.4, change: 10.0, amount: 3.5e8});
+  Object.assign(bars[36], {limit: 1, close: 14.85, high: 14.85, open: 13.6, low: 13.5, change: 10.0, amount: 3.5e8});
+  Object.assign(bars[37], {open: 14.6, high: 14.7, low: 13.3, close: 13.5, change: -9.09, limit: 0, amount: 3e8});
+  Object.assign(bars[38], {open: 13.6, high: 13.7, low: 13.3, close: 13.35, change: -1.1, limit: 0, amount: 3e8});
+  Object.assign(bars[39], {open: 13.35, high: 14.1, low: 13.2, close: 14.0, change: 4.87, limit: 0, amount: 3e8});
+  const item = live.evaluate(bars).bflPullback;
+  assert.ok(item);
+  assert.equal(item.limitCount20, 3);
+  assert.equal(item.pullDays, 3);
+  assert.equal(item.avgAmount5, 3.2);
+  assert.deepEqual(item.models, ['模型B·破M5重站企稳阳']);
+  assert.equal(item.stopPrice, 13.2);
+  assert.ok(item.rewardRisk >= 2.0);
+  assert.equal(item.ruleVersion, live.BFL_RULE_VERSION);
+
+  // Reject if <3 limits or avgAmount5 <= 2e8 or M30 not rising
+  const twoLim = bars.map(b => ({...b}));
+  twoLim[34].limit = 0;
+  assert.equal(live.bflPullbackMatch(twoLim), null);
+  const lowAmt = bars.map(b => ({...b, amount: 1.8e8}));
+  assert.equal(live.bflPullbackMatch(lowAmt), null);
+  const fallM30 = bars.map(b => ({...b}));
+  fallM30[9].close = 25.0;
+  assert.equal(live.bflPullbackMatch(fallM30), null);
+
   const html = fs.readFileSync(path.join(__dirname, '..', 'strategy.html'), 'utf8');
+  const bflHtml = fs.readFileSync(path.join(__dirname, '..', 'bfl.html'), 'utf8');
   for (const host of ['proxy.finance.qq.com', 'web.ifzq.gtimg.cn', 'push2ex.eastmoney.com', 'data.10jqka.com.cn']) {
     assert.match(html, new RegExp(host.replaceAll('.', '\\.')));
+    assert.match(bflHtml, new RegExp(host.replaceAll('.', '\\.')));
   }
   assert.match(html, /strategy-live\.js/);
+  assert.match(bflHtml, /bfl\.js/);
 }
 
 console.log('Strategy live tests passed');

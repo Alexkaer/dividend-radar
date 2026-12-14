@@ -9,8 +9,9 @@
   const rules={pullback:'近20个交易日至少2次真实涨停；仅沪深主板非ST，上市超过365天。回调收盘守住MA20，近3根K线重心连续上移，MA10>MA20且两线向上；回调过程曾破MA5，之后重新站回，当前MA5乖离0%至5%。不要求反包，不再以当日涨幅超过5%为排除条件。工作日09:20竞价观察、14:30盘中确认。',maPullback:'近20个交易日至少2次涨停，现价低于最近一次涨停日收盘价且高于MA20。MA20为止损位，MA5为初步止盈位，两者以策略快照为准。盈亏比至少2:1；按涨停次数降序，同次数按快照盈亏比降序。',second:'近30日真实连续≥2板，断板后3–10日、量不高于断板量的一半，守住启动低点并回踩MA10。一字板或3板以上降级。14:45仍需VWAP与承接确认。',triple:'近5日同一根日K量≥前日3倍、收阳涨幅>3%、收在振幅上半区。信号日只观察；左侧看底部区间，右侧看后续阳线实体收盘突破信号K最高点。不设均线多头硬门槛。'};
   const when=t=>new Date(t*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
   function renderTop(){
-    const dates=Object.fromEntries(Object.keys(report.groups).map(k=>[k,groupDate(k)]));
-    const ranked=window.StrategyRanking.rank(report.groups,quotes,dates);
+    const scopedGroups=Object.fromEntries(Object.keys(names).map(k=>[k,report.groups[k]||[]]));
+    const dates=Object.fromEntries(Object.keys(names).map(k=>[k,groupDate(k)]));
+    const ranked=window.StrategyRanking.rank(scopedGroups,quotes,dates);
     $('topPicks').replaceChildren();$('topEmpty').hidden=ranked.top.length>0;
     $('topCount').textContent=`优先 ${ranked.top.length} / 符合排序条件 ${ranked.eligible}`;
     $('topEmpty').textContent=quoteFetchedAt?'没有同时满足行情、形态与防守条件的标的，不补足5只。':'等待有效最新行情，暂不生成当前优先名单。';
@@ -32,7 +33,7 @@
     if(quoteBusy||!report)return;
     const current=epoch,request=++quoteEpoch;quoteBusy=true;$('refreshQuotes').disabled=true;
     $('quoteStatus').textContent='正在向东方财富读取候选标的最新行情…';
-    const codes=[...new Set(Object.values(report.groups).flat().map(x=>x.code))],next={};let failed=0;
+    const codes=[...new Set(Object.keys(names).flatMap(k=>(report.groups[k]||[]).map(x=>x.code)))],next={};let failed=0;
     try{
       for(let i=0;i<codes.length;i+=50){
         const batch=codes.slice(i,i+50);let data=null;
@@ -60,6 +61,7 @@
     legacyPullback=report.ruleVersions?.pullback!==pullbackVersion;
     if(legacyPullback) report.groups.pullback=[];
     report.groups.maPullback??=[];
+    report.groups.bflPullback??=[];
     return true;
   }
   async function loadPublished(requestEpoch, onlyIfChanged=false){
@@ -97,7 +99,7 @@
     renderTop();
     $('method').replaceChildren();
     for(const text of [report.source,report.priceBasis,'每次进入页面自动检查当日最新交易日；若已是最新收盘快照则直接复用缓存，不重复筛选。',legacyPullback?'涨停回调新版尚未生成，旧版结果未展示。':report.limitations,'涨停回调规则版本：'+pullbackVersion,'仓位为账户占比：A+最多10%，A类最多5%，单笔账户风险不超过0.5%，当日新增仓位不超过20%。防守位为逻辑失效参考；涨停回调不再因当日涨幅超过5%自动排除，但远离MA5或盈亏比不足仍只观察。'])paragraph($('method'),text);
-    for(const [key,c] of Object.entries(report.coverage))paragraph($('method'),names[key]+`：策略基准${groupDate(key)}，宽筛总数${c.total}，返回${c.returned}，完整${c.complete?'是':'否'}。\n原始查询：`+report.queries[key]);
+    for(const [key,c] of Object.entries(report.coverage))if(names[key])paragraph($('method'),names[key]+`：策略基准${groupDate(key)}，宽筛总数${c.total}，返回${c.returned}，完整${c.complete?'是':'否'}。\n原始查询：`+report.queries[key]);
     if(failures)paragraph($('method'),'本策略未复核标的：'+(stats?.failures||report.failures).map(x=>x.code+' '+x.name).join('、'));
   }
   async function ensureLatest(force=false){

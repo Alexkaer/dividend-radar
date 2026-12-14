@@ -1,0 +1,77 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const bfl = require('../bfl.js');
+
+// 1. 涨跌停对比仓位管理器闸门校验
+{
+  const ice = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 26, down: 73}}, '2026-12-14', 'auto');
+  assert.equal(ice.level, 'weak');
+  assert.equal(ice.maxTotalPct, 0);
+  assert.equal(ice.allowAdd, false);
+
+  const weakLow = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 28, down: 6}}, '2026-12-14', 'auto');
+  assert.equal(weakLow.level, 'weak');
+  assert.equal(weakLow.maxTotalPct, 0);
+
+  const hot = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 90, down: 0}}, '2026-12-14', 'auto');
+  assert.equal(hot.level, 'cautious');
+  assert.equal(hot.maxTotalPct, 0.3);
+
+  const split = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 50, down: 6}}, '2026-12-14', 'auto');
+  assert.equal(split.level, 'neutral');
+  assert.equal(split.maxTotalPct, 0.5);
+  assert.equal(split.allowAdd, false);
+
+  const bull = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 55, down: 1}}, '2026-12-14', 'auto');
+  assert.equal(bull.level, 'strong');
+  assert.equal(bull.maxTotalPct, 0.85);
+  assert.equal(bull.allowAdd, true);
+}
+
+// 2. 筛选排序、1:3 分批纪律与高位防护校验
+{
+  const rows = [
+    {code: '000001', name: '低位踩M20', close: 15.0, change: 2.0, limitCount20: 3, pullDays: 4, avgAmount5: 5.6, models: ['模型A·回踩M20企稳'], m5: 15.2, m20: 14.7, m30: 14.0, barLow: 14.6, stopPrice: 14.5, gain30: 22},
+    {code: '000002', name: '高位妖股', close: 25.0, change: 4.0, limitCount20: 6, pullDays: 5, avgAmount5: 18.2, models: ['模型B·破M5重站企稳阳'], m5: 24.5, m20: 19.0, m30: 16.0, barLow: 23.0, stopPrice: 23.0, gain30: 95}
+  ];
+
+  // Default hide65 filters out gain30 >= 65
+  const filtered = bfl.screenBfl(rows, {highGuard: 'hide65'});
+  assert.equal(filtered.selected.length, 1);
+  assert.equal(filtered.selected[0].code, '000001');
+
+  // Show all puts Model A low-pos first, and zeroes out high-pos allocation
+  const all = bfl.screenBfl(rows, {highGuard: 'showAll'});
+  assert.equal(all.selected.length, 2);
+  assert.equal(all.selected[0].code, '000001');
+
+  // Bull mode, full Kelly (p=40%, b=2:1 => f*=10%, capital=100k => 10,000 => 600 shares; 1:3 split => 100 trial + 500 confirm)
+  const plans = bfl.allocateBflPositions(all.selected, {
+    capital: 100000, winRate: 40, riskPct: 1, kellyFactor: 1, maxSinglePct: 20, targetRR: 2, allowAdd: true, maxTotalPct: 0.85
+  });
+  assert.equal(plans[0].shares, 600);
+  assert.equal(plans[0].trialShares, 100);
+  assert.equal(plans[0].confirmShares, 500);
+  assert.equal(plans[1].shares, 0);
+  assert.equal(plans[1].isHighPos, true);
+
+  // Empty regime zeroes everything
+  const emptyPlans = bfl.allocateBflPositions(all.selected, {
+    capital: 100000, winRate: 40, riskPct: 1, kellyFactor: 0.5, maxSinglePct: 20, targetRR: 2, allowAdd: false, maxTotalPct: 0
+  });
+  assert.equal(emptyPlans[0].shares, 0);
+}
+
+// 3. 全站 6 个页面均包含 05 84宝丰隆低吸 侧边栏入口
+{
+  const root = path.join(__dirname, '..');
+  for (const file of ['index.html', 'market.html', 'strategy.html', 'leaders.html', 'hardware.html', 'bfl.html']) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(html, /href="bfl\.html"/, `${file} missing bfl.html sidebar link`);
+  }
+  const stratHtml = fs.readFileSync(path.join(root, 'strategy.html'), 'utf8');
+  assert.doesNotMatch(stratHtml, /tab-bflPullback/, 'strategy.html should not duplicate bflPullback inner tab');
+}
+
+console.log('BFL standalone page tests passed');

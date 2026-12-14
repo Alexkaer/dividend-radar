@@ -17,9 +17,11 @@ _INTRADAY_CONTEXT = {}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
+BFL_RULE_VERSION = '2026-12-14-bfl-m5-m20-m30-v2'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
+    'bflPullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，最近20个交易日内涨停次数大于等于3次，5日日均成交额大于2亿元',
     'second': 'A股，非ST，上市天数大于365天，最近30个交易日内连续涨停天数大于等于2天，今日涨跌幅小于5%，今日成交额大于1亿元',
     'triple': 'A股，非ST，上市天数大于365天，最近5个交易日内成交量环比增长率大于等于200%出现次数大于0，最近5个交易日内当日涨幅大于3%出现次数大于0，今日成交额大于1亿元',
 }
@@ -341,6 +343,126 @@ def ma_pullback_plan(bars):
     )
 
 
+def bfl_pullback_match(bars):
+    """84宝丰隆涨停回调低吸：近20日>=3板 + M5>M20>M30 + M20/M30向上 + 股价>M30 + 5日均成交额>2亿 + 回踩M20/重站M5/反包企稳。"""
+    if len(bars) < 31 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
+        return None
+    recent = bars[-20:]
+    limit_count = sum(b['limit'] == 1 for b in recent)
+    last = bars[-1]
+    prev = bars[-2]
+    if limit_count < 3 or last['limit'] == 1:
+        return None
+    latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
+    pull_days = (len(bars) - 1) - latest_limit_idx
+    if not (2 <= pull_days <= 8):
+        return None
+    if not (-3.0 <= last['change'] <= 6.5):
+        return None
+
+    m5 = sum(b['close'] for b in bars[-5:]) / 5
+    m20 = sum(b['close'] for b in bars[-20:]) / 20
+    m20_prev = sum(b['close'] for b in bars[-21:-1]) / 20
+    m30 = sum(b['close'] for b in bars[-30:]) / 30
+    m30_prev = sum(b['close'] for b in bars[-31:-1]) / 30
+    if not (m5 > m20 > m30 and m20 > m20_prev and m30 > m30_prev and last['close'] > m30):
+        return None
+
+    avg_amount5 = sum(float(b.get('amount') or 0) for b in bars[-5:]) / 5
+    if not (avg_amount5 > 2e8):
+        return None
+
+    def broke_m5(lookback):
+        start = max(4, len(bars) - lookback)
+        for i in range(start, len(bars)):
+            ma5_i = sum(b['close'] for b in bars[i - 4:i + 1]) / 5
+            if bars[i]['low'] < ma5_i or bars[i]['close'] < ma5_i:
+                return True
+        return False
+
+    llv2 = min(prev['low'], last['low'])
+    model_a = (
+        broke_m5(4)
+        and llv2 <= m20 * 1.03
+        and last['close'] >= m20 * 0.99
+        and (last['close'] >= last['open'] or last['low'] >= prev['low'])
+    )
+    model_b = broke_m5(3) and last['close'] >= m5 and last['close'] > last['open']
+    model_k = (
+        prev['close'] < prev['open']
+        and last['low'] >= prev['low']
+        and last['close'] > last['open']
+        and last['close'] >= prev['open']
+    )
+    if not (model_a or model_b or model_k):
+        return None
+
+    models = []
+    if model_a:
+        models.append('模型A·回踩M20企稳')
+    if model_b:
+        models.append('模型B·破M5重站企稳阳')
+    if model_k:
+        models.append('模型K·阳线反包企稳')
+
+    if model_a:
+        stop_price = min(last['low'], m20 * 0.995)
+        if stop_price >= last['close']:
+            stop_price = min(m20 * 0.99, last['close'] * 0.97)
+    else:
+        stop_price = last['low']
+        if last['close'] - stop_price < last['close'] * 0.012:
+            stop_price = min(stop_price, m5 * 0.99, last['close'] * 0.985)
+    if stop_price >= last['close']:
+        return None
+
+    stop_dist = last['close'] - stop_price
+    risk_pct = (stop_dist / last['close']) * 100
+    first_target = last['close'] + 2.0 * stop_dist
+    anchor = m20 if model_a else m5 * 0.995
+    entry_low = max(stop_price * 1.005, min(anchor, last['close']))
+    entry_high = last['close']
+    if entry_low > entry_high:
+        entry_low = entry_high
+    mid_entry = (entry_low + entry_high) / 2
+    rr = (first_target - mid_entry) / (mid_entry - stop_price) if mid_entry > stop_price else 2.0
+
+    low30 = min(b['low'] for b in bars[-30:])
+    gain30 = ((last['close'] / low30) - 1) * 100 if low30 > 0 else 0.0
+    high_pos = gain30 >= 65.0
+    if risk_pct > 8.0 or high_pos:
+        pos = 5 if not high_pos else 0
+        status = f"{models[0]} · 高位警惕仅观察" if high_pos else f"{models[0]} · 止损偏宽仅观察"
+        action = '高位观察' if high_pos else '轻仓观察'
+    else:
+        # 以损定量(单笔最大止损1%) 结合半凯利/企稳上限10%
+        sizing = int(round(min(10.0, max(3.0, 100.0 / max(risk_pct, 1.0)))))
+        pos = min(sizing, 5) if (gain30 >= 45.0 or risk_pct > 5.5) else sizing
+        status = f"{models[0]} · 待尾盘/低开确认"
+        action = '企稳确认仓' if pos >= 8 else '半凯利试错仓'
+
+    return dict(
+        event=bars[latest_limit_idx],
+        limitCount20=limit_count,
+        pullDays=pull_days,
+        models=models,
+        m5=round(m5, 3),
+        m20=round(m20, 3),
+        m30=round(m30, 3),
+        avgAmount5=round(avg_amount5 / 1e8, 2),
+        gain30=round(gain30, 1),
+        riskPct=round(risk_pct, 2),
+        stopPrice=round(stop_price, 3),
+        firstTarget=round(first_target, 3),
+        entryRange=[round(entry_low, 3), round(entry_high, 3)],
+        rewardRisk=round(rr, 2),
+        recommendedPosition=pos,
+        status=status,
+        action=action,
+        ruleVersion=BFL_RULE_VERSION,
+    )
+
+
 def evaluate(bars):
     """Mechanical closing-bar checks only; intraday/sector acceptance remains unknown."""
     found = {}
@@ -384,6 +506,37 @@ def evaluate(bars):
             kCenters=[round(x,4) for x in reclaim['centers']],latestLimitDate=reclaim['latestLimit'],
             entryRange=[round(x,3) for x in zone],stopPrice=round(stop,3),firstTarget=round(target,3),
             rewardRisk=round(rr,2),recommendedPosition=0,action='观察')
+    bfl = bfl_pullback_match(bars)
+    if bfl:
+        event = bfl['event']
+        record('bflPullback', event, bfl['stopPrice'], bfl['entryRange'],
+            bfl['status'],
+            f"近20日{bfl['limitCount20']}次涨停 · 回调{bfl['pullDays']}日 · {' / '.join(bfl['models'])} · 5日均额{bfl['avgAmount5']:.2f}亿 · M5={bfl['m5']:.2f}/M20={bfl['m20']:.2f}↑/M30={bfl['m30']:.2f}↑ · 近30日涨幅{bfl['gain30']:.1f}%")
+        found['bflPullback'].update(
+            signalDate=last['date'],
+            latestLimitDate=event['date'],
+            limitCount20=bfl['limitCount20'],
+            pullDays=bfl['pullDays'],
+            models=bfl['models'],
+            m5=bfl['m5'],
+            m20=bfl['m20'],
+            m30=bfl['m30'],
+            avgAmount5=bfl['avgAmount5'],
+            barOpen=round(float(last['open']), 3),
+            barHigh=round(float(last['high']), 3),
+            barLow=round(float(last['low']), 3),
+            gain30=bfl['gain30'],
+            riskPct=bfl['riskPct'],
+            entryRange=bfl['entryRange'],
+            stopPrice=bfl['stopPrice'],
+            firstTarget=bfl['firstTarget'],
+            rewardRisk=bfl['rewardRisk'],
+            recommendedPosition=bfl['recommendedPosition'],
+            action=bfl['action'],
+            ruleVersion=bfl['ruleVersion'],
+            confirmation='双窗口执行：尾盘14:30-14:45确认企稳 或 次日9:25低开水下结合1分钟放量阴+止稳阳；须先查早盘9:40-10:30涨跌停对比（跌停≥10家或涨停<50且有跌停时空仓）',
+            exit='破企稳阳低点（或收盘破M5/M20）止损；达2:1目标/炸板/新高越强越减分批止盈留底仓。',
+        )
     if len(bars)<35 or last.get('amount',0)<=1e8:
         return found
     # Historical official limit status is independent of price adjustment.
@@ -437,11 +590,19 @@ def evaluate(bars):
 
 def tencent_daily(symbol, end, count, adjust='', *, full=False):
     next_day=(dt.date.fromisoformat(end)+dt.timedelta(days=1)).isoformat()
-    url='https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?'+urllib.parse.urlencode(
-        {'param':f'{symbol},day,,{next_day},{count},{adjust}'})
-    payload=public_json(url)['data'][symbol]
-    return {row[0]:row if full else Decimal(row[2])
-        for row in payload.get('qfqday',payload.get('day',[])) if row[0]<=end}
+    qs=urllib.parse.urlencode({'param':f'{symbol},day,,{next_day},{count},{adjust}'})
+    last_err=None
+    for host in (
+        'https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?',
+        'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?',
+    ):
+        try:
+            payload=public_json(host+qs)['data'][symbol]
+            return {row[0]:row if full else Decimal(row[2])
+                for row in payload.get('qfqday',payload.get('day',[])) if row[0]<=end}
+        except Exception as err:
+            last_err=err
+    raise last_err
 
 
 def public_ma_pullback(previous, mode, selected=('maPullback',)):
@@ -450,7 +611,7 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
     today=now.date()
     in_market_before_close=today.weekday()<5 and (9,30)<=(now.hour,now.minute)<(15,0)
     end=(today-dt.timedelta(days=1)).isoformat() if (mode=='auction' or (mode=='close' and in_market_before_close)) else today.isoformat()
-    history=36 if 'second' in selected else 21
+    history=40 if ('second' in selected or 'bflPullback' in selected) else 21
     window=30 if 'second' in selected else 20
     dates=sorted(tencent_daily('sh000001',end,history))[-window:]
     if len(dates)!=window:
@@ -559,19 +720,33 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
                 flag=int(index>0 and (pool_close==raw_closes[day] or (stable and raw_closes[day]==cap)))
                 price=float(adjusted[day])
                 row=candles[day]
+                raw_row=raw[day]
+                bar_amt=None
+                if len(row)>8 and row[8] not in (None,''):
+                    try: bar_amt=float(row[8])*10000
+                    except (ValueError, TypeError): bar_amt=None
+                if bar_amt is None:
+                    bar_amt=float(raw_row[2])*float(raw_row[5])*100
+                if day==session and code in triple_codes:
+                    bar_amt=triple_codes[code]
                 bars.append(dict(date=day,close=price,limit=flag,open=float(row[1]),high=float(row[3]),
                     low=float(row[4]),volume=float(row[5]),change=float((raw_closes[day]/raw_closes[prior]-1)*100),
-                    amount=triple_codes.get(code,float(raw[day][4])*float(raw[day][5])*100) if day==session
-                    else 0))
+                    amount=bar_amt))
             items={}
             candidates=evaluate(bars)
             eligible=(set(selected)&candidates.keys())-{'maPullback'}
             for kind in eligible:
                 if 'ST' in name.upper() or '退' in name:
                     continue
-                if kind=='pullback' and (code not in flags or not pullback_security_allowed(code,name)):
+                if kind in ('pullback', 'bflPullback') and (code not in flags or not pullback_security_allowed(code,name)):
                     continue
                 if (kind=='second' and code not in flags) or (kind=='triple' and code not in triple_codes):
+                    continue
+                if kind=='bflPullback':
+                    item=candidates[kind]
+                    item.update(code=code,name=name,provisional=mode!='close')
+                    if mode=='auction': item['status']='竞价观察 · '+item['status']
+                    items[kind]=item
                     continue
                 age_limit=(dt.date.fromisoformat(session)-dt.timedelta(days=366)).isoformat()
                 if tencent_daily(symbol,age_limit,5):
@@ -624,6 +799,8 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
             failures=[item for item in failures if item['code'] in scope],mode=mode,source='公开行情回退 · '+source)
         if kind=='pullback':
             report.setdefault('ruleVersions',{})[kind]=PULLBACK_RULE_VERSION
+        elif kind=='bflPullback':
+            report.setdefault('ruleVersions',{})[kind]=BFL_RULE_VERSION
         updated=True
         print(f'Public {kind}: {session} ({mode}); matches={len(matches)}; verified={verified}/{len(universe)}; pool days={len(available)}/{len(dates)}')
     if not updated:
@@ -644,7 +821,7 @@ def main():
     selection.add_argument('--pullback-only',action='store_true')
     selection.add_argument('--ma-pullback-only',action='store_true')
     selection.add_argument('--public-ma-pullback',action='store_true')
-    selection.add_argument('--public-pullback',choices=('pullback','maPullback','both','all'))
+    selection.add_argument('--public-pullback',choices=('pullback','maPullback','bflPullback','both','all'))
     parser.add_argument('--cutoff',help='Intraday cutoff in China time, for example 14:30')
     args=parser.parse_args()
     output=Path(args.output).resolve()
@@ -712,7 +889,7 @@ def main():
         for row in rows:
             code=str(row.get('SECURITY_CODE','')).zfill(6)
             if len(code)!=6 or not code.isdigit(): continue
-            if kind=='pullback' and not pullback_security_allowed(code,row.get('SECURITY_SHORT_NAME','')): continue
+            if kind in ('pullback', 'bflPullback') and not pullback_security_allowed(code,row.get('SECURITY_SHORT_NAME','')): continue
             universe[code]=row.get('SECURITY_SHORT_NAME',code)
             membership.setdefault(code,set()).add(kind)
             if kind=='pullback': official_counts[code]=official_limit_count(row)
@@ -807,13 +984,13 @@ def main():
                 ma_missing_cutoff.add(code)
         print('K-line progress:',min(start+5,len(codes)),'/',len(codes),flush=True)
     for kind in selected:
-        if kind == 'maPullback':
+        if kind in ('maPullback', 'bflPullback'):
             groups[kind].sort(key=lambda r:(-r['limitCount20'],-r['rewardRisk'],r['code']))
         else:
             groups[kind].sort(key=lambda r:(r['signalDate'],r['change']),reverse=True)
     if 'pullback' in selected: enforce_portfolio_cap(groups['pullback'])
     if codes and not verified: raise RuntimeError('No verified daily K-lines; retaining previous snapshot')
-    for kind in ('pullback','second','triple'):
+    for kind in ('pullback','bflPullback','second','triple'):
         groups.setdefault(kind,[])
         coverage.setdefault(kind,dict(total=0,returned=0,complete=False,conditions=[]))
     for kind in selected:
@@ -830,6 +1007,7 @@ def main():
         group_generated[kind]=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat()
         group_stats[kind]=dict(verified=len(group_verified),universe=len(group_codes),failures=group_failures,mode=mode)
     if 'pullback' in selected: rule_versions['pullback']=PULLBACK_RULE_VERSION
+    if 'bflPullback' in selected: rule_versions['bflPullback']=BFL_RULE_VERSION
     report=dict(version=1,asOf=session,generatedAt=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(),
         source='东方财富妙想 mx-xuangu宽筛 + 东方财富公开前复权行情API交叉复核',queries=queries,coverage=coverage,verified=verified,universe=len(codes),failures=failures,
         groupAsOf=group_dates,groupGeneratedAt=group_generated,groupStats=group_stats,ruleVersions=rule_versions,mode=mode,

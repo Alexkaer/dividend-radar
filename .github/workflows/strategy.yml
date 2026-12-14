@@ -45,7 +45,9 @@ jobs:
       - name: Verify strategy rules
         run: |
           python scripts/test_strategy.py
+          node scripts/test_strategy_live.cjs
           node scripts/test_strategy_ranking.cjs
+          node scripts/test_bfl.cjs
       - name: Generate public strategy snapshot
         env:
           MX_APIKEY: ${{ secrets.MX_APIKEY }}

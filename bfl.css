@@ -1,0 +1,36 @@
+.bfl-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bfl-actions #refreshQuotes{border-color:#86c96c;color:#b1f378;background:#192c1d}
+.bfl-ratio-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 18px;margin:14px 0 10px;font-variant-numeric:tabular-nums}
+.bfl-ratio-row .up-num{font-size:32px;font-weight:700;color:#ff8891}
+.bfl-ratio-row .colon{font-size:24px;color:#6c8291}
+.bfl-ratio-row .down-num{font-size:32px;font-weight:700;color:#7ce1b8}
+.bfl-ratio-row .ratio-meta{font-size:12px;color:#9eb3c0;margin-left:auto}
+.bfl-ratio-bar{height:8px;background:#1b2934;display:flex;overflow:hidden;border-radius:2px;margin-bottom:12px}
+.bfl-ratio-bar .bar-up{background:#e26d77;height:100%}
+.bfl-ratio-bar .bar-down{background:#52c79a;height:100%}
+.bfl-pulse-note{font-size:12px;color:#9eb3c0;line-height:1.7}
+.bfl-model-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 12px}
+.bfl-model-box{background:#0f1921;border:1px solid var(--line);padding:10px;display:grid;gap:4px}
+.bfl-model-box small{font-size:11px;color:#8fa5b3}
+.bfl-model-box b{font-size:20px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.bfl-model-box.m-a b{color:var(--lime)}
+.bfl-model-box.m-warn b{color:#eacd92}
+.bfl-windows{display:grid;gap:6px;font-size:12px;color:#9eb3c0;background:#0e1820;border-left:2px solid var(--cyan);padding:9px 12px}
+.bfl-windows b{color:#dce9ed;margin-right:6px}
+.ma .ma-m5{color:#e3eef2}
+.ma .ma-m20{color:#f5d061;font-weight:700}
+.ma .ma-m30{color:#f08ac2}
+.tags .badge-model-a{background:#23361c;color:var(--lime);font-weight:700}
+.tags .badge-model-b{background:#16303c;color:var(--cyan)}
+.tags .badge-model-k{background:#26233b;color:#c9b6ff}
+.tags .badge-low{background:#153129;color:#7ce1b8}
+.tags .badge-mid{background:#2c2618;color:#eacd92}
+.tags .badge-high{background:#341a1e;color:#ff8891;font-weight:700}
+.pick.bfl-high{border-top:2px solid #9c525b}
+.pick.bfl-model-a{border-top:2px solid var(--lime)}
+.pick.bfl-model-b{border-top:2px solid var(--cyan)}
+.quote-sub{font-size:11px;color:#7f9aa8;font-weight:400;margin-left:6px}
+@media(max-width:760px){
+  .bfl-model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bfl-ratio-row .ratio-meta{margin-left:0;width:100%}
+}
