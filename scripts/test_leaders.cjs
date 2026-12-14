@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {screenLeaders, positionPlan, DEFAULT_RISK} = require('../leaders.js');
+const {screenLeaders, positionPlan, allocatePositions, DEFAULT_RISK} = require('../leaders.js');
 const options = {rank: 20, hits: 3, leader: 2, ma: 0, flow: 5e7, mode: 'either'};
 const base = {rank: 1, hits: [1,2,3], leaders: [{rank: 2}], signals: [{ma: 10}],
   trend: true, flow: 5e7, institution: null};
@@ -66,14 +66,29 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   assert.equal(kellyCapped.shares, 500); // half-Kelly = 0.00263 / 0.05 = 5.26% -> 5263 / 10 -> 500 shares
   assert.ok(kellyCapped.actualLoss < 1000);
 
-  // Ultra-tight stop (< 1%): capped by total capital 100%
+  // Ultra-tight stop (< 1%): capped by single-stock cap (default 50%)
   const capitalCapped = positionPlan(
     {...sample, price: 25.18, averages: [24.93, 23.373, 18.489], recentHigh: 26.96},
     {...DEFAULT_RISK, stopBasis: 'ma5', targetMode: 'high20'}
   );
-  assert.equal(capitalCapped.shares, 3900); // 100000 / 25.18 = 3971 -> 3900 shares
-  assert.ok(capitalCapped.amount <= 100000);
+  assert.equal(capitalCapped.shares, 1900); // 50000 / 25.18 = 1985 -> 1900 shares
+  assert.ok(capitalCapped.amount <= 50000);
   assert.ok(capitalCapped.warning);
+
+  // Portfolio allocation strictly caps total capital <= 100,000 even when maxSinglePct = 100%
+  const twoStocks = [
+    sample,
+    {...sample, price: 25.18, averages: [24.93, 23.373, 18.489], recentHigh: 26.96}
+  ];
+  const allocatedUnbounded = allocatePositions(twoStocks, {...DEFAULT_RISK, maxSinglePct: 100});
+  const totalAmt = allocatedUnbounded.reduce((s, p) => s + p.amount, 0);
+  assert.ok(totalAmt <= 100000);
+  assert.ok(allocatedUnbounded.every(p => p.scaled && p.actualLoss <= 1000));
+
+  // Default 50% single cap keeps 荣联科技 (33.2%) + 常山北明 (47.8%) = 81.0% <= 100,000 without needing scale-down
+  const allocatedDefault = allocatePositions(twoStocks, DEFAULT_RISK);
+  assert.ok(allocatedDefault.reduce((s, p) => s + p.amount, 0) <= 100000);
+  assert.equal(allocatedDefault.some(p => p.scaled), false);
 }
 
 const data = require('../data/leaders.json');

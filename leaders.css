@@ -35,7 +35,7 @@ h2{font-size:17px;margin:0}
 #filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 label{display:grid;gap:6px;font-size:12px;color:#9fb3c1;flex:auto}
 select,input{height:38px;color:#dce9ed;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums}
-.risk-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;padding-top:10px;border-top:1px dashed var(--line)}
+.risk-controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:100%;padding-top:10px;border-top:1px dashed var(--line)}
 .risk-controls label{flex:unset}
 .risk-summary{margin-top:12px;padding:10px 14px;background:#111c24;border:1px solid var(--line);color:#b9cbd9;font-size:12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-variant-numeric:tabular-nums}
 .risk-summary b{color:var(--cyan)}
