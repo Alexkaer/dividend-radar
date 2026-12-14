@@ -307,7 +307,79 @@ function allocatePositions(rows, options = {}) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = {screenLeaders, positionPlan, allocatePositions, marketRegime, DEFAULT_RISK};
+function evaluateDiscipline(row) {
+  const rank = Number(row.rank) || 99;
+  const leaders = row.leaders || [];
+  const hasTopSector = leaders.some(l => l.rank === 1);
+  let tier;
+  if (rank <= 10 && hasTopSector) {
+    tier = {code: 'core', label: '★ 核心总龙', note: '人气前 10 且主线第 1，流动性与辨识度最优'};
+  } else if (rank <= 10 || hasTopSector) {
+    tier = {code: 'front', label: '前排人气', note: rank <= 10 ? '人气前 10，注意核对是否弱于主线第 1' : '主线第 1，人气暂居前 10 外'};
+  } else {
+    tier = {code: 'follow', label: '后排跟风 · 走弱先切', note: '非人气前 10 且为板块第 2，买错或走弱须次日果断纠错'};
+  }
+
+  const hits = Array.isArray(row.hits) ? row.hits.filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort() : [];
+  let spanDays = null;
+  let persistence = null;
+  if (hits.length >= 2) {
+    spanDays = Math.round((Date.parse(hits[hits.length - 1] + 'T00:00:00Z') - Date.parse(hits[0] + 'T00:00:00Z')) / 86400000);
+    persistence = spanDays >= 5
+      ? {sustained: true, spanDays, label: `人气累积 ${spanDays} 天`}
+      : {sustained: false, spanDays, label: `短期脉冲 ${spanDays} 天（持续度待验）`};
+  }
+
+  const change = Number(row.change);
+  let entryZone;
+  if (row.sealed) {
+    entryZone = {code: 'sealed', label: '确认封板区', warn: false,
+      note: '当日已封板，按打板/次日承接逻辑跟踪，不无脑顶一字。'};
+  } else if (Number.isFinite(change) && change >= 5) {
+    entryZone = {code: 'midair', label: '⚠ 半空尴尬区 · 警惕追高', warn: true,
+      note: `当日已涨 +${change.toFixed(2)}% 未封板，处于 +5%～+9% 半空区，盈亏比偏低，宜等回踩或确认封板。`};
+  } else if (Number.isFinite(change) && change <= -3) {
+    entryZone = {code: 'deep', label: '深水低吸区', warn: false,
+      note: `当日回调 ${change.toFixed(2)}% 触线承接，具备一定安全边际，严守止损位。`};
+  } else {
+    entryZone = {code: 'dip', label: '回踩低吸安全区', warn: false,
+      note: '处于温和回踩/收复均线区间，符合低吸安全边界。'};
+  }
+
+  let exitRule;
+  if (row.sealed) {
+    exitRule = '次日连板持有；若冲高不封板或破板回落至 +7% 附近及时止盈；连续 2 日走弱直接淘汰。';
+  } else if (Number.isFinite(change) && change <= -3) {
+    exitRule = '深水低吸次日看反包/早盘冲高兑现，不封板冲高即卖；若连续 2 日走弱或破止损位果断离场。';
+  } else {
+    exitRule = '低吸有盈利次日早盘冲高必卖（不赌连板）；买错跟风次日无条件纠错；连续 2 日走弱直接淘汰。';
+  }
+
+  const gain10d = Number.isFinite(row.gain10d) ? Number(row.gain10d) : null;
+  const gain20d = Number.isFinite(row.gain20d) ? Number(row.gain20d) : null;
+  let regulation = null;
+  if (gain10d != null && gain10d >= 100) {
+    regulation = {
+      level: 'danger',
+      label: `🚨 已触及 10 日严重异动红线（10日 +${gain10d.toFixed(1)}%）`,
+      note: '主板 10 个交易日累计涨幅达 100% 附近极易触发严重异动/重点监控，不与监管对抗，优先保利润。'
+    };
+  } else if ((gain10d != null && gain10d >= 80) || (gain20d != null && gain20d >= 150)) {
+    const detail = [
+      gain10d != null ? `10日 +${gain10d.toFixed(1)}%` : null,
+      gain20d != null ? `20日 +${gain20d.toFixed(1)}%` : null
+    ].filter(Boolean).join(' / ');
+    regulation = {
+      level: 'warn',
+      label: `⚠ 临近严重异动/监管预警（${detail}）`,
+      note: '短期累计涨幅偏大，谨防触发交易所重点监控或停牌核查黑天鹅。'
+    };
+  }
+
+  return {tier, persistence, entryZone, exitRule, regulation, gain10d, gain20d};
+}
+
+if (typeof module !== 'undefined') module.exports = {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, DEFAULT_RISK};
 
 function init() {
   const $ = id => document.getElementById(id);
@@ -347,6 +419,7 @@ function init() {
     const direction = r.change > 0 ? 'up' : r.change < 0 ? 'down' : '';
     const link = 'https://quote.eastmoney.com/' + (r.code.startsWith('6') ? 'sh' : 'sz') + r.code + '.html';
     const observe = !plan.valid || plan.shares === 0;
+    const disc = evaluateDiscipline(r);
     const stopPctText = plan.stopPct != null ? '-' + (plan.stopPct * 100).toFixed(2) + '%' : '—';
     const kellyText = plan.kellyRiskPct > 0
       ? `${plan.kellyTag} ${(plan.kellyPositionPct * 100).toFixed(1)}%（全 ${(plan.kellyFullPct * 100).toFixed(1)}%）· 以损定量 ${(Math.min(plan.riskPositionPct, 1) * 100).toFixed(1)}%`
@@ -359,12 +432,17 @@ function init() {
     const stagedHtml = observe ? '' : plan.addShares > 0
       ? `<div class="position-stage"><span>① 首次试错 <b>${plan.trialShares} 股</b>（${(plan.trialPct * 100).toFixed(1)}% · ${money(plan.trialAmount)}）</span><span>② 企稳/符合预期加仓 <b>+${plan.addShares} 股</b>（+${(plan.addPct * 100).toFixed(1)}% · 加仓后整体止损上移至保本位 ¥${r.price.toFixed(2)} 附近）</span></div>`
       : `<div class="position-stage"><span>① 仅轻仓试错 <b>${plan.trialShares} 股</b>（${(plan.trialPct * 100).toFixed(1)}% · ${money(plan.trialAmount)}），当前环境/手数不建议追加</span></div>`;
-    return `<article class="pick">
+    const alerts = [];
+    if (disc.regulation) alerts.push(`<div class="position-alert ${disc.regulation.level}">${esc(disc.regulation.label)} · ${esc(disc.regulation.note)}</div>`);
+    if (disc.entryZone.warn) alerts.push(`<div class="position-note">⚠ ${esc(disc.entryZone.note)}</div>`);
+    if (disc.tier.code === 'follow') alerts.push(`<div class="position-note">⚠ ${esc(disc.tier.note)}</div>`);
+    if (plan.warning) alerts.push(`<div class="position-note">⚠ ${esc(plan.warning)}</div>`);
+    return `<article class="pick tier-${disc.tier.code}">
       <div class="heading">
         <div><a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a> <small>${esc(r.code)}</small></div>
         <div class="price">${r.price.toFixed(2)} <span class="${direction}">${r.change > 0 ? '+' : ''}${r.change.toFixed(2)}%</span></div>
       </div>
-      <div class="tags"><strong>人气 #${r.rank}</strong><strong>20 日 ${r.hits.length} 次涨停</strong>${r.sealed ? '<strong>当日涨停</strong>' : ''}
+      <div class="tags"><strong class="tier-badge tier-${disc.tier.code}">${esc(disc.tier.label)}</strong><strong>人气 #${r.rank}</strong><strong>20 日 ${r.hits.length} 次涨停</strong><span class="zone-badge zone-${disc.entryZone.code}">${esc(disc.entryZone.label)}</span>${disc.persistence ? `<span class="${disc.persistence.sustained ? '' : 'warn-tag'}">${esc(disc.persistence.label)}</span>` : ''}${r.sealed ? '<strong>当日涨停</strong>' : ''}
         ${r.leaders.map(t => `<span>${esc(t.name)} · 第 ${t.rank}</span>`).join('')}</div>
       <div class="signals">${r.signals.map(s => `<b>${s.kind} MA${s.ma} <small>+${s.gap.toFixed(2)}%</small></b>`).join('')}</div>
       <div class="ma">${r.averages.map((v, i) => `<span>MA${[5,10,20][i]} <b>${v.toFixed(3)}</b></span>`).join('')}</div>
@@ -392,8 +470,9 @@ function init() {
           </div>
         </div>
         ${stagedHtml}
-        <div class="position-refs">${refItems}</div>
-        ${plan.warning ? `<div class="position-note">⚠ ${esc(plan.warning)}</div>` : ''}
+        <div class="position-exit"><b>退出 / 止盈纪律：</b>${esc(disc.exitRule)}</div>
+        <div class="position-refs">${refItems}${disc.gain10d != null ? `<span>10日涨幅 ${disc.gain10d > 0 ? '+' : ''}${disc.gain10d.toFixed(1)}%</span>` : ''}${disc.gain20d != null ? `<span>20日涨幅 ${disc.gain20d > 0 ? '+' : ''}${disc.gain20d.toFixed(1)}%</span>` : ''}</div>
+        ${alerts.join('')}
       </div>
       <details><summary>核对涨停日期与信号</summary>
         <p>${esc(r.source)}日线 · 当日最低 ${r.low.toFixed(2)}${r.recentHigh ? ' · 20 日高点 ' + r.recentHigh.toFixed(2) : ''} · 三条均线均上行。百分比为价格高于均线的幅度。</p>

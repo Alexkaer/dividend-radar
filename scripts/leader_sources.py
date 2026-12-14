@@ -71,7 +71,7 @@ def popularity():
         result = request('https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/hour/data.txt')
         return validate((int(r['order']), r['code']) for r in result['data']['stock_list'])
 
-    return first('人气', (EM, east), (THS, ths))
+    return first('人气', (THS, ths), (EM, east))
 
 
 def daily(code=None, dates=None, today=None, *, after_close=False):

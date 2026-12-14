@@ -43,6 +43,8 @@ class LeaderTests(unittest.TestCase):
         self.assertEqual(info['recentHigh'], 15.2)
         self.assertEqual(info['stabilizeLow'], 13.8)
         self.assertEqual(info['stabilizeDate'], '2026-12-11')
+        self.assertEqual(info['gain10d'], round((14.3 / closes[-11] - 1) * 100, 2))
+        self.assertEqual(info['gain20d'], round((14.3 / closes[-21] - 1) * 100, 2))
 
     def test_rank_before_popularity(self):
         members = [('60000' + str(i), '普通', '算力+算力') for i in range(3)]

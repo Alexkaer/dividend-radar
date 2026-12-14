@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {screenLeaders, positionPlan, allocatePositions, marketRegime, DEFAULT_RISK} = require('../leaders.js');
+const {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, DEFAULT_RISK} = require('../leaders.js');
 const options = {rank: 20, hits: 3, leader: 2, ma: 0, flow: 5e7, mode: 'either'};
 const base = {rank: 1, hits: [1,2,3], leaders: [{rank: 2}], signals: [{ma: 10}],
   trend: true, flow: 5e7, institution: null};
@@ -113,6 +113,28 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   const allocated = allocatePositions(many, {...DEFAULT_RISK, winRate: 60, kellyFactor: 1, maxSinglePct: 20, riskPct: 5, targetMode: '3'});
   assert.ok(allocated.reduce((s, p) => s + p.amount, 0) <= 100000);
   assert.ok(allocated.every(p => p.scaled));
+
+  // Discipline checks: tiering, persistence span, mid-air warning, exit rule, and 10d/20d regulatory alert
+  const core = evaluateDiscipline({
+    rank: 3, leaders: [{name: '主线', rank: 1}], hits: ['2026-11-20', '2026-12-14'],
+    change: 10.0, sealed: true, gain10d: 105.2, gain20d: 160.0
+  });
+  assert.equal(core.tier.code, 'core');
+  assert.equal(core.persistence.sustained, true);
+  assert.equal(core.entryZone.code, 'sealed');
+  assert.match(core.exitRule, /\+7%/);
+  assert.equal(core.regulation.level, 'danger');
+
+  const midairFollow = evaluateDiscipline({
+    rank: 15, leaders: [{name: '主线', rank: 2}], hits: ['2026-12-11', '2026-12-14'],
+    change: 6.2, sealed: false, gain10d: 82.0, gain20d: 110.0
+  });
+  assert.equal(midairFollow.tier.code, 'follow');
+  assert.equal(midairFollow.persistence.sustained, false);
+  assert.equal(midairFollow.entryZone.code, 'midair');
+  assert.equal(midairFollow.entryZone.warn, true);
+  assert.equal(midairFollow.regulation.level, 'warn');
+  assert.match(midairFollow.exitRule, /次日早盘冲高必卖/);
 }
 
 const data = require('../data/leaders.json');

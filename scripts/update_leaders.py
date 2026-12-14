@@ -82,10 +82,13 @@ def technicals(closes, low, bars=None):
                 stabilize_low = round(bar_low, 3)
                 stabilize_date = day
                 break
+    gain10d = round((closes[-1] / closes[-11] - 1) * 100, 2) if len(closes) >= 11 and closes[-11] > 0 else None
+    gain20d = round((closes[-1] / closes[-21] - 1) * 100, 2) if len(closes) >= 21 and closes[-21] > 0 else None
     return dict(price=closes[-1], low=low, trend=trend, signals=signals,
                 averages=[round(v, 3) for v in now.values()],
                 change=round((closes[-1] / closes[-2] - 1) * 100, 2),
-                recentHigh=recent_high, stabilizeLow=stabilize_low, stabilizeDate=stabilize_date)
+                recentHigh=recent_high, stabilizeLow=stabilize_low, stabilizeDate=stabilize_date,
+                gain10d=gain10d, gain20d=gain20d)
 
 
 def get_pool(day, current):
