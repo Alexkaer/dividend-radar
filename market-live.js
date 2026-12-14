@@ -13,9 +13,17 @@
   async function get(url, params = {}, text = false) {
     const target = new URL(url, location.href);
     for (const [k,v] of Object.entries(params)) target.searchParams.set(k,v);
-    const response = await fetch(target, {cache:'no-store',signal:AbortSignal.timeout(5500)});
-    if (!response.ok) throw Error('行情连接失败');
-    return text ? response.text() : response.json();
+    for (let attempt=0; ; attempt++) {
+      try {
+        if (attempt) target.searchParams.set('_',Date.now());
+        const response = await fetch(target, {cache:'no-store',signal:AbortSignal.timeout(6500)});
+        if (!response.ok) throw Error('行情连接失败');
+        return await (text ? response.text() : response.json());
+      } catch (error) {
+        if (attempt || !['d.10jqka.com.cn','vip.stock.finance.sina.com.cn'].includes(target.hostname)) throw error;
+        await new Promise(resolve => setTimeout(resolve, 450));
+      }
+    }
   }
 
   async function ths(path) {
@@ -88,8 +96,8 @@
       const first = await page(1);
       if (first.length !== 100) throw Error();
       const rows = [...first];
-      for (let i = 2; i < 80; i += 6) {
-        const pages = await Promise.all(Array.from({length:6}, (_,j) => page(i+j)));
+      for (let i = 2; i < 80; i += 3) {
+        const pages = await Promise.all(Array.from({length:3}, (_,j) => page(i+j)));
         for (const batch of pages) {
           if (batch !== null && !Array.isArray(batch)) throw Error();
           rows.push(...(batch || []));
@@ -189,7 +197,7 @@
       return {code,name:names[code],startDate:dates.at(-6),priorDate:dates.at(-2),endDate:dates.at(-1),
         change:(+current[11]/prior.get(compact[4])-1)*100,
         fiveDayChange:(+current[11]/prior.get(compact[0])-1)*100,history:compact.map(d=>[d,prior.get(d)])};
-    }, 6);
+    }, 3);
     if (rows.length < 15) throw Error();
     const history = Object.fromEntries(rows.map(r=>[r.code,r.history]));
     const ordered = rows.map(({history,...row})=>row);
