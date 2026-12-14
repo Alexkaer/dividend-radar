@@ -12,7 +12,7 @@
   function render(d){
     if(!d.indices?.length||d.turnover?.days?.length!==10||d.sectors?.items?.length!==15)throw Error('快照不完整');
     $('marketAlert').textContent='';$('marketDate').textContent=d.asOf;$('marketDate').previousElementSibling.textContent='行情日期 / '+(d.session||'行情快照');
-    $('marketState').textContent='快照生成 '+new Date(d.updatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+    $('marketState').textContent=(d.live?'行情更新 ':'备用快照 ')+new Date(d.updatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
     const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
     if(d.asOf!==today)$('marketAlert').textContent='当前展示 '+d.asOf+' 的收盘快照，可能因休市或更新延迟。请核对日期。';
     const turnoverDate=d.turnover.days.at(-1).date;
@@ -22,15 +22,15 @@
     if(sectorDate&&sectorDate!==d.asOf)sections.push('行业榜历史快照 '+sectorDate);
     if(sections.length)$('marketAlert').textContent+=' '+sections.join(' · ')+'。';
     if(d.partialSource)$('marketAlert').textContent+=' '+d.partialSource;
-    $('indices').innerHTML=d.indices.map(r=>`<article><div><span>${esc(r.name)}</span><small>${esc(r.code)}</small></div><b>${fmt(r.close)}</b><strong class="${tone(r.change)}">${pct(r.change)}</strong><small>${esc(d.session||'行情快照')} · ${esc(r.date)}</small></article>`).join('');
+    $('indices').innerHTML=d.indices.map(r=>`<article><div><span>${esc(r.name)}</span><small>${esc(r.code)}</small></div><b>${fmt(r.close)}</b><strong class="${tone(r.change)}">${pct(r.change)}</strong><small>${esc(d.session||'行情快照')} · ${esc(r.date)} ${esc(r.time||'')}</small></article>`).join('');
     const b=d.breadth,m=d.sentiment,l=d.limits;
     $('moodScore').textContent=m.score??'—';$('moodLabel').textContent=m.label;
     $('moodDial').style.setProperty('--score',Math.max(0,Math.min(100,m.score||0))+'%');
     $('moodSummary').textContent=m.score==null?'同日有效数据不足，暂不判断。':`上涨 ${fmt(b.up,0)} 家 / 下跌 ${fmt(b.down,0)} 家，涨停池 ${l.up} 家 / 跌停池 ${l.down} 家。`;
     $('moodMethod').textContent=m.method||'同日有效样本不足。';
-    $('breadthScope').textContent='有效行情 '+fmt(b.total,0)+' 家';
+    $('breadthScope').textContent=b.total ? (b.provider||'有效行情')+' '+fmt(b.total,0)+' 家' : '暂未核验';
     $('breadthNumbers').innerHTML=[['上涨',b.up,'up'],['下跌',b.down,'down'],['平盘 / 停牌',b.flat,'muted']].map(([label,n,cls])=>`<div><small>${label}</small><b class="${cls}">${fmt(n,0)}</b></div>`).join('');
-    $('breadthBar').innerHTML=[['#ff869b',b.up],['#7dfbd3',b.down],['#566c78',b.flat]].map(([c,n])=>`<span style="background:${c};width:${n/b.total*100}%"></span>`).join('');
+    $('breadthBar').innerHTML=[['#ff869b',b.up],['#7dfbd3',b.down],['#566c78',b.flat]].map(([c,n])=>`<span style="background:${c};width:${b.total?n/b.total*100:0}%"></span>`).join('');
     $('limitUp').textContent=fmt(l.up,0);$('limitDown').textContent=fmt(l.down,0);$('advanceShare').textContent=b.advanceShare==null?'—':fmt(b.advanceShare*100,1)+'%';$('limitScope').textContent=l.scope;
     const v=d.turnover,intraday=d.session==='盘中快照';
     $('volumeMetrics').innerHTML=[[turnoverDate!==d.asOf?'历史成交额 '+turnoverDate:intraday?'当前累计成交额':'今日成交额',fmt(v.today/1e12)+' 万亿',''],[intraday?'当前累计较昨全日':'较上一交易日',pct(v.dayChangePct),tone(v.dayChangePct)],[intraday?'近5日比较（含盘中）':'近5日较此前5日',pct(v.fiveDayChangePct),tone(v.fiveDayChangePct)],['最近5日日均',fmt(v.recentFiveDayAverage/1e12)+' 万亿','']].map(([label,value,cls])=>`<div><small>${label}</small><b class="${cls}">${value}</b></div>`).join('');
@@ -43,14 +43,14 @@
     $('sectorTitle').innerHTML=(daily?'当日领涨行业':'近5日领涨行业')+' <span>TOP 15</span>';
     document.querySelectorAll('#sectorPeriods button').forEach(b=>b.classList.toggle('selected',b.dataset.period===sectorPeriod));
     $('sectorWindow').textContent=items.length?(daily?items[0].endDate+' / 当日':items[0].startDate+' → '+items[0].endDate+' / 5个交易日'):'该周期榜单待刷新';
-    $('sectorList').innerHTML=items.length?items.map((r,i)=>`<a class="sector-row" href="${sectorData.provider==='shenwan'?'https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/releasedetail?code='+encodeURIComponent(r.code)+'&name='+encodeURIComponent(r.name):'https://quote.eastmoney.com/bk/90.'+esc(r.code)+'.html'}" target="_blank" rel="noopener"><span class="rank">${String(i+1).padStart(2,'0')}</span><div class="sector-name"><b>${esc(r.name)}</b><small>${esc(r.code)}</small></div><div class="sector-track"><i style="width:${Math.abs(metric(r))/max*100}%"></i></div><b class="${tone(metric(r))}">${pct(metric(r))}</b><small>${daily?'当日涨幅':'今日 '+pct(r.change)}</small><span class="sector-arrow">↗</span></a>`).join(''):'<p class="market-footnote">当日榜数据待刷新，不使用5日榜代替。</p>';
+    $('sectorList').innerHTML=items.length?items.map((r,i)=>`<a class="sector-row" href="${sectorData.provider==='ths'?'https://q.10jqka.com.cn/thshy/detail/code/'+encodeURIComponent(r.code)+'/':sectorData.provider==='shenwan'?'https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/releasedetail?code='+encodeURIComponent(r.code)+'&name='+encodeURIComponent(r.name):'https://quote.eastmoney.com/bk/90.'+esc(r.code)+'.html'}" target="_blank" rel="noopener"><span class="rank">${String(i+1).padStart(2,'0')}</span><div class="sector-name"><b>${esc(r.name)}</b><small>${esc(r.code)}</small></div><div class="sector-track"><i style="width:${Math.abs(metric(r))/max*100}%"></i></div><b class="${tone(metric(r))}">${pct(metric(r))}</b><small>${daily?'当日涨幅':'今日 '+pct(r.change)}</small><span class="sector-arrow">↗</span></a>`).join(''):'<p class="market-footnote">当日榜数据待刷新，不使用5日榜代替。</p>';
     $('sectorScope').textContent=sectorData.scope+' 共比较 '+sectorData.universe+' 个板块指数。';
   }
   $('sectorPeriods').onclick=e=>{const b=e.target.closest('[data-period]');if(b){sectorPeriod=b.dataset.period;renderSectors()}};
 
   let current=null,busy=false;
   async function refresh(){if(busy)return;busy=true;$('refreshMarket').disabled=true;$('refreshMarket').textContent='↻ 正在刷新…';
-    try{const d=await window.RadarLive.refreshMarket(current,message=>{$('marketState').textContent=message});if(current&&d.asOf<current.asOf){render(current);return;}render(d);current=d;window.RadarLive.cache.put('market',d)}
+    try{const d=await window.MarketLive.refresh(current,message=>{$('marketState').textContent=message});if(current&&d.asOf<current.asOf){render(current);return;}render(d);current=d;window.RadarLive.cache.put('market',d)}
     catch(error){$('marketState').textContent='刷新失败 · 保留上次数据';$('marketAlert').textContent=error.message+'。当前仍为上次有效快照，可点击刷新重试。';}
     finally{busy=false;$('refreshMarket').disabled=false;$('refreshMarket').textContent='↻ 刷新数据';}}
   $('refreshMarket').onclick=refresh;
@@ -58,13 +58,13 @@
     const cached=window.RadarLive.cache.get('market');
     if(cached){try{render(cached);current=cached}catch{}}
     try{
-      const response=await fetch('./data/market.json',{cache:'no-store'});
+      const response=await fetch('./data/market.json',{cache:'no-store',signal:AbortSignal.timeout(5000)});
       if(!response.ok)throw Error('快照暂不可用');
       const published=await response.json();
       if(!current||published.asOf>current.asOf||published.asOf===current.asOf&&Date.parse(published.updatedAt)>Date.parse(current.updatedAt)){
         render(published);current=published;
       }
     }catch{}
-    refresh();
+    window.RadarLive.onVisit(refresh);
   })();
 })();

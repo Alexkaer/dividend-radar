@@ -140,6 +140,15 @@ def main():
         print(f'Financial refresh unavailable: {e}')
         for stock in stocks: stock['fundamentals']=dict(status='unavailable',label='待更新',industry='待更新')
     payload=dict(updatedAt=now.isoformat(),windowStart=str(start),windowEnd=str(today),quoteAt=max(q.get('f124') or 0 for q in quotes.values()),universe=len(quotes),dividendRecords=total,source='东方财富行情 / 分红送配；腾讯证券历史K线',method='过去365天已除息税前每股现金分红之和 ÷ 最新价 × 100%；未对期间送转、配股、拆并股调整，特殊公司须复核。',stocks=stocks)
+    # Keep all tickers and eligible cash events, including companies outside today's screen.
+    # A visitor can rescreen the universe even when the live dividend endpoint is down.
+    reserve = dict(asOf=str(today), universe=sorted(quotes), count=total,
+                   events={code: [[r['date'], r['cash']] for r in records]
+                           for code, records in sorted(dividends.items()) if code in quotes})
+    reserve_path = ROOT / 'data' / 'dividend-base.json'
+    reserve_temp = reserve_path.with_suffix('.tmp')
+    reserve_temp.write_text(json.dumps(reserve, separators=(',', ':')), encoding='utf-8')
+    reserve_temp.replace(reserve_path)
     target=ROOT/'data/stocks.json'; temp=target.with_suffix('.tmp');temp.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':')),encoding='utf-8');temp.replace(target)
     print(f'Updated {len(stocks)} stocks / {len(quotes)} universe; {total} dividend records')
 if __name__=='__main__': main()

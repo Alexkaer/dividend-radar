@@ -6,9 +6,11 @@ from concurrent.futures import ThreadPoolExecutor
 try:
     from .update_data import fetch, closing_quotes, ROOT, number
     from .strategy_screen import tencent_daily
+    from .market_feeds import index_quotes, sector_snapshot
 except ImportError:
     from update_data import fetch, closing_quotes, ROOT, number
     from strategy_screen import tencent_daily
+    from market_feeds import index_quotes, sector_snapshot
 
 INDICES=[('1.000001','上证指数'),('0.399001','深证成指'),('0.399006','创业板指'),('1.000688','科创50'),('1.000300','沪深300'),('0.899050','北证50'),('1.000016','上证50'),('1.000905','中证500')]
 
@@ -152,10 +154,15 @@ def public_snapshot(previous):
     day=now.date().isoformat()
     if now.hour<15:
         return previous
+    try:
+        latest = index_quotes(INDICES, day)
+    except (OSError, ValueError, KeyError):
+        latest = {}
     def public_index(item):
         secid,name=item
         market,code=secid.split('.')
         symbol=('sh' if market=='1' else 'sz')+code
+        if code in latest: return latest[code]
         rows=sorted(tencent_daily(symbol,day,5).items())
         if len(rows)<2:return None
         (prior,previous_close),(date,close)=rows[-2:]
@@ -177,7 +184,7 @@ def public_snapshot(previous):
     if previous['asOf']>as_of:return previous
     data={**previous,'asOf':as_of,'updatedAt':now.isoformat(),'session':'公开收盘快照',
         'indices':[row for row in indices if row['date']==as_of]}
-    notes=['指数来自腾讯公开日K']
+    notes=['指数来自腾讯']
     try:
         base='https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/'
         total=int(fetch(base+'Market_Center.getHQNodeStockCount',dict(node='hs_a')))
@@ -199,7 +206,7 @@ def public_snapshot(previous):
         data['sentiment']=dict(label='待判断',score=None)
     with ThreadPoolExecutor(max_workers=3) as pool:
         turnover=pool.submit(public_turnover,as_of)
-        sectors=pool.submit(public_sectors,as_of)
+        sectors=pool.submit(sector_snapshot,as_of)
         try:
             data['turnover']=turnover.result()
             notes.append('成交额来自腾讯证券')
@@ -208,10 +215,14 @@ def public_snapshot(previous):
             notes.append('成交额保留原日期')
         try:
             data['sectors']=sectors.result()
-            notes.append('行业榜来自申万一级行业指数')
+            notes.append('行业榜来自同花顺')
         except Exception as error:
             print('Public sectors unavailable:',error)
-            notes.append('行业榜保留原日期')
+            try:
+                data['sectors']=public_sectors(as_of)
+                notes.append('行业榜来自申万一级行业指数')
+            except Exception:
+                notes.append('行业榜保留原日期')
     data['partialSource']='。'.join(notes)+'。'
     return data
 
