@@ -29,7 +29,138 @@ function screenLeaders(rows, options) {
   return {counts, selected, checks};
 }
 
-if (typeof module !== 'undefined') module.exports = {screenLeaders};
+const DEFAULT_RISK = {
+  capital: 100000,
+  winRate: 40,
+  riskPct: 1,
+  stopBasis: 'auto',
+  targetMode: 'high20',
+};
+
+function positionPlan(row, options = {}) {
+  const capital = Math.max(0, Number(options.capital) || DEFAULT_RISK.capital);
+  const winRatePct = Math.min(95, Math.max(5, Number(options.winRate) || DEFAULT_RISK.winRate));
+  const riskPct = Math.min(10, Math.max(0.1, Number(options.riskPct) || DEFAULT_RISK.riskPct));
+  const stopBasis = options.stopBasis || DEFAULT_RISK.stopBasis;
+  const targetMode = options.targetMode || DEFAULT_RISK.targetMode;
+
+  const price = Number(row.price);
+  const ma5 = Number.isFinite(row.averages?.[0]) ? Number(row.averages[0]) : null;
+  const ma10 = Number.isFinite(row.averages?.[1]) ? Number(row.averages[1]) : null;
+  const bull = Number.isFinite(row.stabilizeLow)
+    ? Number(row.stabilizeLow)
+    : (row.change > 0 && Number.isFinite(row.low) && row.low < price ? Number(row.low) : null);
+  const bullDate = row.stabilizeDate || (row.change > 0 && bull != null ? row.asOf || null : null);
+  const refs = {ma5, ma10, bull, bullDate};
+
+  const p = winRatePct / 100;
+  const q = 1 - p;
+  const breakEvenRR = q / p;
+  const maxLoss = capital * (riskPct / 100);
+
+  let stopKey = stopBasis;
+  let stop = null;
+  let stopLabel = '待确认';
+  const pick = (key, val, label) => {
+    stopKey = key;
+    stop = val;
+    stopLabel = label;
+  };
+  const bullTag = bullDate ? `企稳阳线低点 ${bullDate.slice(5).replace('-', '/')}` : '企稳阳线低点';
+
+  if (stopBasis === 'ma5') {
+    pick('ma5', ma5, '5 日均线');
+  } else if (stopBasis === 'ma10') {
+    pick('ma10', ma10, '10 日均线');
+  } else if (stopBasis === 'bull') {
+    pick('bull', bull, bullTag);
+  } else {
+    const signals = row.signals || [];
+    const preferMa = options.ma === 10 || (signals.length && !signals.some(s => s.ma === 5)) ? 10 : 5;
+    if (preferMa === 5 && ma5 != null && ma5 < price) pick('ma5', ma5, '5 日均线');
+    else if (preferMa === 10 && ma10 != null && ma10 < price) pick('ma10', ma10, '10 日均线');
+    else if (bull != null && bull < price) pick('bull', bull, bullTag);
+    else if (ma5 != null && ma5 < price) pick('ma5', ma5, '5 日均线');
+    else if (ma10 != null && ma10 < price) pick('ma10', ma10, '10 日均线');
+  }
+
+  if (!(price > 0) || !(stop > 0) || !(stop < price)) {
+    return {
+      valid: false, capital, winRatePct, riskPct, maxLoss, breakEvenRR,
+      stopKey, stop, stopLabel, stopPct: null, riskPerShare: null,
+      target: null, targetLabel: '—', rewardRisk: 0,
+      riskPositionPct: 0, kellyRiskPct: 0, kellyFullPct: 0, kellyHalfPct: 0,
+      shares: 0, lots: 0, amount: 0, positionPct: 0, actualLoss: 0,
+      constraint: stop == null ? '缺少所选止损位数据，暂观望' : '所选止损位不低于现价，无法按以损定量建仓',
+      warning: null, refs
+    };
+  }
+
+  const riskPerShare = price - stop;
+  const stopPct = riskPerShare / price;
+  const riskPositionPct = (riskPct / 100) / stopPct;
+
+  let target = null;
+  let targetLabel = '20 日前高';
+  let rewardRisk = 0;
+  if (targetMode === 'high20') {
+    const swingHigh = Number(row.recentHigh);
+    if (Number.isFinite(swingHigh) && swingHigh > price) {
+      target = swingHigh;
+      rewardRisk = (target - price) / riskPerShare;
+    }
+  } else {
+    rewardRisk = Number(targetMode) || 2;
+    target = price + rewardRisk * riskPerShare;
+    targetLabel = `${rewardRisk}:1 目标`;
+  }
+
+  const kellyRiskPct = rewardRisk > 0 ? p - q / rewardRisk : -1;
+  const kellyFullPct = kellyRiskPct > 0 ? kellyRiskPct / stopPct : 0;
+  const kellyHalfPct = kellyFullPct * 0.5;
+
+  let shares = 0;
+  let amount = 0;
+  let positionPct = 0;
+  let actualLoss = 0;
+  let constraint = '';
+  let warning = null;
+
+  if (kellyRiskPct <= 0) {
+    constraint = target == null
+      ? '已处 20 日高点，可切换固定盈亏比测算'
+      : `前高盈亏比 ${rewardRisk.toFixed(2)}:1 < ${breakEvenRR.toFixed(2)}:1，凯利为负建议观望`;
+  } else {
+    const finalPct = Math.min(riskPositionPct, kellyHalfPct, 1);
+    shares = Math.floor((capital * finalPct) / price / 100) * 100;
+    amount = shares * price;
+    positionPct = capital > 0 ? amount / capital : 0;
+    actualLoss = shares * riskPerShare;
+    if (shares === 0) {
+      constraint = '单手（100 股）止损额或市值超出上限';
+    } else if (kellyHalfPct < riskPositionPct && kellyHalfPct < 1) {
+      constraint = '半凯利上限生效';
+    } else if (riskPositionPct <= 1) {
+      constraint = `以损定量 ${riskPct}% 生效`;
+    } else {
+      constraint = '总资金 100% 上限生效';
+    }
+    if (stopPct < 0.015) {
+      warning = '止损距现价不足 1.5%，易被日内波动扫损，建议对比 10 日均线或企稳阳线低点。';
+    }
+  }
+
+  return {
+    valid: true, capital, winRatePct, riskPct, maxLoss, breakEvenRR,
+    stopKey, stop, stopLabel, stopPct, riskPerShare,
+    target, targetLabel, rewardRisk,
+    riskPositionPct, kellyRiskPct, kellyFullPct, kellyHalfPct,
+    shares, lots: shares / 100, amount, positionPct, actualLoss,
+    constraint, warning, refs
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = {screenLeaders, positionPlan, DEFAULT_RISK};
 
 function init() {
   const $ = id => document.getElementById(id);
@@ -63,9 +194,22 @@ function init() {
     $('feeds').textContent = `人气榜 · ${data.ranking}　交易日历 · ${data.calendar}　涨停池 · ${pools}　龙虎榜 · ${data.board || '暂无'}。日线和资金来源见个股。`;
   }
 
-  function card(r) {
+  const money = v => '¥' + Math.round(v).toLocaleString('zh-CN');
+
+  function card(r, options) {
     const direction = r.change > 0 ? 'up' : r.change < 0 ? 'down' : '';
     const link = 'https://quote.eastmoney.com/' + (r.code.startsWith('6') ? 'sh' : 'sz') + r.code + '.html';
+    const plan = positionPlan({...r, asOf: data.asOf}, options);
+    const observe = !plan.valid || plan.shares === 0;
+    const stopPctText = plan.stopPct != null ? '-' + (plan.stopPct * 100).toFixed(2) + '%' : '—';
+    const kellyText = plan.kellyRiskPct > 0
+      ? `半凯利 ${(Math.min(plan.kellyHalfPct, 1) * 100).toFixed(1)}% · 以损定量 ${(Math.min(plan.riskPositionPct, 1) * 100).toFixed(1)}%`
+      : `凯利风险 ${(plan.kellyRiskPct * 100).toFixed(1)}%（需 ≥ ${plan.breakEvenRR.toFixed(2)}:1）`;
+    const refItems = [
+      ['ma5', 'MA5', plan.refs.ma5],
+      ['ma10', 'MA10', plan.refs.ma10],
+      ['bull', plan.refs.bullDate ? `企稳阳线低点(${md(plan.refs.bullDate)})` : '企稳阳线低点', plan.refs.bull]
+    ].map(([key, label, value]) => `<span class="${plan.stopKey === key ? 'active-stop' : ''}">${label} ${value != null ? value.toFixed(2) : '暂无'}</span>`).join('');
     return `<article class="pick">
       <div class="heading">
         <div><a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a> <small>${esc(r.code)}</small></div>
@@ -80,8 +224,29 @@ function init() {
         <div>龙虎榜机构净买入<b class="${r.board ? 'pass' : ''}">${r.board ? amount(r.institution.net) : data.board ? '未见正额' : '待核验'}</b>
           <small>${esc(data.board || '来源缺失')} ${r.board ? esc(md(r.institution.date)) : ''}</small></div>
       </div>
+      <div class="position-plan ${observe ? 'observe' : ''}">
+        <div class="position-grid">
+          <div>
+            <small>建议仓位（以损定量 ∩ 半凯利）</small>
+            <b>${observe ? '0% · 观望' : (plan.positionPct * 100).toFixed(1) + '% · ' + money(plan.amount)}</b>
+            <small>${observe ? esc(plan.constraint) : `${plan.shares} 股（${plan.lots} 手）· ${esc(plan.constraint)}`}</small>
+          </div>
+          <div>
+            <small>止损位（${esc(plan.stopLabel)}）</small>
+            <b class="stop-val">${plan.stop != null ? '¥' + plan.stop.toFixed(2) : '—'} <small>${stopPctText}</small></b>
+            <small>${observe ? `单只止损上限 ${money(plan.maxLoss)}` : `触发止损约亏 ${money(plan.actualLoss)}（≤ ${money(plan.maxLoss)}）`}</small>
+          </div>
+          <div>
+            <small>盈亏比 / 凯利测算（胜率 ${plan.winRatePct}%）</small>
+            <b class="kelly-val">${plan.rewardRisk > 0 ? plan.rewardRisk.toFixed(2) + ':1' : '—'} <small>${plan.target != null ? esc(plan.targetLabel) + ' ¥' + plan.target.toFixed(2) : ''}</small></b>
+            <small>${esc(kellyText)}</small>
+          </div>
+        </div>
+        <div class="position-refs">${refItems}</div>
+        ${plan.warning ? `<div class="position-note">⚠ ${esc(plan.warning)}</div>` : ''}
+      </div>
       <details><summary>核对涨停日期与信号</summary>
-        <p>${esc(r.source)}日线 · 最低 ${r.low.toFixed(2)} · 三条均线均上行。百分比为价格高于均线的幅度。</p>
+        <p>${esc(r.source)}日线 · 当日最低 ${r.low.toFixed(2)}${r.recentHigh ? ' · 20 日高点 ' + r.recentHigh.toFixed(2) : ''} · 三条均线均上行。百分比为价格高于均线的幅度。</p>
         <p>涨停日　${esc(r.hits.map(md).join('、'))}</p>
         ${r.leaders.map(t => `<p>${esc(t.name)}　近 5 日 ${t.count} 家次涨停，20 日 ${t.size} 只涨停股参与排名。</p>`).join('')}
       </details>
@@ -90,12 +255,37 @@ function init() {
 
   function render() {
     if (!data) return;
-    const options = Object.fromEntries(Array.from(new FormData($('filters')),
-      ([key, value]) => [key, key === 'mode' ? value : Number(value)]));
+    const raw = Object.fromEntries(new FormData($('filters')));
+    const options = {
+      rank: Number(raw.rank),
+      hits: Number(raw.hits),
+      leader: Number(raw.leader),
+      ma: Number(raw.ma),
+      flow: Number(raw.flow),
+      mode: raw.mode,
+      capital: Number(raw.capital) || DEFAULT_RISK.capital,
+      winRate: Number(raw.winRate) || DEFAULT_RISK.winRate,
+      riskPct: Number(raw.riskPct) || DEFAULT_RISK.riskPct,
+      stopBasis: raw.stopBasis || DEFAULT_RISK.stopBasis,
+      targetMode: raw.targetMode || DEFAULT_RISK.targetMode,
+    };
     const {counts, selected, checks} = screenLeaders(data.rows, options);
+    const plans = selected.map(r => positionPlan({...r, asOf: data.asOf}, options));
+    const totalAmount = plans.reduce((s, p) => s + p.amount, 0);
+    const totalLoss = plans.reduce((s, p) => s + p.actualLoss, 0);
+    const totalPct = options.capital > 0 ? totalAmount / options.capital * 100 : 0;
+    const maxLoss = options.capital * (options.riskPct / 100);
+    const breakEven = ((100 - options.winRate) / options.winRate).toFixed(2);
+    $('riskSummary').innerHTML =
+      `<span>总资金 <b>${money(options.capital)}</b></span>` +
+      `<span>单只最大止损 <b>${options.riskPct}%（${money(maxLoss)}）</b></span>` +
+      `<span>胜率 <b>${options.winRate}%</b>（凯利盈亏平衡 ${breakEven}:1）</span>` +
+      `<span>入选合计建议仓位 <b class="${totalPct > 100 ? 'warn' : ''}">${totalPct.toFixed(1)}%（${money(totalAmount)}）</b></span>` +
+      `<span>组合总止损敞口 <b>${money(totalLoss)}</b></span>` +
+      (totalPct > 100 ? '<span class="warn">⚠ 多只合计超 100%，实盘需按优先级分配总仓位</span>' : '');
     $('stages').innerHTML = stages.map((s, i) => `<span>${s} <b>${counts[i]}</b></span>`).join('');
     $('count').textContent = selected.length + ' 只入选';
-    $('cards').innerHTML = selected.map(card).join('') ||
+    $('cards').innerHTML = selected.map(r => card(r, options)).join('') ||
       '<p class="blank">当前条件下无可确认的龙头。展开下方明细可查看每只股票的首个未通过条件。</p>';
     $('checks').innerHTML = checks.map(({row:r, reason}) => `
       <div><small>#${r.rank}</small><span>${esc(r.name || r.code)}</span><span>${r.excluded ? '—' : r.hits.length + ' 次涨停'}</span>
@@ -127,6 +317,7 @@ function init() {
   }
   $('reload').onclick = load;
   $('filters').onchange = render;
+  $('filters').oninput = render;
   $('reset').onclick = () => { $('filters').reset(); render(); };
   load();
 }

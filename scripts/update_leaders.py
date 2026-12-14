@@ -54,7 +54,7 @@ def sectors(pools):
     return hits, leaders, themes, '题材' if use_themes else '行业'
 
 
-def technicals(closes, low):
+def technicals(closes, low, bars=None):
     now = {n: fmean(closes[-n:]) for n in (5, 10, 20)}
     prev = {n: fmean(closes[-n-1:-1]) for n in now}
     trend = now[5] > now[10] > now[20] and all(now[n] > prev[n] for n in now)
@@ -70,9 +70,22 @@ def technicals(closes, low):
         else:
             continue
         signals.append(dict(ma=n, kind=kind, gap=round(100 * (closes[-1] / line - 1), 2)))
+    recent_high = round(max(b[3] for b in bars[-20:]), 3) if bars else round(max(closes[-20:]), 3)
+    stabilize_low = None
+    stabilize_date = None
+    if bars:
+        total = len(bars)
+        for idx in range(total - 1, max(-1, total - 6), -1):
+            day, op, close, _, bar_low, _ = bars[idx]
+            ma10 = fmean(b[2] for b in bars[max(0, idx - 9):idx + 1])
+            if close > op and close >= ma10 and bar_low < closes[-1]:
+                stabilize_low = round(bar_low, 3)
+                stabilize_date = day
+                break
     return dict(price=closes[-1], low=low, trend=trend, signals=signals,
                 averages=[round(v, 3) for v in now.values()],
-                change=round((closes[-1] / closes[-2] - 1) * 100, 2))
+                change=round((closes[-1] / closes[-2] - 1) * 100, 2),
+                recentHigh=recent_high, stabilizeLow=stabilize_low, stabilizeDate=stabilize_date)
 
 
 def get_pool(day, current):
@@ -124,12 +137,14 @@ def build(now):
         if not eligible(code, 'A'):
             return dict(row, excluded=True)
         try:
-            (name, closes, low), source = daily(code, dates, after_close=now.time() >= dt.time(15, 5))
+            (name, bars), source = daily(code, dates, after_close=now.time() >= dt.time(15, 5))
         except ValueError:
             return dict(row, missing=True)
         if not eligible(code, name):
             return dict(row, name=name, excluded=True)
-        row.update(name=name, source=source, **technicals(closes, low))
+        closes = [b[2] for b in bars]
+        low = bars[-1][4]
+        row.update(name=name, source=source, **technicals(closes, low, bars))
         row['sealed'] = dates[-1] in row['hits']
         if len(row['hits']) >= 2 and not row['sealed']:
             try:

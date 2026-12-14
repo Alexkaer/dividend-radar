@@ -88,16 +88,25 @@ def daily(code=None, dates=None, today=None, *, after_close=False):
             return [d.isoformat() for d in days[-21:]]
         bars = bars[-21:]
         require(name and [r[0] for r in bars] == dates, '个股缺失交易日')
-        for _, close, low, volume in bars:
-            require(0 < low <= close and volume > 0 and
-                    all(map(math.isfinite, [low, close, volume])), '非有效行情')
-        return name, [r[1] for r in bars], bars[-1][2]
+        normalized = []
+        for row in bars:
+            if len(row) >= 6:
+                day, op, close, high, low, volume = row[:6]
+                require(0 < low <= min(op, close) and max(op, close) <= high and volume > 0 and
+                        all(map(math.isfinite, [op, close, high, low, volume])), '非有效行情')
+                normalized.append((day, op, close, high, low, volume))
+            else:
+                day, close, low, volume = row[:4]
+                require(0 < low <= close and volume > 0 and
+                        all(map(math.isfinite, [low, close, volume])), '非有效行情')
+                normalized.append((day, close, close, close, low, volume))
+        return name, normalized
 
     def tencent():
         data = request('https://web.ifzq.gtimg.cn/appstock/app/fqkline/get',
                        {'param': f'{ticker},day,,,35,qfq'})['data'][ticker]
         name = data['qt'][ticker][1] if code else None
-        return validate([(r[0], float(r[2]), float(r[4]), float(r[5]))
+        return validate([(r[0], float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
                          for r in data.get('qfqday') or data['day']], name)
 
     def east():
@@ -106,7 +115,7 @@ def daily(code=None, dates=None, today=None, *, after_close=False):
             fields2='f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61',
             klt=101, fqt=1, end=20500101, lmt=35))['data']
         require(data['code'] == (code or '000001'), '行情代码错误')
-        return validate([(r[0], float(r[2]), float(r[4]), float(r[5]))
+        return validate([(r[0], float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
                          for r in (line.split(',') for line in data['klines'])], data['name'])
 
     def sina_index():

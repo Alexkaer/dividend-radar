@@ -30,6 +30,20 @@ class LeaderTests(unittest.TestCase):
         self.assertEqual(reclaim['signals'][0]['kind'], '收复')
         self.assertFalse(strategy.technicals(prices[:-1] + [20], 19)['signals'])
 
+    def test_stabilize_low_and_recent_high(self):
+        # 21 bars: last bar is bearish, previous bar is a bullish stabilizing candle above MA10
+        bars = [
+            (f'2026-11-{i + 1:02d}', 10 + i * 0.2, 10.1 + i * 0.2, 10.4 + i * 0.2, 9.9 + i * 0.2, 1000)
+            for i in range(19)
+        ]
+        bars.append(('2026-12-11', 14.0, 14.5, 15.2, 13.8, 1200))  # bullish candle
+        bars.append(('2026-12-14', 14.8, 14.3, 15.0, 13.7, 1100))  # bearish pullback
+        closes = [b[2] for b in bars]
+        info = strategy.technicals(closes, bars[-1][4], bars)
+        self.assertEqual(info['recentHigh'], 15.2)
+        self.assertEqual(info['stabilizeLow'], 13.8)
+        self.assertEqual(info['stabilizeDate'], '2026-12-11')
+
     def test_rank_before_popularity(self):
         members = [('60000' + str(i), '普通', '算力+算力') for i in range(3)]
         pools = {f'2026-01-0{i}': (members[:i], feeds.THS) for i in range(1, 4)}
