@@ -13,7 +13,8 @@ assert.equal(run({mode: 'both'}, [{...board, flow: 5e7}]).selected.length, 1);
 assert.equal(run({mode: 'main'}).selected.length, 1);
 assert.equal(run({mode: 'board'}).selected.length, 1);
 assert.equal(run({leader: 1}).selected.length, 0);
-for (const patch of [{sealed:true}, {missing:true}, {excluded:true}, {trend:false},
+assert.equal(run({}, [{...base, sealed: true}]).selected.length, 1);
+for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   {hits:[1,2]}, {flow:null}, {flow:49999999}, {leaders:[]}, {signals:[]}]) {
   assert.equal(run({}, [{...base, ...patch}]).selected.length, 0);
 }

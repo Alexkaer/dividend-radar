@@ -13,7 +13,7 @@ function screenLeaders(rows, options) {
     const board = row.institution?.net > 0;
     const funding = {either: main || board, both: main && board, main, board}[options.mode];
     const reasons = [
-      row.excluded ? '范围外' : row.missing ? '日线不足' : row.sealed ? '当日涨停' : '',
+      row.excluded ? '范围外' : row.missing ? '日线不足' : '',
       row.hits.length < options.hits && '涨停次数不足',
       !leaders.length && '未进热门板块指定名次',
       !row.trend && '均线未多头向上',
@@ -215,7 +215,7 @@ function init() {
         <div><a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a> <small>${esc(r.code)}</small></div>
         <div class="price">${r.price.toFixed(2)} <span class="${direction}">${r.change > 0 ? '+' : ''}${r.change.toFixed(2)}%</span></div>
       </div>
-      <div class="tags"><strong>人气 #${r.rank}</strong><strong>20 日 ${r.hits.length} 次涨停</strong>
+      <div class="tags"><strong>人气 #${r.rank}</strong><strong>20 日 ${r.hits.length} 次涨停</strong>${r.sealed ? '<strong>当日涨停</strong>' : ''}
         ${r.leaders.map(t => `<span>${esc(t.name)} · 第 ${t.rank}</span>`).join('')}</div>
       <div class="signals">${r.signals.map(s => `<b>${s.kind} MA${s.ma} <small>+${s.gap.toFixed(2)}%</small></b>`).join('')}</div>
       <div class="ma">${r.averages.map((v, i) => `<span>MA${[5,10,20][i]} <b>${v.toFixed(3)}</b></span>`).join('')}</div>

@@ -146,7 +146,7 @@ def build(now):
         low = bars[-1][4]
         row.update(name=name, source=source, **technicals(closes, low, bars))
         row['sealed'] = dates[-1] in row['hits']
-        if len(row['hits']) >= 2 and not row['sealed']:
+        if len(row['hits']) >= 2:
             try:
                 row['flow'], row['flowSource'] = main_flow(code, days)
             except ValueError:
@@ -160,7 +160,7 @@ def build(now):
     if missing:
         notes.append(f'{missing} 只缺少连续日线或停牌，已排除。')
     unknown = [r for r in rows if r.get('trend') and r['signals'] and r['leaders']
-               and len(r['hits']) >= 2 and not r['sealed'] and r['flow'] is None and not r['institution']]
+               and len(r['hits']) >= 2 and r['flow'] is None and not r['institution']]
     if unknown:
         notes.append(f'{len(unknown)} 只形态达标但资金证据不足，未入选。')
     history = []
