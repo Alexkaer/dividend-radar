@@ -33,7 +33,7 @@ const DEFAULT_RISK = {
   capital: 100000,
   winRate: 40,
   riskPct: 1,
-  maxSinglePct: 50,
+  kellyFactor: 0.5,
   stopBasis: 'auto',
   targetMode: 'high20',
 };
@@ -42,8 +42,8 @@ function positionPlan(row, options = {}) {
   const capital = Math.max(0, Number(options.capital) || DEFAULT_RISK.capital);
   const winRatePct = Math.min(95, Math.max(5, Number(options.winRate) || DEFAULT_RISK.winRate));
   const riskPct = Math.min(10, Math.max(0.1, Number(options.riskPct) || DEFAULT_RISK.riskPct));
-  const maxSinglePct = Math.min(100, Math.max(5, Number(options.maxSinglePct) || DEFAULT_RISK.maxSinglePct));
-  const singleCap = maxSinglePct / 100;
+  const kellyFactor = Math.min(1, Math.max(0.1, Number(options.kellyFactor) || DEFAULT_RISK.kellyFactor));
+  const kellyTag = kellyFactor === 1 ? '全凯利' : kellyFactor === 0.5 ? '1/2 凯利' : kellyFactor === 0.25 ? '1/4 凯利' : `${kellyFactor}×凯利`;
   const stopBasis = options.stopBasis || DEFAULT_RISK.stopBasis;
   const targetMode = options.targetMode || DEFAULT_RISK.targetMode;
 
@@ -89,10 +89,11 @@ function positionPlan(row, options = {}) {
 
   if (!(price > 0) || !(stop > 0) || !(stop < price)) {
     return {
-      valid: false, capital, winRatePct, riskPct, maxLoss, breakEvenRR,
+      valid: false, capital, winRatePct, riskPct, kellyFactor, kellyTag, maxLoss, breakEvenRR,
       stopKey, stop, stopLabel, stopPct: null, riskPerShare: null,
       target: null, targetLabel: '—', rewardRisk: 0,
-      riskPositionPct: 0, kellyRiskPct: 0, kellyFullPct: 0, kellyHalfPct: 0,
+      riskPositionPct: 0, kellyRiskPct: 0, kellyFullPct: 0, kellyPositionPct: 0,
+      targetPct: 0, scaled: false, rawPositionPct: 0,
       shares: 0, lots: 0, amount: 0, positionPct: 0, actualLoss: 0,
       constraint: stop == null ? '缺少所选止损位数据，暂观望' : '所选止损位不低于现价，无法按以损定量建仓',
       warning: null, refs
@@ -118,9 +119,10 @@ function positionPlan(row, options = {}) {
     targetLabel = `${rewardRisk}:1 目标`;
   }
 
+  // Classical Kelly position fraction: f* = p - (1 - p) / b, scaled by kellyFactor (default 1/2 Kelly).
   const kellyRiskPct = rewardRisk > 0 ? p - q / rewardRisk : -1;
-  const kellyFullPct = kellyRiskPct > 0 ? kellyRiskPct / stopPct : 0;
-  const kellyHalfPct = kellyFullPct * 0.5;
+  const kellyFullPct = kellyRiskPct > 0 ? kellyRiskPct : 0;
+  const kellyPositionPct = kellyFullPct * kellyFactor;
 
   let shares = 0;
   let amount = 0;
@@ -135,19 +137,19 @@ function positionPlan(row, options = {}) {
       ? '已处 20 日高点，可切换固定盈亏比测算'
       : `前高盈亏比 ${rewardRisk.toFixed(2)}:1 < ${breakEvenRR.toFixed(2)}:1，凯利为负建议观望`;
   } else {
-    targetPct = Math.min(riskPositionPct, kellyHalfPct, singleCap, 1);
+    targetPct = Math.min(riskPositionPct, kellyPositionPct, 1);
     shares = Math.floor((capital * targetPct) / price / 100) * 100;
     amount = shares * price;
     positionPct = capital > 0 ? amount / capital : 0;
     actualLoss = shares * riskPerShare;
     if (shares === 0) {
-      constraint = '单手（100 股）止损额或市值超出上限';
-    } else if (kellyHalfPct < riskPositionPct && kellyHalfPct < singleCap) {
-      constraint = '半凯利上限生效';
-    } else if (riskPositionPct <= singleCap) {
+      constraint = '单手（100 股）金额超过建议仓位上限';
+    } else if (kellyPositionPct <= riskPositionPct && kellyPositionPct <= 1) {
+      constraint = `${kellyTag}仓位 ${(kellyPositionPct * 100).toFixed(1)}% 生效`;
+    } else if (riskPositionPct <= 1) {
       constraint = `以损定量 ${riskPct}% 生效`;
     } else {
-      constraint = `单只上限 ${maxSinglePct}% 生效`;
+      constraint = '总资金 100% 上限生效';
     }
     if (stopPct < 0.015) {
       warning = '止损距现价不足 1.5%，易被日内波动扫损，建议对比 10 日均线或企稳阳线低点。';
@@ -155,10 +157,10 @@ function positionPlan(row, options = {}) {
   }
 
   return {
-    valid: true, capital, winRatePct, riskPct, maxSinglePct, maxLoss, breakEvenRR,
+    valid: true, capital, winRatePct, riskPct, kellyFactor, kellyTag, maxLoss, breakEvenRR,
     stopKey, stop, stopLabel, stopPct, riskPerShare,
     target, targetLabel, rewardRisk,
-    riskPositionPct, kellyRiskPct, kellyFullPct, kellyHalfPct,
+    riskPositionPct, kellyRiskPct, kellyFullPct, kellyPositionPct,
     targetPct, scaled: false, rawPositionPct: positionPct,
     shares, lots: shares / 100, amount, positionPct, actualLoss,
     constraint, warning, refs
@@ -239,8 +241,8 @@ function init() {
     const observe = !plan.valid || plan.shares === 0;
     const stopPctText = plan.stopPct != null ? '-' + (plan.stopPct * 100).toFixed(2) + '%' : '—';
     const kellyText = plan.kellyRiskPct > 0
-      ? `半凯利 ${(Math.min(plan.kellyHalfPct, 1) * 100).toFixed(1)}% · 以损定量 ${(Math.min(plan.riskPositionPct, 1) * 100).toFixed(1)}%`
-      : `凯利风险 ${(plan.kellyRiskPct * 100).toFixed(1)}%（需 ≥ ${plan.breakEvenRR.toFixed(2)}:1）`;
+      ? `${plan.kellyTag} ${(plan.kellyPositionPct * 100).toFixed(1)}%（全 ${(plan.kellyFullPct * 100).toFixed(1)}%）· 以损定量 ${(Math.min(plan.riskPositionPct, 1) * 100).toFixed(1)}%`
+      : `凯利 ${(plan.kellyRiskPct * 100).toFixed(1)}%（需 ≥ ${plan.breakEvenRR.toFixed(2)}:1）`;
     const refItems = [
       ['ma5', 'MA5', plan.refs.ma5],
       ['ma10', 'MA10', plan.refs.ma10],
@@ -263,7 +265,7 @@ function init() {
       <div class="position-plan ${observe ? 'observe' : ''}">
         <div class="position-grid">
           <div>
-            <small>建议仓位（以损定量 ∩ 半凯利）</small>
+            <small>建议仓位（以损定量 ∩ ${esc(plan.kellyTag)}）</small>
             <b>${observe ? '0% · 观望' : (plan.positionPct * 100).toFixed(1) + '% · ' + money(plan.amount)}</b>
             <small>${observe ? esc(plan.constraint) : `${plan.shares} 股（${plan.lots} 手）· ${esc(plan.constraint)}`}</small>
           </div>
@@ -302,7 +304,7 @@ function init() {
       capital: Number(raw.capital) || DEFAULT_RISK.capital,
       winRate: Number(raw.winRate) || DEFAULT_RISK.winRate,
       riskPct: Number(raw.riskPct) || DEFAULT_RISK.riskPct,
-      maxSinglePct: Number(raw.maxSinglePct) || DEFAULT_RISK.maxSinglePct,
+      kellyFactor: Number(raw.kellyFactor) || DEFAULT_RISK.kellyFactor,
       stopBasis: raw.stopBasis || DEFAULT_RISK.stopBasis,
       targetMode: raw.targetMode || DEFAULT_RISK.targetMode,
     };
@@ -313,11 +315,12 @@ function init() {
     const totalPct = options.capital > 0 ? totalAmount / options.capital * 100 : 0;
     const maxLoss = options.capital * (options.riskPct / 100);
     const breakEven = ((100 - options.winRate) / options.winRate).toFixed(2);
+    const kellyLabel = options.kellyFactor === 1 ? '全凯利' : options.kellyFactor === 0.5 ? '1/2 凯利' : options.kellyFactor === 0.25 ? '1/4 凯利' : `${options.kellyFactor}×凯利`;
     const wasScaled = plans.some(p => p.scaled);
     $('riskSummary').innerHTML =
       `<span>总资金 <b>${money(options.capital)}</b></span>` +
       `<span>单只止损 <b>${options.riskPct}%（${money(maxLoss)}）</b></span>` +
-      `<span>单只上限 <b>${options.maxSinglePct}%</b></span>` +
+      `<span>凯利口径 <b>${kellyLabel}</b></span>` +
       `<span>胜率 <b>${options.winRate}%</b>（平衡 ${breakEven}:1）</span>` +
       `<span>合计建议仓位 <b>${totalPct.toFixed(1)}%（${money(totalAmount)}）</b></span>` +
       `<span>组合总止损敞口 <b>${money(totalLoss)}</b></span>` +

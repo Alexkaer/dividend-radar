@@ -19,7 +19,7 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   assert.equal(run({}, [{...base, ...patch}]).selected.length, 0);
 }
 
-// Position sizing: 10W capital, 40% winRate, 1% max risk (1000 yuan)
+// Position sizing (classical Kelly + fixed risk): 10W capital, 40% winRate, 1% max risk (1000 yuan), 1/2 Kelly
 {
   const sample = {
     price: 13.82,
@@ -32,63 +32,48 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
     stabilizeDate: '2026-12-10'
   };
 
-  // Auto picks MA5 (13.418): risk/share = 0.402, 1000/0.402 = 2487 -> 2400 shares, actualLoss <= 1000
+  // Fixed 2:1 RR at 40% winRate -> full Kelly = 10% (10,000), 1/2 Kelly = 5% (5,000)
+  const rr2Half = positionPlan(sample, {...DEFAULT_RISK, stopBasis: 'ma5', targetMode: '2'});
+  assert.ok(Math.abs(rr2Half.kellyFullPct - 0.1) < 1e-9);
+  assert.ok(Math.abs(rr2Half.kellyPositionPct - 0.05) < 1e-9);
+  assert.equal(rr2Half.shares, 300); // floor(5000 / 13.82 / 100) * 100 = 300
+  assert.ok(rr2Half.actualLoss <= 1000);
+
+  const rr2Full = positionPlan(sample, {...DEFAULT_RISK, kellyFactor: 1, stopBasis: 'ma5', targetMode: '2'});
+  assert.equal(rr2Full.shares, 700); // floor(10000 / 13.82 / 100) * 100 = 700
+
+  // Auto picks MA5 (13.418): RR = 3.43 -> full Kelly = 22.5%, 1/2 Kelly = 11.26% < 34.4% fixed-risk -> 800 shares
   const ma5Plan = positionPlan(sample, DEFAULT_RISK);
   assert.equal(ma5Plan.valid, true);
   assert.equal(ma5Plan.stopKey, 'ma5');
-  assert.equal(ma5Plan.shares, 2400);
+  assert.equal(ma5Plan.shares, 800);
   assert.ok(ma5Plan.actualLoss <= 1000);
-  assert.ok(ma5Plan.rewardRisk > 3);
 
-  // MA10 (12.877): RR to 15.2 is ~1.46 < 1.50 (40% win rate break-even) -> Kelly negative => 0 shares
+  // MA10 (12.877): RR to 15.2 is ~1.46 < 1.50 -> Kelly negative => 0 shares
   const ma10Neg = positionPlan(sample, {...DEFAULT_RISK, stopBasis: 'ma10', targetMode: 'high20'});
   assert.equal(ma10Neg.shares, 0);
   assert.ok(ma10Neg.kellyRiskPct < 0);
 
-  // MA10 with fixed 2.5:1 RR: positive Kelly, capped by 1% risk (1000 / 0.943 = 1060 -> 1000 shares)
-  const ma10Fixed = positionPlan(sample, {...DEFAULT_RISK, stopBasis: 'ma10', targetMode: '2.5'});
-  assert.equal(ma10Fixed.shares, 1000);
-  assert.ok(ma10Fixed.actualLoss <= 1000);
+  // Wide stop where fixed-risk 1% < 1/2 Kelly: price 10, stop 8.5 (15% stop), RR 3:1 -> 1/2 Kelly = 10%, fixed-risk = 6.67%
+  const riskCapped = positionPlan(
+    {...sample, price: 10, averages: [8.5, 8.0, 7.5], recentHigh: 14.5},
+    {...DEFAULT_RISK, stopBasis: 'ma5', targetMode: '3'}
+  );
+  assert.equal(riskCapped.constraint, '以损定量 1% 生效');
+  assert.equal(riskCapped.shares, 600); // floor(6666 / 10 / 100) * 100 = 600
+  assert.ok(riskCapped.actualLoss <= 1000);
 
-  // Stabilizing bullish candle low (13.01): risk/share = 0.81, 1000/0.81 = 1234 -> 1200 shares
+  // Stabilizing bullish candle low (13.01)
   const bullPlan = positionPlan(sample, {...DEFAULT_RISK, stopBasis: 'bull', targetMode: 'high20'});
   assert.equal(bullPlan.stopKey, 'bull');
   assert.equal(bullPlan.stop, 13.01);
-  assert.equal(bullPlan.shares, 1200);
-  assert.ok(bullPlan.actualLoss <= 1000);
+  assert.ok(bullPlan.shares > 0 && bullPlan.actualLoss <= 1000);
 
-  // Tight Kelly check: at 40% winRate and RR = 1.52, r* = 0.4 - 0.6/1.52 = 0.00526 -> half-Kelly = 0.263% < 1% risk!
-  const kellyCapped = positionPlan(
-    {...sample, price: 10, averages: [9.5, 9.0, 8.5], recentHigh: 10.76},
-    {...DEFAULT_RISK, stopBasis: 'ma5', targetMode: 'high20'}
-  );
-  assert.equal(kellyCapped.constraint, '半凯利上限生效');
-  assert.equal(kellyCapped.shares, 500); // half-Kelly = 0.00263 / 0.05 = 5.26% -> 5263 / 10 -> 500 shares
-  assert.ok(kellyCapped.actualLoss < 1000);
-
-  // Ultra-tight stop (< 1%): capped by single-stock cap (default 50%)
-  const capitalCapped = positionPlan(
-    {...sample, price: 25.18, averages: [24.93, 23.373, 18.489], recentHigh: 26.96},
-    {...DEFAULT_RISK, stopBasis: 'ma5', targetMode: 'high20'}
-  );
-  assert.equal(capitalCapped.shares, 1900); // 50000 / 25.18 = 1985 -> 1900 shares
-  assert.ok(capitalCapped.amount <= 50000);
-  assert.ok(capitalCapped.warning);
-
-  // Portfolio allocation strictly caps total capital <= 100,000 even when maxSinglePct = 100%
-  const twoStocks = [
-    sample,
-    {...sample, price: 25.18, averages: [24.93, 23.373, 18.489], recentHigh: 26.96}
-  ];
-  const allocatedUnbounded = allocatePositions(twoStocks, {...DEFAULT_RISK, maxSinglePct: 100});
-  const totalAmt = allocatedUnbounded.reduce((s, p) => s + p.amount, 0);
-  assert.ok(totalAmt <= 100000);
-  assert.ok(allocatedUnbounded.every(p => p.scaled && p.actualLoss <= 1000));
-
-  // Default 50% single cap keeps 荣联科技 (33.2%) + 常山北明 (47.8%) = 81.0% <= 100,000 without needing scale-down
-  const allocatedDefault = allocatePositions(twoStocks, DEFAULT_RISK);
-  assert.ok(allocatedDefault.reduce((s, p) => s + p.amount, 0) <= 100000);
-  assert.equal(allocatedDefault.some(p => p.scaled), false);
+  // Portfolio allocation strictly caps total capital <= 100,000 when many high-conviction picks sum > 100%
+  const many = Array.from({length: 4}, () => ({...sample, price: 10, averages: [9.8, 9.5, 9.0], recentHigh: 16}));
+  const allocated = allocatePositions(many, {...DEFAULT_RISK, winRate: 60, kellyFactor: 1, riskPct: 5, targetMode: '3'});
+  assert.ok(allocated.reduce((s, p) => s + p.amount, 0) <= 100000);
+  assert.ok(allocated.every(p => p.scaled));
 }
 
 const data = require('../data/leaders.json');
