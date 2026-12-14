@@ -1,0 +1,660 @@
+/* Browser-side live A-share strategy screening with freshness checks. */
+(function(root) {
+  'use strict';
+  const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
+  const LIVE_GROUPS = ['pullback', 'maPullback', 'second'];
+  const INTRADAY_TTL_MS = 5 * 60 * 1000;
+  const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
+
+  const iso = s => s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+  const cnDate = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv-SE', {timeZone: 'Asia/Shanghai'});
+  const cnClock = (ms = Date.now()) => new Date(ms).toLocaleTimeString('en-GB', {timeZone: 'Asia/Shanghai', hour12: false});
+  const cnIso = (ms = Date.now()) => {
+    const t = new Date(ms + 8 * 3600000);
+    return t.toISOString().replace('Z', '+08:00');
+  };
+  const roundTo = (value, digits) => {
+    const factor = 10 ** digits;
+    return Math.round(value * factor) / factor;
+  };
+  const roundHalfUp = value => Math.floor(value + 0.5 + 1e-12);
+  const sum = values => values.reduce((acc, x) => acc + x, 0);
+
+  async function pool(items, task, parallel = 6) {
+    if (root.RadarLive?.pool) return root.RadarLive.pool(items, task, parallel);
+    const result = new Array(items.length);
+    let cursor = 0;
+    await Promise.all(Array.from({length: Math.min(parallel, items.length)}, async () => {
+      while (cursor < items.length) {
+        const index = cursor++;
+        result[index] = await task(items[index], index);
+      }
+    }));
+    return result;
+  }
+
+  async function fetchData(url, params = {}, asText = false, timeout = 8000) {
+    const target = new URL(url);
+    for (const [k, v] of Object.entries(params)) target.searchParams.set(k, String(v));
+    let lastError;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        if (attempt) target.searchParams.set('_', String(Date.now()));
+        const response = await fetch(target, {
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          signal: AbortSignal.timeout(timeout)
+        });
+        if (!response.ok) throw Error('接口响应异常 ' + response.status);
+        return asText ? await response.text() : await response.json();
+      } catch (error) {
+        lastError = error;
+        if (!attempt) await new Promise(resolve => setTimeout(resolve, 350));
+      }
+    }
+    throw lastError;
+  }
+
+  function pullbackSecurityAllowed(code, name) {
+    const normalized = String(name || '').normalize('NFKC').toUpperCase();
+    return Boolean(normalized.trim()) && /^(?:60|00)\d{4}$/.test(String(code)) && !/ST|退/.test(normalized);
+  }
+
+  function bullishAverages(bars) {
+    if (bars.length < 21) return null;
+    const current = {};
+    const previous = {};
+    for (const n of [5, 10, 20]) {
+      current[n] = roundTo(sum(bars.slice(-n).map(b => b.close)) / n, 10);
+      previous[n] = roundTo(sum(bars.slice(-n - 1, -1).map(b => b.close)) / n, 10);
+    }
+    if (!(current[10] > current[20])) return null;
+    if (!(current[10] > previous[10] && current[20] > previous[20])) return null;
+    return {current, previous};
+  }
+
+  function reclaimMatch(bars) {
+    if (bars.length < 21 || bars.slice(-20).some(b => b.limit !== 0 && b.limit !== 1)) return null;
+    const recent = bars.slice(-20);
+    const count = recent.filter(b => b.limit === 1).length;
+    if (count < 2) return null;
+    const trend = bullishAverages(bars);
+    if (!trend) return null;
+    const last = bars[bars.length - 1];
+    let latestLimit = -1;
+    for (let i = bars.length - 20; i < bars.length; i++) {
+      if (bars[i].limit === 1) latestLimit = i;
+    }
+    if (latestLimit < 0 || latestLimit >= bars.length - 1 || last.close <= trend.current[20]) return null;
+    for (let i = latestLimit + 1; i < bars.length; i++) {
+      const ma20 = sum(bars.slice(i - 19, i + 1).map(x => x.close)) / 20;
+      if (bars[i].close < ma20) return null;
+    }
+    const centerBars = last.partial ? bars.slice(-4, -1) : bars.slice(-3);
+    const centers = centerBars.map(b => (b.high + b.low + b.close) / 3);
+    if (!(centers[0] < centers[1] && centers[1] < centers[2])) return null;
+    const breaks = [];
+    for (let i = latestLimit + 1; i < bars.length; i++) {
+      if (i < 4) continue;
+      const prev4 = bars.slice(i - 4, i).map(b => b.close);
+      const dynamicLowMa = roundTo((sum(prev4) + bars[i].low) / 5, 10);
+      const dailyMa5 = sum(bars.slice(i - 4, i + 1).map(b => b.close)) / 5;
+      if (bars[i].low < dynamicLowMa || bars[i].close < dailyMa5) breaks.push(i);
+    }
+    const bias = (last.close / trend.current[5] - 1) * 100;
+    const reclaimed = breaks.some(i => {
+      for (let j = i; j < bars.length; j++) {
+        const ma5 = sum(bars.slice(j - 4, j + 1).map(b => b.close)) / 5;
+        if (bars[j].close > ma5) return true;
+      }
+      return false;
+    });
+    if (!breaks.length || !reclaimed || !(last.close > trend.current[5] && bias >= 0 && bias <= 5)) return null;
+    const line = {
+      period: 5,
+      ma: trend.current[5],
+      previousMA: trend.previous[5],
+      breakDates: breaks.map(i => bars[i].date),
+      bias: roundTo(bias, 4)
+    };
+    return {count, lines: [line], trend, centers, latestLimit: bars[latestLimit].date};
+  }
+
+  function maPullbackPlan(bars) {
+    const window = bars.slice(-20);
+    if (window.length < 20 || window.some(b => b.limit !== 0 && b.limit !== 1)) return null;
+    const limits = window.filter(b => b.limit === 1);
+    const last = window[window.length - 1];
+    if (limits.length < 2 || last.limit === 1 || last.close >= limits[limits.length - 1].close) return null;
+
+    const ma20Cents = sum(window.map(b => b.close)) / 20 * 100;
+    const ma5Cents = sum(window.slice(-5).map(b => b.close)) / 5 * 100;
+    const stop = roundHalfUp(ma20Cents);
+    const target = roundHalfUp(ma5Cents);
+    const price = last.close * 100;
+    const entryMin = Math.max(stop, Math.floor(ma20Cents + 1e-12)) + 1;
+    const pullbackCeiling = Math.ceil(limits[limits.length - 1].close * 100 - 1e-12) - 1;
+    const entryMax = Math.min(Math.floor((target + 2 * stop) / 3), pullbackCeiling);
+    if (!(price >= entryMin - 1e-9 && price <= entryMax + 1e-9)) return null;
+    const ratio = (target - price) / (price - stop);
+    return {
+      event: limits[limits.length - 1],
+      levels: {
+        limitCount20: limits.length,
+        latestLimitClose: limits[limits.length - 1].close,
+        stopPrice: stop / 100,
+        firstTarget: target / 100,
+        rewardRisk: ratio,
+        entryRange: [entryMin / 100, entryMax / 100]
+      }
+    };
+  }
+
+  function evaluate(bars) {
+    const found = {};
+    if (!bars?.length) return found;
+    const last = bars[bars.length - 1];
+    const intact = (low, start) => Math.min(...bars.slice(start).map(b => b.low)) >= low - 0.005;
+    const record = (kind, event, low, zone, status, evidence) => {
+      found[kind] = {
+        signalDate: event.date,
+        close: last.close,
+        change: last.change,
+        status,
+        zone: zone.map(x => roundTo(x, 3)),
+        invalidation: roundTo(low, 3),
+        evidence,
+        volumeRatio: event.volume > 0 ? roundTo(last.volume / event.volume, 4) : null,
+        confirmation: '分时VWAP、板块强度与指定时段承接未查询；完成日线条件不等于买入信号',
+        exit: '收盘跌破防守位退出；冲高失去VWAP或量价转弱先减仓。'
+      };
+    };
+
+    const plan = maPullbackPlan(bars);
+    if (plan) {
+      record('maPullback', plan.event, plan.levels.stopPrice, plan.levels.entryRange,
+        '回调观察 · 快照盈亏比达标',
+        `近20日${plan.levels.limitCount20}次涨停；低于最近涨停日收盘价 ${plan.event.close.toFixed(2)}`);
+      Object.assign(found.maPullback, plan.levels, {exit: '触及MA20参考价止损；MA5参考价为初步止盈位。'});
+    }
+
+    const reclaim = reclaimMatch(bars);
+    if (reclaim) {
+      const support = reclaim.trend.current[5];
+      const event = [...bars.slice(-20)].reverse().find(b => b.limit === 1);
+      const zone = [support, Math.max(support, Math.min(last.close, support * 1.025))];
+      const stop = support * 0.99;
+      const priorHigh = Math.max(...bars.slice(-21, -1).map(b => b.high));
+      const mean = reclaim.trend.current[20];
+      const variance = sum(bars.slice(-20).map(b => (b.close - mean) ** 2)) / 20;
+      const bollUpper = mean + 2 * Math.sqrt(variance);
+      const midZone = (zone[0] + zone[1]) / 2;
+      const targets = [priorHigh, bollUpper].filter(x => x > midZone);
+      const target = targets.length ? Math.min(...targets) : Math.max(priorHigh, bollUpper, last.high);
+      const rr = midZone > stop ? (target - midZone) / (midZone - stop) : 0;
+      record('pullback', event, stop, zone,
+        '日线满足 · 待分时与板块确认',
+        `近20交易日累计${reclaim.count}次涨停；回调收盘守住MA20；近3根K线重心上移；MA10>MA20且两线向上；回调曾破MA5后重新站回，当前MA5乖离${reclaim.lines[0].bias.toFixed(2)}%`);
+      Object.assign(found.pullback, {
+        limitCount20: reclaim.count,
+        reclaimLines: reclaim.lines,
+        ruleVersion: PULLBACK_RULE_VERSION,
+        signalDate: last.date,
+        bullishAverages: reclaim.trend,
+        kCenters: reclaim.centers.map(x => roundTo(x, 4)),
+        latestLimitDate: reclaim.latestLimit,
+        entryRange: zone.map(x => roundTo(x, 3)),
+        stopPrice: roundTo(stop, 3),
+        firstTarget: roundTo(target, 3),
+        rewardRisk: roundTo(rr, 2),
+        recommendedPosition: 0,
+        action: '观察'
+      });
+    }
+
+    if (bars.length < 35 || !(last.amount > 1e8)) return found;
+    if (last.change >= 5) {
+      if (found.pullback) found.pullback.status = '涨幅≥5% · 仅观察不追涨';
+      return found;
+    }
+
+    const limits = bars.map(b => b.limit === 1);
+    for (let end = bars.length - 2; end > Math.max(0, bars.length - 31); end--) {
+      if (!limits[end] || limits[end + 1]) continue;
+      let start = end;
+      while (start > 0 && limits[start - 1]) start--;
+      const count = end - start + 1;
+      const age = bars.length - 1 - (end + 1);
+      const broken = bars[end + 1];
+      if (count < 2 || age < 3 || age > 10 || !(broken.volume > 0) || last.volume / broken.volume > 0.5 || !intact(bars[start].low, start)) {
+        continue;
+      }
+      const ma = sum(bars.slice(-10).map(b => b.close)) / 10;
+      if (!(last.low <= ma * 1.01 && last.close >= ma && last.close <= ma * 1.03)) continue;
+      const guard = Math.max(bars[start].low, Math.min(last.low, ma * 0.99));
+      const onePrice = bars.slice(start, end + 1).some(k => Math.abs(k.high - k.low) < 0.005);
+      record('second', bars[end], guard, [ma * 0.99, ma * 1.01],
+        count === 2 && !onePrice ? '缩量回踩 · 待承接' : '高风险形态 · 仅观察',
+        `真实连续${count}板 ${bars[start].date}~${bars[end].date}；断板后${age}日；量/断板量=${(last.volume / broken.volume).toFixed(2)}；MA10=${ma.toFixed(2)}` + (onePrice ? '；含一字板' : ''));
+      found.second.volumeRatio = roundTo(last.volume / broken.volume, 4);
+      break;
+    }
+    return found;
+  }
+
+  function classifyPhase(session, quoteClock, now = Date.now()) {
+    const today = cnDate(now);
+    const hm = cnClock(now).slice(0, 5);
+    if (session < today) return 'close';
+    if (quoteClock && quoteClock >= '15:00:00') return 'close';
+    if (hm >= '15:05') return 'close';
+    return 'intraday';
+  }
+
+  async function marketClock(now = Date.now()) {
+    try {
+      const text = await fetchData('https://qt.gtimg.cn/q=sh000001', {}, true, 6500);
+      const match = text.match(/v_sh000001="([^"]+)"/);
+      const stamp = match?.[1]?.split('~')?.[30];
+      if (!/^\d{14}$/.test(stamp)) throw Error('上证指数时间异常');
+      const session = iso(stamp);
+      const quoteClock = stamp.slice(8, 10) + ':' + stamp.slice(10, 12) + ':' + stamp.slice(12, 14);
+      return {session, quoteClock, phase: classifyPhase(session, quoteClock, now), provider: '腾讯'};
+    } catch {
+      const payload = await fetchData('https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get',
+        {param: 'sh000001,day,,,5,qfq'}, false, 8000);
+      const node = payload?.data?.sh000001;
+      const rows = node?.day || node?.qfqday || [];
+      const session = rows[rows.length - 1]?.[0];
+      const stamp = node?.qt?.sh000001?.[30];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(session || '')) throw Error('无法核验最新交易日');
+      const quoteClock = /^\d{14}$/.test(stamp || '')
+        ? stamp.slice(8, 10) + ':' + stamp.slice(10, 12) + ':' + stamp.slice(12, 14)
+        : '';
+      return {session, quoteClock, phase: classifyPhase(session, quoteClock, now), provider: '腾讯证券'};
+    }
+  }
+
+  function isGroupFresh(report, kind, clock, now = Date.now()) {
+    if (!report?.groups || !clock?.session) return false;
+    const asOf = report.groupAsOf?.[kind] || (kind === 'maPullback' ? null : report.asOf);
+    if (!asOf || asOf < clock.session) return false;
+    if (kind === 'pullback' && report.ruleVersions?.pullback !== PULLBACK_RULE_VERSION) return false;
+    const mode = report.groupStats?.[kind]?.mode || report.mode;
+    if (clock.phase === 'close') return mode === 'close';
+    if (mode !== 'intraday' && mode !== 'close') return false;
+    const generated = Date.parse(report.groupGeneratedAt?.[kind] || report.generatedAt || '');
+    return Number.isFinite(generated) && (now - generated) < INTRADAY_TTL_MS;
+  }
+
+  function isFresh(report, clock, now = Date.now(), groups = LIVE_GROUPS) {
+    return groups.every(kind => isGroupFresh(report, kind, clock, now));
+  }
+
+  function isAlreadyClosedToday(report, now = Date.now(), groups = LIVE_GROUPS) {
+    const today = cnDate(now);
+    const hm = cnClock(now).slice(0, 5);
+    if (hm < '15:05') return false;
+    return isFresh(report, {session: today, phase: 'close'}, now, groups);
+  }
+
+  function modeRank(mode) {
+    return mode === 'close' ? 3 : mode === 'intraday' ? 2 : mode === 'auction' ? 1 : 0;
+  }
+
+  function mergeReports(primary, secondary) {
+    if (!primary?.groups) return secondary || null;
+    if (!secondary?.groups) return primary;
+    const merged = {
+      ...secondary,
+      ...primary,
+      groups: {...secondary.groups, ...primary.groups},
+      coverage: {...secondary.coverage, ...primary.coverage},
+      queries: {...secondary.queries, ...primary.queries},
+      groupAsOf: {...secondary.groupAsOf, ...primary.groupAsOf},
+      groupGeneratedAt: {...secondary.groupGeneratedAt, ...primary.groupGeneratedAt},
+      groupStats: {...secondary.groupStats, ...primary.groupStats},
+      ruleVersions: {...secondary.ruleVersions, ...primary.ruleVersions}
+    };
+    const keys = new Set([...Object.keys(primary.groups || {}), ...Object.keys(secondary.groups || {})]);
+    for (const kind of keys) {
+      const aDate = primary.groupAsOf?.[kind] || (kind === 'maPullback' ? '' : primary.asOf || '');
+      const bDate = secondary.groupAsOf?.[kind] || (kind === 'maPullback' ? '' : secondary.asOf || '');
+      const aMode = modeRank(primary.groupStats?.[kind]?.mode || primary.mode);
+      const bMode = modeRank(secondary.groupStats?.[kind]?.mode || secondary.mode);
+      const aGen = Date.parse(primary.groupGeneratedAt?.[kind] || primary.generatedAt || '') || 0;
+      const bGen = Date.parse(secondary.groupGeneratedAt?.[kind] || secondary.generatedAt || '') || 0;
+      const pickSecondary = Boolean(secondary.groups?.[kind]) && (
+        bDate > aDate ||
+        (bDate === aDate && bMode > aMode) ||
+        (bDate === aDate && bMode === aMode && bGen > aGen)
+      );
+      const winner = pickSecondary ? secondary : primary;
+      if (winner.groups?.[kind]) merged.groups[kind] = winner.groups[kind];
+      if (winner.coverage?.[kind]) merged.coverage[kind] = winner.coverage[kind];
+      if (winner.queries?.[kind]) merged.queries[kind] = winner.queries[kind];
+      if (winner.groupAsOf?.[kind]) merged.groupAsOf[kind] = winner.groupAsOf[kind];
+      if (winner.groupGeneratedAt?.[kind]) merged.groupGeneratedAt[kind] = winner.groupGeneratedAt[kind];
+      if (winner.groupStats?.[kind]) merged.groupStats[kind] = winner.groupStats[kind];
+      if (winner.ruleVersions?.[kind]) merged.ruleVersions[kind] = winner.ruleVersions[kind];
+    }
+    return merged;
+  }
+
+  function loadPoolCache() {
+    try {
+      const raw = root.localStorage?.getItem(POOL_CACHE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePoolCache(cache) {
+    try {
+      const entries = Object.entries(cache).sort((a, b) => a[0].localeCompare(b[0])).slice(-40);
+      root.localStorage?.setItem(POOL_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+    } catch {}
+  }
+
+  async function fetchThsPool(day) {
+    const compact = day.replaceAll('-', '');
+    const rows = [];
+    let page = 1;
+    while (page <= 5) {
+      const payload = await fetchData('https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool', {
+        page, limit: 200, field: '199112,10', filter: 'HS,GEM2STAR',
+        order_field: 330324, order_type: 0, date: compact
+      }, false, 7000);
+      const data = payload?.data;
+      if (!data || String(data.date) !== compact) throw Error('同花顺涨停池日期不匹配');
+      const info = data.info || [];
+      for (const r of info) {
+        if (/^\d{6}$/.test(String(r.code || ''))) rows.push([String(r.code), String(r.name || '')]);
+      }
+      const total = data.page?.total ?? rows.length;
+      if (rows.length >= total || !info.length) break;
+      page++;
+    }
+    return rows;
+  }
+
+  async function fetchEastmoneyPool(day) {
+    const compact = day.replaceAll('-', '');
+    const payload = await fetchData('https://push2ex.eastmoney.com/getTopicZTPool', {
+      ut: '7eea3edcaed734bea9cbfc24409ed989',
+      dpt: 'wz.ztzt',
+      Pageindex: 0,
+      pagesize: 500,
+      sort: 'fbt:asc',
+      date: compact
+    }, false, 7000);
+    const data = payload?.data;
+    if (!data || String(data.qdate) !== compact) throw Error('东财涨停池日期不匹配');
+    const items = data.pool || [];
+    if (data.tc !== items.length) throw Error('东财涨停池不完整');
+    return items.map(r => [String(r.c), String(r.n || '')]);
+  }
+
+  async function fetchDailyLimitPool(day, cache, canUseCache) {
+    if (canUseCache && Array.isArray(cache[day]) && cache[day].length) {
+      return {day, rows: cache[day], source: 'cache'};
+    }
+    try {
+      const rows = await fetchThsPool(day);
+      if (canUseCache && rows.length) cache[day] = rows;
+      return {day, rows, source: 'ths'};
+    } catch {
+      try {
+        const rows = await fetchEastmoneyPool(day);
+        if (canUseCache && rows.length) cache[day] = rows;
+        return {day, rows, source: 'eastmoney'};
+      } catch {
+        return {day, rows: [], source: null};
+      }
+    }
+  }
+
+  async function fetchTencentKline(symbol, count, end = '', adjust = 'qfq') {
+    const param = `${symbol},day,,${end},${count},${adjust}`;
+    for (const host of [
+      'https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get',
+      'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get'
+    ]) {
+      try {
+        const payload = await fetchData(host, {param}, false, 8000);
+        const node = payload?.data?.[symbol];
+        const rows = node?.qfqday || node?.day;
+        if (Array.isArray(rows)) return {rows, qt: node?.qt?.[symbol] || null};
+      } catch {}
+    }
+    throw Error('腾讯日K暂不可用');
+  }
+
+  async function refresh(seed, clock, progress, options = {}) {
+    const activeClock = clock || await marketClock();
+    const session = activeClock.session;
+    const mode = activeClock.phase;
+    const selected = options.groups || LIVE_GROUPS;
+    progress?.(`检测到最新交易日 ${session}（${mode === 'close' ? '收盘' : '盘中'}），正在获取交易日历…`);
+
+    const calRes = await fetchTencentKline('sh000001', 40, '', 'qfq');
+    const allDates = calRes.rows.map(r => r[0]).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= session).sort();
+    const dates = allDates.slice(-30);
+    if (dates.length < 30 || dates[dates.length - 1] !== session) {
+      throw Error('交易日历尚未同步至 ' + session);
+    }
+
+    progress?.(`正在核验近 30 日涨停池（截至 ${session}）…`);
+    const poolCache = loadPoolCache();
+    let poolDone = 0;
+    const poolResults = await pool(dates, async day => {
+      const allowCache = day < session || mode === 'close';
+      const entry = await fetchDailyLimitPool(day, poolCache, allowCache);
+      poolDone++;
+      if (poolDone % 6 === 0 || poolDone === dates.length) {
+        progress?.(`正在核验近 30 日涨停池 ${poolDone}/${dates.length}…`);
+      }
+      return entry;
+    }, 6);
+    savePoolCache(poolCache);
+
+    const availableDays = poolResults.filter(r => r.rows.length > 0);
+    if (availableDays.length < 15) {
+      throw Error(`涨停池覆盖不足（${availableDays.length}/30 日）`);
+    }
+
+    const last20Set = new Set(dates.slice(-20));
+    const names = new Map();
+    const flags = new Map();
+    const hits20 = new Map();
+    const hitIndices30 = new Map();
+    dates.forEach((day, idx) => {
+      const entry = poolResults[idx];
+      for (const [code, name] of entry.rows) {
+        names.set(code, name);
+        if (!flags.has(code)) flags.set(code, new Set());
+        flags.get(code).add(day);
+        if (!hitIndices30.has(code)) hitIndices30.set(code, []);
+        hitIndices30.get(code).push(idx);
+        if (last20Set.has(day)) hits20.set(code, (hits20.get(code) || 0) + 1);
+      }
+    });
+
+    const fullPoolCoverage = availableDays.length === dates.length;
+    const candidates = new Set();
+    for (const code of names.keys()) {
+      if (!fullPoolCoverage) {
+        candidates.add(code);
+        continue;
+      }
+      if ((hits20.get(code) || 0) >= 2) candidates.add(code);
+      const idxs = hitIndices30.get(code) || [];
+      for (let i = 1; i < idxs.length; i++) {
+        if (idxs[i] - idxs[i - 1] === 1) {
+          candidates.add(code);
+          break;
+        }
+      }
+    }
+
+    const candidateList = [...candidates].sort();
+    const ageCutoff = new Date(Date.parse(session + 'T12:00:00Z') - 366 * 86400000).toISOString().slice(0, 10);
+    let checkedCount = 0;
+    progress?.(`正在复核候选标的前复权日K 0/${candidateList.length}…`);
+
+    const checked = await pool(candidateList, async code => {
+      const name = names.get(code) || '';
+      const market = code.startsWith('6') ? 'sh' : /^(?:4|8|92)/.test(code) ? 'bj' : 'sz';
+      const symbol = market + code;
+      const limitDays = flags.get(code) || new Set();
+      try {
+        const {rows} = await fetchTencentKline(symbol, 36, '', 'qfq');
+        const byDate = new Map();
+        for (const r of rows) {
+          if (r[0] <= session) byDate.set(r[0], r);
+        }
+        const days = [...byDate.keys()].sort().slice(-36);
+        if (days.length < 21 || days[days.length - 1] !== session) throw Error('日K不足');
+        const bars = days.map((day, i) => {
+          const r = byDate.get(day);
+          const close = Number(r[2]);
+          const prevClose = i > 0 ? Number(byDate.get(days[i - 1])[2]) : close;
+          if (!(close > 0) || !(prevClose > 0)) throw Error('收盘价无效');
+          const open = Number(r[1]);
+          const high = Number(r[3]);
+          const low = Number(r[4]);
+          const volume = Number(r[5]);
+          const amount = r[8] != null && Number.isFinite(Number(r[8])) ? Number(r[8]) * 10000 : close * volume * 100;
+          return {
+            date: day,
+            open,
+            close,
+            high,
+            low,
+            volume,
+            amount,
+            change: (close / prevClose - 1) * 100,
+            limit: limitDays.has(day) ? 1 : 0,
+            partial: mode === 'intraday' && day === session
+          };
+        });
+
+        const evalResult = evaluate(bars);
+        const items = {};
+        for (const kind of selected) {
+          const matched = evalResult[kind];
+          if (!matched) continue;
+          if (kind === 'pullback') {
+            if (!pullbackSecurityAllowed(code, name)) continue;
+            const ageRes = await fetchTencentKline(symbol, 5, ageCutoff, '');
+            if (!ageRes.rows.some(r => r[0] <= ageCutoff)) continue;
+          } else if (kind === 'second') {
+            if (/ST|退/i.test(name)) continue;
+            const ageRes = await fetchTencentKline(symbol, 5, ageCutoff, '');
+            if (!ageRes.rows.some(r => r[0] <= ageCutoff)) continue;
+          }
+          const copy = {
+            ...matched,
+            code,
+            name,
+            provisional: mode !== 'close'
+          };
+          if (kind === 'maPullback') {
+            copy.status = mode === 'close' ? '公开行情实时复核 · 回调观察' : '盘中临时观察 · 回调观察';
+            copy.evidence = `近20日核验${copy.limitCount20}次涨停`;
+            copy.confirmation = '公开行情浏览器实时复核，盘中承接待确认';
+            copy.exit = 'MA20参考价止损，MA5参考价初步止盈';
+          } else if (mode === 'intraday') {
+            copy.status = '盘中临时 · ' + copy.status;
+          }
+          items[kind] = copy;
+        }
+        return {code, name, items, ok: true};
+      } catch {
+        return {code, name, items: {}, ok: false};
+      } finally {
+        checkedCount++;
+        if (checkedCount % 20 === 0 || checkedCount === candidateList.length) {
+          progress?.(`正在复核候选标的前复权日K ${checkedCount}/${candidateList.length}…`);
+        }
+      }
+    }, 6);
+
+    const verified = checked.filter(r => r.ok).length;
+    if (!verified || verified < candidateList.length * 0.7) {
+      throw Error(`日K复核覆盖不足（${verified}/${candidateList.length}），保留原快照`);
+    }
+
+    const failures = checked.filter(r => !r.ok).map(r => ({code: r.code, name: r.name, reason: '公开日K不可用'}));
+    const stamp = cnIso();
+    const report = {
+      version: 1,
+      asOf: session,
+      generatedAt: stamp,
+      source: seed?.source || '公开行情实时复核 · 同花顺/东财涨停池 + 腾讯前复权日K',
+      priceBasis: seed?.priceBasis || '前复权日K；涨停采用近30日涨停池逐日核验。',
+      schedule: '打开页面自动核验当日最新交易日；若已是最新收盘快照则直接复用缓存，不重复筛选。',
+      ruleVersion: PULLBACK_RULE_VERSION,
+      limitations: seed?.limitations || '浏览器公开行情实时复核；所有结果为日线观察候选，未自动交易或加入自选。',
+      ...(seed || {}),
+      groups: {...(seed?.groups || {})},
+      coverage: {...(seed?.coverage || {})},
+      queries: {...(seed?.queries || {})},
+      groupAsOf: {...(seed?.groupAsOf || {})},
+      groupGeneratedAt: {...(seed?.groupGeneratedAt || {})},
+      groupStats: {...(seed?.groupStats || {})},
+      ruleVersions: {...(seed?.ruleVersions || {})},
+      failures: seed?.failures || []
+    };
+
+    const sourceLabel = `浏览器实时筛选 · 涨停池 ${availableDays.length}/${dates.length} 日 · 腾讯前复权日K`;
+    for (const kind of selected) {
+      const matches = checked.map(r => r.items[kind]).filter(Boolean);
+      matches.sort((a, b) => (b.limitCount20 || 0) - (a.limitCount20 || 0) || (b.rewardRisk || 0) - (a.rewardRisk || 0) || a.code.localeCompare(b.code));
+      report.groups[kind] = matches;
+      report.coverage[kind] = {
+        total: names.size,
+        returned: candidateList.length,
+        complete: fullPoolCoverage && failures.length === 0,
+        conditions: [`近 ${dates.length} 个交易日涨停池覆盖 ${availableDays.length}/${dates.length} 日，复核候选 ${candidateList.length} 只`]
+      };
+      report.queries[kind] = '同花顺/东方财富 30 日涨停池 + 腾讯前复权日K（浏览器实时筛选）';
+      report.groupAsOf[kind] = session;
+      report.groupGeneratedAt[kind] = stamp;
+      report.groupStats[kind] = {
+        verified,
+        universe: candidateList.length,
+        failures,
+        mode,
+        source: sourceLabel
+      };
+      if (kind === 'pullback') report.ruleVersions[kind] = PULLBACK_RULE_VERSION;
+    }
+    report.asOf = session;
+    report.generatedAt = stamp;
+    report.mode = mode;
+    return report;
+  }
+
+  const api = {
+    PULLBACK_RULE_VERSION,
+    LIVE_GROUPS,
+    pullbackSecurityAllowed,
+    bullishAverages,
+    reclaimMatch,
+    maPullbackPlan,
+    evaluate,
+    classifyPhase,
+    marketClock,
+    isGroupFresh,
+    isFresh,
+    isAlreadyClosedToday,
+    mergeReports,
+    refresh
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.StrategyLive = api;
+})(typeof window !== 'undefined' ? window : globalThis);

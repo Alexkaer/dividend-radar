@@ -446,27 +446,59 @@ def tencent_daily(symbol, end, count, adjust='', *, full=False):
 
 def public_ma_pullback(previous, mode, selected=('maPullback',)):
     """Build independently verified strategy groups from public market data."""
-    today=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
-    end=(today-dt.timedelta(days=1)).isoformat() if mode=='auction' else today.isoformat()
+    now=dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+    today=now.date()
+    in_market_before_close=today.weekday()<5 and (9,30)<=(now.hour,now.minute)<(15,0)
+    end=(today-dt.timedelta(days=1)).isoformat() if (mode=='auction' or (mode=='close' and in_market_before_close)) else today.isoformat()
     history=36 if 'second' in selected else 21
     window=30 if 'second' in selected else 20
     dates=sorted(tencent_daily('sh000001',end,history))[-window:]
     if len(dates)!=window:
         raise RuntimeError('Public trading calendar incomplete')
     session=dates[-1]
-    if mode!='auction' and session!=today.isoformat():
+    if mode=='intraday' and session!=today.isoformat():
         raise RuntimeError('Public data has no current trading session')
-    def pool(day):
+    if mode=='close' and all(
+        previous.get('groupAsOf',{}).get(k,'')>=session and
+        (previous.get('groupStats',{}).get(k,{}).get('mode')=='close' or previous.get('groupAsOf',{}).get(k,'')>session)
+        for k in selected
+    ):
+        print(f'Public close snapshot already up to date for {session}; skipping refresh.')
+        return dict(previous)
+    def em_pool(day):
         url='https://push2ex.eastmoney.com/getTopicZTPool?'+urllib.parse.urlencode(dict(
             ut='7eea3edcaed734bea9cbfc24409ed989',dpt='wz.ztzt',Pageindex=0,pagesize=500,sort='fbt:asc',
             date=day.replace('-','')))
         data=public_json(url).get('data') or {}
         rows=data.get('pool') or []
-        return (day,rows) if rows and data.get('tc')==len(rows) else (day,[])
+        return rows if rows and data.get('tc')==len(rows) else []
+
+    def ths_pool(day):
+        compact=day.replace('-','')
+        rows=[]
+        for page in range(1,6):
+            url='https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool?'+urllib.parse.urlencode(dict(
+                page=page,limit=200,field='199112,10',filter='HS,GEM2STAR',order_field=330324,order_type=0,date=compact))
+            data=public_json(url).get('data') or {}
+            if str(data.get('date'))!=compact: break
+            info=data.get('info') or []
+            for item in info:
+                if item.get('code') and item.get('latest') is not None:
+                    rows.append(dict(c=str(item['code']),n=str(item.get('name') or ''),p=int(round(float(item['latest'])*1000))))
+            total=(data.get('page') or {}).get('total',len(rows))
+            if len(rows)>=total or not info: break
+        return rows
 
     def safe_pool(day):
-        try: return pool(day)
-        except (OSError, ValueError, KeyError): return day,[]
+        try:
+            rows=em_pool(day)
+            if rows: return day,rows
+        except (OSError, ValueError, KeyError):
+            pass
+        try:
+            return day,ths_pool(day)
+        except (OSError, ValueError, KeyError, TypeError):
+            return day,[]
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
         pools=dict(executor.map(safe_pool,dates))
@@ -482,7 +514,8 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
     triple_codes={}
     if 'triple' in selected:
         try:
-            if session==today.isoformat() and mode=='close':
+            sina_matches_session=session==today.isoformat() or today.weekday()>=5 or (now.hour,now.minute)<(9,15)
+            if sina_matches_session and mode=='close':
                 base='https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/'
                 total=int(public_json(base+'Market_Center.getHQNodeStockCount?node=hs_a'))
                 def quote_page(page):
@@ -586,8 +619,8 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
         report.setdefault('queries',{})[kind]='新浪成交额宽筛 + 腾讯日K' if kind=='triple' else '东方财富公开涨停池 + 腾讯不复权和前复权日K'
         report.setdefault('groupAsOf',{})[kind]=session
         report.setdefault('groupGeneratedAt',{})[kind]=stamp
-        source='新浪成交额宽筛 · 腾讯日K' if kind=='triple' else f'东方财富涨停池 {len(available)}/{len(dates)} 日 · 腾讯日K'
-        report['groupStats'][kind]=dict(verified=checked_count,universe=len(scope),
+        source='新浪成交额宽筛 · 腾讯日K' if kind=='triple' else f'东方财富/同花顺涨停池 {len(available)}/{len(dates)} 日 · 腾讯日K'
+        report.setdefault('groupStats',{})[kind]=dict(verified=checked_count,universe=len(scope),
             failures=[item for item in failures if item['code'] in scope],mode=mode,source='公开行情回退 · '+source)
         if kind=='pullback':
             report.setdefault('ruleVersions',{})[kind]=PULLBACK_RULE_VERSION
@@ -595,6 +628,9 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
         print(f'Public {kind}: {session} ({mode}); matches={len(matches)}; verified={verified}/{len(universe)}; pool days={len(available)}/{len(dates)}')
     if not updated:
         raise RuntimeError('Public snapshot would replace a newer pullback snapshot')
+    report['asOf']=max(report.get('asOf') or '', session)
+    report['generatedAt']=stamp
+    report['mode']=mode
     return report
 
 

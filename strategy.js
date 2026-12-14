@@ -54,19 +54,24 @@
       $('quoteStatus').textContent=`行情来源：东方财富 / 腾讯公开行情 · 有效 ${valid.length}/${codes.length} · 获取于 ${new Date(quoteFetchedAt).toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}`+(times.length?' · 源时间 '+when(Math.min(...times))+' 至 '+when(Math.max(...times)):' · 暂无可确认的今日行情')+(failed?` · ${failed}只请求失败`:'')+'。休市时显示最新收盘行情；日线池不因行情刷新扩充。';
     }finally{if(current===epoch&&request===quoteEpoch){quoteBusy=false;$('refreshQuotes').disabled=false;}}
   }
-  async function load(requestEpoch, onlyIfChanged=false){
+  function applyReport(value){
+    if(!value||value.version!==1||!value.groups||!value.generatedAt)return false;
+    report=value;
+    legacyPullback=report.ruleVersions?.pullback!==pullbackVersion;
+    if(legacyPullback) report.groups.pullback=[];
+    report.groups.maPullback??=[];
+    return true;
+  }
+  async function loadPublished(requestEpoch, onlyIfChanged=false){
     const response=await fetch(new URL('data/strategies.json',location.href),{cache:'no-store',credentials:'omit'});
     if(!response.ok)throw Error('snapshot');
     const fingerprint=await response.text();
     if(requestEpoch!==epoch||(onlyIfChanged&&fingerprint===snapshotFingerprint))return false;
     const value=JSON.parse(fingerprint);
     if(value.version!==1||!value.groups||!value.generatedAt)throw Error('format');
-    report=value;
     snapshotFingerprint=fingerprint;
-    legacyPullback=report.ruleVersions?.pullback!==pullbackVersion;
-    if(legacyPullback) report.groups.pullback=[];
-    report.groups.maPullback??=[];
-    return true;
+    const merged=window.StrategyLive?window.StrategyLive.mergeReports(report,value):value;
+    return applyReport(merged);
   }
   function cell(row,text,cls){const td=document.createElement('td');td.textContent=text;if(cls)td.className=cls;row.append(td);return td;}
   function paragraph(parent,text){const p=document.createElement('p');p.textContent=text;parent.append(p);}
@@ -79,7 +84,7 @@
     $('coverageAlert').textContent=(incomplete?'宽筛返回不完整，仅展示实际返回并复核的范围。':'已完成本次宽筛候选覆盖。')+(failures?` ${failures}只历史数据不完整，未计入通过名单。`:'')+' 所有结果为日线观察候选；竞价、分时和板块强度待确认。';
     if(!groupDate(kind))$('coverageAlert').textContent='新策略等待首次筛选快照。';
     if(stats?.source)$('coverageAlert').textContent=stats.source+'。'+$('coverageAlert').textContent;
-    if(legacyPullback&&kind==='pullback')$('coverageAlert').textContent='涨停回调策略已切换沪深主板、多头均线新版：旧版名单已停用，等待妙想按新规则完成筛选。其他策略保留各自原日期。'+$('coverageAlert').textContent;
+    if(legacyPullback&&kind==='pullback')$('coverageAlert').textContent='涨停回调策略已切换沪深主板、多头均线新版：旧版名单已停用，等待新规则完成筛选。其他策略保留各自原日期。'+$('coverageAlert').textContent;
     if(stats?.mode==='auction')$('coverageAlert').textContent+=' 当前为09:20竞价观察：使用上一完整交易日形态，不代表当日已重新站回均线。';
     if(stats?.mode==='intraday')$('coverageAlert').textContent+=' 当前为盘中临时信号，仍需收盘复核。';
     document.querySelectorAll('[data-kind]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.kind===kind));b.querySelector('b').textContent=report.groups[b.dataset.kind].length;});
@@ -87,43 +92,99 @@
     $('strategyTitle').textContent=names[kind];$('strategyRule').textContent=rules[kind];
     $('rows').replaceChildren();const values=report.groups[kind];$('empty').hidden=values.length>0;
     $('rewardRiskHeading').textContent=kind==='maPullback'?'盈亏比（快照 / 最新）':'盈亏比';
-    $('empty').textContent=!groupDate(kind)?'等待首次筛选结果。':kind==='pullback'&&legacyPullback?'旧版结果已停用；等待新版妙想筛选，暂不展示旧票。':'本次没有通过策略条件的候选，不补足数量。';
+    $('empty').textContent=!groupDate(kind)?'等待首次筛选结果。':kind==='pullback'&&legacyPullback?'旧版结果已停用；等待新版筛选，暂不展示旧票。':'本次没有通过策略条件的候选，不补足数量。';
     for(const value of values){const tr=document.createElement('tr');const title=cell(tr,'');const strong=document.createElement('strong');strong.textContent=value.name;title.append(strong);const sub=document.createElement('small');sub.textContent=value.code+' / '+value.signalDate+(kind==='maPullback'?' · '+value.limitCount20+'次涨停':'');title.append(sub);cell(tr,value.close.toFixed(2)+' / '+(value.change>0?'+':'')+value.change.toFixed(2)+'%');const quote=quotes[value.code],state=window.StrategyRanking.quoteState(quote);const live=cell(tr,state.valid?quote.price.toFixed(2)+' / '+(quote.change>0?'+':'')+quote.change.toFixed(2)+'%':state.label);if(quote?.time){const stamp=document.createElement('small');stamp.textContent=when(quote.time);live.append(stamp);}const maQuote=kind==='maPullback'&&state.valid?window.StrategyRanking.maPullbackQuote(value,quote,state,groupDate(kind)):null;cell(tr,maQuote?.label??(kind==='pullback'&&state.valid&&value.bullishAverages&&state.date!==groupDate(kind)?'跨日行情 · 等待当日策略复核':kind==='pullback'&&state.valid&&!window.StrategyRanking.stillReclaimed(value,quote.price)?'最新价不再满足MA5乖离/MA10-MA20趋势 · 等待':value.action||value.status),'signal-state');cell(tr,(value.entryRange||value.zone).map(x=>x.toFixed(2)).join(' – '));cell(tr,(value.stopPrice??value.invalidation).toFixed(2),'guard');cell(tr,Number.isFinite(value.firstTarget)?value.firstTarget.toFixed(2):'—');cell(tr,Number.isFinite(value.rewardRisk)?value.rewardRisk.toFixed(2)+':1'+(kind==='maPullback'?' / '+(maQuote?.ratio!=null?maQuote.ratio.toFixed(2)+':1':'—'):''):'—');cell(tr,Number.isFinite(value.recommendedPosition)?value.recommendedPosition.toFixed(0)+'%':'—');cell(tr,value.evidence+'。'+value.confirmation+'。'+value.exit);$('rows').append(tr);}
     renderTop();
     $('method').replaceChildren();
-    for(const text of [report.source,report.priceBasis,'涨停回调查询：09:20竞价观察、14:30盘中查询（北京时间，后台排队可能延迟）。',legacyPullback?'涨停回调新版尚未生成，旧版结果未展示。':report.limitations,'涨停回调规则版本：'+pullbackVersion,'仓位为账户占比：A+最多10%，A类最多5%，单笔账户风险不超过0.5%，当日新增仓位不超过20%。防守位为逻辑失效参考；涨停回调不再因当日涨幅超过5%自动排除，但远离MA5或盈亏比不足仍只观察。'])paragraph($('method'),text);
+    for(const text of [report.source,report.priceBasis,'每次进入页面自动检查当日最新交易日；若已是最新收盘快照则直接复用缓存，不重复筛选。',legacyPullback?'涨停回调新版尚未生成，旧版结果未展示。':report.limitations,'涨停回调规则版本：'+pullbackVersion,'仓位为账户占比：A+最多10%，A类最多5%，单笔账户风险不超过0.5%，当日新增仓位不超过20%。防守位为逻辑失效参考；涨停回调不再因当日涨幅超过5%自动排除，但远离MA5或盈亏比不足仍只观察。'])paragraph($('method'),text);
     for(const [key,c] of Object.entries(report.coverage))paragraph($('method'),names[key]+`：策略基准${groupDate(key)}，宽筛总数${c.total}，返回${c.returned}，完整${c.complete?'是':'否'}。\n原始查询：`+report.queries[key]);
     if(failures)paragraph($('method'),'本策略未复核标的：'+(stats?.failures||report.failures).map(x=>x.code+' '+x.name).join('、'));
   }
-  async function autoReloadSnapshot(){
-    if(snapshotBusy||!report||document.visibilityState!=='visible')return;
-    const current=epoch;snapshotBusy=true;
+  async function ensureLatest(force=false){
+    if(snapshotBusy)return;
+    const current=epoch;
+    snapshotBusy=true;
+    $('reload').disabled=true;
     try{
-      if(await load(current,true)){
-        quoteEpoch++;quoteBusy=false;quotes={};quoteFetchedAt=null;render();
-        $('refreshStatus').textContent='后台策略快照已自动更新：'+new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
-        refreshQuotes();
+      if(!force&&window.StrategyLive?.isAlreadyClosedToday(report)){
+        const latest=groupDate('pullback')||report.asOf;
+        $('refreshStatus').textContent=`已是今日收盘最新策略快照（${latest}），无需重复更新。`;
+        return;
       }
-    }catch{if(current===epoch)$('refreshStatus').textContent='自动检查暂时失败，保留当前有效结果。';}
-    finally{snapshotBusy=false;}
+      try{
+        if(await loadPublished(current,!force)){
+          render();
+        }
+      }catch{}
+      if(!window.StrategyLive){
+        if(report)refreshQuotes();
+        return;
+      }
+      if(!force&&window.StrategyLive.isAlreadyClosedToday(report)){
+        const latest=groupDate('pullback')||report.asOf;
+        $('refreshStatus').textContent=`已是今日收盘最新策略快照（${latest}），无需重复更新。`;
+        if(!quoteFetchedAt)refreshQuotes();
+        return;
+      }
+      $('refreshStatus').textContent='正在核验最新交易日…';
+      const clock=await window.StrategyLive.marketClock();
+      if(current!==epoch)return;
+      const phaseLabel=clock.phase==='close'?'收盘':'盘中';
+      if(!force&&window.StrategyLive.isFresh(report,clock)){
+        $('refreshStatus').textContent=`已是最新策略快照（${clock.session} ${phaseLabel}），无需重复更新。`;
+        if(!quoteFetchedAt||clock.phase==='intraday')refreshQuotes();
+        return;
+      }
+      const next=await window.StrategyLive.refresh(report,clock,message=>{
+        if(current===epoch)$('refreshStatus').textContent=message;
+      });
+      if(current!==epoch)return;
+      applyReport(next);
+      window.RadarLive?.cache?.put('strategy',next);
+      quoteEpoch++;quoteBusy=false;quotes={};quoteFetchedAt=null;
+      $('workspace').hidden=false;
+      $('snapshotStatus').hidden=true;
+      render();
+      $('refreshStatus').textContent=`已更新至 ${clock.session} ${phaseLabel}策略快照（${new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})}）。`;
+      refreshQuotes();
+    }catch(error){
+      if(current===epoch){
+        if(report){
+          $('refreshStatus').textContent='自动更新暂不可用（'+(error?.message||'网络异常')+'），保留当前快照。';
+          if(!quoteFetchedAt)refreshQuotes();
+        }else{
+          $('snapshotStatus').textContent='策略快照暂不可用，稍后会自动重试。';
+        }
+      }
+    }finally{
+      if(current===epoch){
+        snapshotBusy=false;
+        $('reload').disabled=false;
+      }
+    }
   }
   async function openWorkspace(){
-    try {
-      if(await load(epoch)){
+    const cached=window.RadarLive?.cache?.get('strategy');
+    if(applyReport(cached)){
+      render();
+      $('workspace').hidden=false;
+      $('snapshotStatus').hidden=true;
+    }
+    try{
+      if(await loadPublished(epoch)){
         render();
         $('workspace').hidden=false;
         $('snapshotStatus').hidden=true;
-        refreshQuotes();
       }
-    } catch {
-      $('snapshotStatus').textContent='策略快照暂不可用，稍后会自动重试。';
-    }
+    }catch{}
+    if(report)refreshQuotes();
+    await ensureLatest(false);
   }
-  $('reload').addEventListener('click',async()=>{const current=epoch;$('reload').disabled=true;$('refreshStatus').textContent='正在获取最新后台快照…';try{if(await load(current)){quoteEpoch++;quoteBusy=false;quotes={};quoteFetchedAt=null;render();$('refreshStatus').textContent='已读取最新可用快照；涨停回调09:20、14:30更新。';refreshQuotes();}}catch{if(current===epoch)$('refreshStatus').textContent='更新失败，保留原日期和当前结果。';}finally{$('reload').disabled=false;}});
+  $('reload').addEventListener('click',()=>ensureLatest(true));
   $('refreshQuotes').addEventListener('click',refreshQuotes);
   document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;render();}));
   document.querySelector('.strategy-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const buttons=[...document.querySelectorAll('[data-kind]')];const index=buttons.findIndex(b=>b.dataset.kind===kind);buttons[(index+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length].click();buttons.find(b=>b.dataset.kind===kind).focus();});
-  setInterval(()=>report?autoReloadSnapshot():openWorkspace(),60000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&report)autoReloadSnapshot();});
+  window.addEventListener('pageshow',e=>{if(e.persisted)ensureLatest(false);});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ensureLatest(false);});
   openWorkspace();
 })();

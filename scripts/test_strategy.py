@@ -211,5 +211,27 @@ class StrategyTests(unittest.TestCase):
         bad=copy.deepcopy(block);bad['fieldSet'][0]['fixedParamValue']='AdjustFlag=0'
         self.assertEqual(bars_from_tables([bad],'000001'),[])
 
+    def test_delayed_close_skips_when_latest_session_already_closed(self):
+        # Saturday morning run for Friday's close should not fail when Friday close is already present.
+        saturday=dt.datetime(2026,12,12,8,40,tzinfo=dt.timezone(dt.timedelta(hours=8)))
+        fake_clock=SimpleNamespace(
+            datetime=SimpleNamespace(now=lambda *args:saturday),
+            date=dt.date,
+            timezone=dt.timezone,
+            timedelta=dt.timedelta,
+        )
+        cal={(dt.date(2026,11,1)+dt.timedelta(days=i)).isoformat():'3000' for i in range(41)}
+        cal['2026-12-11']='3000'
+        previous=dict(
+            asOf='2026-12-11',
+            generatedAt='2026-12-11T15:35:00+08:00',
+            groups={'pullback':[],'maPullback':[],'second':[],'triple':[]},
+            groupAsOf={'pullback':'2026-12-11','maPullback':'2026-12-11','second':'2026-12-11','triple':'2026-12-11'},
+            groupStats={k:{'mode':'close'} for k in ('pullback','maPullback','second','triple')},
+        )
+        with mock.patch.object(strategy,'dt',fake_clock), mock.patch.object(strategy,'tencent_daily',return_value=cal):
+            result=strategy.public_ma_pullback(previous,'close',('pullback','maPullback','second','triple'))
+        self.assertEqual(result['groupAsOf']['pullback'],'2026-12-11')
+
 
 if __name__=='__main__': unittest.main()
