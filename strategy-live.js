@@ -782,6 +782,119 @@
     return report;
   }
 
+  function isMarketFresh(market, clock, now = Date.now()) {
+    if (!market?.asOf || !clock?.session || market.asOf < clock.session) return false;
+    if (!Number.isFinite(Number(market.limits?.up)) || !Number.isFinite(Number(market.limits?.down))) return false;
+    const isIntradaySnap = String(market.session || '').includes('盘中');
+    if (clock.phase === 'close') return !isIntradaySnap;
+    const updated = Date.parse(market.updatedAt || '');
+    return Number.isFinite(updated) && (now - updated) < INTRADAY_TTL_MS;
+  }
+
+  function pickFresherMarket(a, b) {
+    if (!a?.asOf) return b || null;
+    if (!b?.asOf) return a;
+    if (b.asOf !== a.asOf) return b.asOf > a.asOf ? b : a;
+    const aClosed = !String(a.session || '').includes('盘中');
+    const bClosed = !String(b.session || '').includes('盘中');
+    if (aClosed !== bClosed) return bClosed ? b : a;
+    const aHasScore = Number.isFinite(Number(a.sentiment?.score));
+    const bHasScore = Number.isFinite(Number(b.sentiment?.score));
+    if (aHasScore !== bHasScore) return bHasScore ? b : a;
+    return (Date.parse(b.updatedAt || '') || 0) > (Date.parse(a.updatedAt || '') || 0) ? b : a;
+  }
+
+  async function fetchLivePulse(clock) {
+    const activeClock = clock || await marketClock();
+    const session = activeClock.session;
+    const compact = session.replaceAll('-', '');
+
+    const limitsTask = (async () => {
+      try {
+        const [zt, dt] = await Promise.all(['getTopicZTPool', 'getTopicDTPool'].map(async (name, i) => {
+          const payload = await fetchData('https://push2ex.eastmoney.com/' + name, {
+            ut: '7eea3edcaed734bea9cbfc24409ed989',
+            dpt: 'wz.ztzt',
+            Pageindex: 0,
+            pagesize: 1000,
+            sort: i ? 'fund:asc' : 'fbt:asc',
+            date: compact
+          }, false, 7000);
+          const data = payload?.data;
+          if (!data || String(data.qdate) !== compact || !Number.isInteger(data.tc) || data.tc < 0) {
+            throw Error('东财涨跌停池日期不匹配');
+          }
+          return data.tc;
+        }));
+        return {up: zt, down: dt, scope: '东方财富涨跌停股池实时核验'};
+      } catch {
+        const payload = await fetchData('https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool', {
+          page: 1, limit: 10, field: '199112,10', filter: 'HS,GEM2STAR',
+          order_field: 330324, order_type: 0, date: compact
+        }, false, 7000);
+        const data = payload?.data;
+        const up = data?.limit_up_count?.today?.num;
+        const down = data?.limit_down_count?.today?.num;
+        if (!data || String(data.date) !== compact || !Number.isInteger(up) || !Number.isInteger(down)) {
+          throw Error('同花顺涨跌停池不可用');
+        }
+        return {up, down, scope: '同花顺涨跌停池实时核验'};
+      }
+    })();
+
+    const breadthTask = (async () => {
+      for (const host of ['push2.eastmoney.com', 'push2delay.eastmoney.com']) {
+        try {
+          const payload = await fetchData(`https://${host}/api/qt/ulist.np/get`, {
+            fltt: 2,
+            secids: '1.000001,0.399001',
+            fields: 'f12,f2,f3,f104,f105,f106,f124'
+          }, false, 6500);
+          const diff = payload?.data?.diff;
+          const rows = Array.isArray(diff) ? diff : Object.values(diff || {});
+          const sh = rows.find(r => r.f12 === '000001');
+          const sz = rows.find(r => r.f12 === '399001');
+          if (!sh || !sz) throw Error('指数缺失');
+          if (cnDate(Number(sh.f124) * 1000) !== session || cnDate(Number(sz.f124) * 1000) !== session) {
+            throw Error('指数日期不匹配');
+          }
+          const up = Number(sh.f104) + Number(sz.f104);
+          const down = Number(sh.f105) + Number(sz.f105);
+          const flat = Number(sh.f106) + Number(sz.f106);
+          if (!(up + down >= 3000)) throw Error('涨跌家数不足');
+          return {
+            breadth: {up, down, flat, total: up + down + flat, advanceShare: up / (up + down)},
+            avgChange: (Number(sh.f3) + Number(sz.f3)) / 2
+          };
+        } catch {}
+      }
+      return null;
+    })();
+
+    const [limits, breadthInfo] = await Promise.all([limitsTask, breadthTask]);
+    let sentiment = {score: null, label: '待判断'};
+    if (breadthInfo?.breadth && (limits.up + limits.down) > 0) {
+      const idxScore = Math.max(0, Math.min(1, 0.5 + breadthInfo.avgChange / 6));
+      const score = Math.round(100 * (
+        0.6 * breadthInfo.breadth.advanceShare +
+        0.25 * (limits.up / (limits.up + limits.down)) +
+        0.15 * idxScore
+      ));
+      const label = score >= 75 ? '活跃' : score >= 55 ? '偏强' : score >= 45 ? '分歧' : score >= 25 ? '偏弱' : '低迷';
+      sentiment = {score, label};
+    }
+
+    return {
+      asOf: session,
+      session: activeClock.phase === 'close' ? '实时收盘核验' : '实时盘中核验',
+      live: true,
+      updatedAt: cnIso(),
+      limits,
+      breadth: breadthInfo?.breadth || null,
+      sentiment
+    };
+  }
+
   const api = {
     PULLBACK_RULE_VERSION,
     BFL_RULE_VERSION,
@@ -797,6 +910,9 @@
     isGroupFresh,
     isFresh,
     isAlreadyClosedToday,
+    isMarketFresh,
+    pickFresherMarket,
+    fetchLivePulse,
     mergeReports,
     refresh
   };

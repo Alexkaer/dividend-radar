@@ -596,22 +596,29 @@ function init() {
   }
 
   async function loadMarket() {
-    let cached = null;
-    try {
-      const raw = JSON.parse(localStorage.getItem('radar-live-market'));
-      if (raw?.version === 1 && raw.data?.sentiment) cached = raw.data;
-    } catch {}
+    const pick = (a, b) => window.StrategyLive?.pickFresherMarket ? window.StrategyLive.pickFresherMarket(a, b) : (b || a);
+    let best = null;
+    for (const key of ['radar-live-market', 'radar-live-market-pulse']) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key));
+        if (raw?.version === 1 && raw.data?.asOf) best = pick(best, raw.data);
+      } catch {}
+    }
     try {
       const response = await fetch('data/market.json', {cache: 'no-store', signal: AbortSignal.timeout(6000)});
-      if (response.ok) {
-        const published = await response.json();
-        if (!cached || published.asOf > cached.asOf ||
-            (published.asOf === cached.asOf && Date.parse(published.updatedAt || '') > Date.parse(cached.updatedAt || ''))) {
-          return published;
-        }
-      }
+      if (response.ok) best = pick(best, await response.json());
     } catch {}
-    return cached;
+    if (window.StrategyLive?.marketClock && window.StrategyLive?.fetchLivePulse) {
+      try {
+        const clock = await window.StrategyLive.marketClock();
+        if (!window.StrategyLive.isMarketFresh(best, clock)) {
+          const livePulse = await window.StrategyLive.fetchLivePulse(clock);
+          best = pick(best, livePulse);
+          try { localStorage.setItem('radar-live-market-pulse', JSON.stringify({version: 1, data: best})); } catch {}
+        }
+      } catch {}
+    }
+    return best;
   }
 
   async function load() {

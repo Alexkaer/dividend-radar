@@ -159,4 +159,22 @@ function makeHistory() {
   assert.match(bflHtml, /bfl\.js/);
 }
 
+// 7. Market pulse freshness and fresher-snapshot merge
+{
+  const closeClock = {session: '2026-12-15', phase: 'close'};
+  const intradayClock = {session: '2026-12-15', phase: 'intraday'};
+  const yest = {asOf: '2026-12-14', session: '公开收盘快照', limits: {up: 50, down: 6}, sentiment: {score: 72}};
+  const todayIntraday = {asOf: '2026-12-15', session: '实时盘中核验', updatedAt: '2026-12-15T14:20:00+08:00', limits: {up: 35, down: 20}, sentiment: {score: 48}};
+  const todayClose = {asOf: '2026-12-15', session: '实时收盘核验', updatedAt: '2026-12-15T15:10:00+08:00', limits: {up: 40, down: 31}, sentiment: {score: 46}};
+
+  assert.equal(live.isMarketFresh(yest, closeClock), false);
+  assert.equal(live.isMarketFresh(todayIntraday, closeClock), false);
+  assert.equal(live.isMarketFresh(todayClose, closeClock), true);
+  assert.equal(live.isMarketFresh(todayIntraday, intradayClock, Date.parse('2026-12-15T14:22:00+08:00')), true);
+  assert.equal(live.isMarketFresh(todayIntraday, intradayClock, Date.parse('2026-12-15T14:30:00+08:00')), false);
+
+  assert.equal(live.pickFresherMarket(yest, todayClose).asOf, '2026-12-15');
+  assert.equal(live.pickFresherMarket(todayClose, todayIntraday).session, '实时收盘核验');
+}
+
 console.log('Strategy live tests passed');

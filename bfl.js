@@ -341,7 +341,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     function renderPulse(rows, reg) {
       const asOf = report?.groupAsOf?.bflPullback || report?.asOf || '—';
-      $('breadthDate').textContent = market?.asOf ? `大盘快照 ${market.asOf}` : '等待大盘快照';
+      $('breadthDate').textContent = market?.asOf
+        ? `${market.live ? '实时核验' : '大盘快照'} ${market.asOf}`
+        : '等待大盘快照';
 
       const ratioEl = $('limitRatio');
       ratioEl.replaceChildren();
@@ -706,22 +708,42 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       }
     }
 
+    async function ensureMarketLatest(clock, force = false) {
+      if (!window.StrategyLive?.fetchLivePulse) return false;
+      if (!force && window.StrategyLive.isMarketFresh(market, clock)) return false;
+      try {
+        const livePulse = await window.StrategyLive.fetchLivePulse(clock);
+        market = window.StrategyLive.pickFresherMarket(market, livePulse);
+        window.RadarLive?.cache?.put('market-pulse', market);
+        if (report) render();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
     async function ensureLatest(force = false) {
       if (busy) return;
       busy = true;
       $('reload').disabled = true;
       try {
-        if (!force && window.StrategyLive?.isAlreadyClosedToday(report, Date.now(), ['bflPullback'])) {
+        if (!window.StrategyLive) return;
+        const strategyClosedToday = !force && window.StrategyLive.isAlreadyClosedToday(report, Date.now(), ['bflPullback']);
+        const today = new Date().toLocaleDateString('sv-SE', {timeZone: 'Asia/Shanghai'});
+        const marketClosedToday = !force && window.StrategyLive.isMarketFresh(market, {session: today, phase: 'close'});
+        if (strategyClosedToday && marketClosedToday) {
           const asOf = report.groupAsOf?.bflPullback || report.asOf;
-          $('notice').textContent = `已是今日收盘最新快照（${asOf}），无需重复全市场筛选。`;
+          $('notice').textContent = `策略与涨跌停对比均已是今日收盘最新（${asOf}），无需重复筛选。`;
           return;
         }
-        if (!window.StrategyLive) return;
-        $('notice').textContent = '正在核验最新交易日…';
+        $('notice').textContent = '正在核验最新交易日与涨跌停对比…';
         const clock = await window.StrategyLive.marketClock();
         const phaseLabel = clock.phase === 'close' ? '收盘' : '盘中';
+        const marketUpdated = await ensureMarketLatest(clock, force);
         if (!force && window.StrategyLive.isFresh(report, clock, Date.now(), ['bflPullback'])) {
-          $('notice').textContent = `已是最新策略快照（${clock.session} ${phaseLabel}），无需重复更新。`;
+          $('notice').textContent = marketUpdated
+            ? `大盘涨跌停已实时更新至 ${clock.session}（${market.limits?.up ?? '—'} 涨停 : ${market.limits?.down ?? '—'} 跌停）；策略快照已是最新，无需重复筛选。`
+            : `策略与涨跌停对比均已是最新（${clock.session} ${phaseLabel}），无需重复更新。`;
           return;
         }
         const next = await window.StrategyLive.refresh(report, clock, msg => {
@@ -729,8 +751,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         }, {groups: ['bflPullback']});
         report = next;
         window.RadarLive?.cache?.put('strategy', next);
+        $('screen').hidden = false;
         render();
-        $('notice').textContent = `已更新至 ${clock.session} ${phaseLabel}快照（命中 ${(next.groups?.bflPullback || []).length} 只）。`;
+        $('notice').textContent = `已更新至 ${clock.session} ${phaseLabel}快照（命中 ${(next.groups?.bflPullback || []).length} 只 · 涨跌停 ${market?.limits?.up ?? '—'}:${market?.limits?.down ?? '—'}）。`;
         refreshQuotes();
       } catch (err) {
         $('notice').textContent = report
@@ -745,6 +768,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     async function init() {
       const cached = window.RadarLive?.cache?.get('strategy');
       if (cached?.groups?.bflPullback) report = cached;
+      const pick = (a, b) => window.StrategyLive?.pickFresherMarket ? window.StrategyLive.pickFresherMarket(a, b) : (b || a);
+      market = pick(window.RadarLive?.cache?.get('market'), window.RadarLive?.cache?.get('market-pulse'));
 
       const [stratRes, mktRes] = await Promise.allSettled([
         fetch(new URL('data/strategies.json', location.href), {cache: 'no-store', credentials: 'omit'}).then(r => r.ok ? r.json() : null),
@@ -754,15 +779,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         report = window.StrategyLive ? window.StrategyLive.mergeReports(report, stratRes.value) : stratRes.value;
       }
       if (mktRes.status === 'fulfilled' && mktRes.value) {
-        market = mktRes.value;
+        market = pick(market, mktRes.value);
       }
 
       if (report) {
         $('screen').hidden = false;
         render();
-        refreshQuotes();
       }
       await ensureLatest(false);
+      if (report && !Object.keys(quotes).length) refreshQuotes();
     }
 
     $('filters').addEventListener('input', render);
