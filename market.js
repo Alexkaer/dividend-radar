@@ -49,11 +49,20 @@
   $('sectorPeriods').onclick=e=>{const b=e.target.closest('[data-period]');if(b){sectorPeriod=b.dataset.period;renderSectors()}};
 
   let current=null,busy=false;
-  async function refresh(){if(busy)return;busy=true;$('refreshMarket').disabled=true;$('refreshMarket').textContent='↻ 正在刷新…';
+  function isCompleteTodayClose(d){
+    if(!d||d.partialSource||d.session==='盘中快照')return false;
+    const now=new Date(),today=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
+    const hm=now.toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',hour12:false}).slice(0,5);
+    return hm>='15:05'&&d.asOf===today&&d.turnover?.days?.at(-1)?.date===today&&d.sectors?.items?.[0]?.endDate===today&&d.breadth?.total>0;
+  }
+  async function refresh(auto=false){
+    if(busy)return;
+    if(auto===true&&isCompleteTodayClose(current))return;
+    busy=true;$('refreshMarket').disabled=true;$('refreshMarket').textContent='↻ 正在刷新…';
     try{const d=await window.MarketLive.refresh(current,message=>{$('marketState').textContent=message});if(current&&d.asOf<current.asOf){render(current);return;}render(d);current=d;window.RadarLive.cache.put('market',d)}
     catch(error){$('marketState').textContent='刷新失败 · 保留上次数据';$('marketAlert').textContent=error.message+'。当前仍为上次有效快照，可点击刷新重试。';}
     finally{busy=false;$('refreshMarket').disabled=false;$('refreshMarket').textContent='↻ 刷新数据';}}
-  $('refreshMarket').onclick=refresh;
+  $('refreshMarket').onclick=()=>refresh(false);
   (async()=>{
     const cached=window.RadarLive.cache.get('market');
     if(cached){try{render(cached);current=cached}catch{}}
@@ -65,6 +74,6 @@
         render(published);current=published;
       }
     }catch{}
-    window.RadarLive.onVisit(refresh);
+    window.RadarLive.onVisit(()=>refresh(true));
   })();
 })();

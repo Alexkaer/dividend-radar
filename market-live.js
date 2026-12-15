@@ -13,15 +13,18 @@
   async function get(url, params = {}, text = false) {
     const target = new URL(url, location.href);
     for (const [k,v] of Object.entries(params)) target.searchParams.set(k,v);
+    const retryable = ['d.10jqka.com.cn','vip.stock.finance.sina.com.cn','push2.eastmoney.com','push2delay.eastmoney.com'].includes(target.hostname);
+    const maxAttempts = target.hostname === 'd.10jqka.com.cn' ? 3 : retryable ? 2 : 1;
     for (let attempt=0; ; attempt++) {
       try {
         if (attempt) target.searchParams.set('_',Date.now());
-        const response = await fetch(target, {cache:'no-store',signal:AbortSignal.timeout(6500)});
+        const timeout = target.hostname === 'd.10jqka.com.cn' ? 8500 : 6500;
+        const response = await fetch(target, {cache:'no-store',signal:AbortSignal.timeout(timeout)});
         if (!response.ok) throw Error('行情连接失败');
         return await (text ? response.text() : response.json());
       } catch (error) {
-        if (attempt || !['d.10jqka.com.cn','vip.stock.finance.sina.com.cn'].includes(target.hostname)) throw error;
-        await new Promise(resolve => setTimeout(resolve, 450));
+        if (attempt + 1 >= maxAttempts) throw error;
+        await new Promise(resolve => setTimeout(resolve, 450 * (attempt + 1)));
       }
     }
   }
@@ -180,40 +183,76 @@
       recentFiveDayAverage:recent/5,previousFiveDayAverage:prior/5,scope:'沪深主指数成交额合计，不含北交所。盘中为累计成交额。'};
   }
 
+  async function eastmoneySectors(dates) {
+    const endDate = dates.at(-1), priorDate = dates.at(-2), startDate = dates.at(-6);
+    const loadTop = async fid => {
+      for (const host of ['push2.eastmoney.com', 'push2delay.eastmoney.com']) {
+        try {
+          const {data} = await get(`https://${host}/api/qt/clist/get`, {
+            pn: 1, pz: 30, np: 1, fltt: 2, invt: 2, fid, po: 1,
+            fs: 'm:90+t:2+f:!50', fields: 'f12,f14,f2,f3,f109,f124'
+          });
+          const diff = Array.isArray(data?.diff) ? data.diff : Object.values(data?.diff || {});
+          const valid = diff.filter(r => r.f12 && r.f14 && Number.isFinite(+r.f3) && Number.isFinite(+r.f109) && cn(+r.f124 * 1000) === endDate);
+          if (valid.length >= 15) return {rows: valid.slice(0, 15), total: data.total || valid.length};
+        } catch {}
+      }
+      throw Error('东财行业榜暂不可用');
+    };
+    const [dayTop, weekTop] = await Promise.all([loadTop('f3'), loadTop('f109')]);
+    const mapRow = (r, isDay) => ({
+      code: r.f12, name: r.f14,
+      startDate: isDay ? priorDate : startDate, priorDate, endDate,
+      change: +r.f3, fiveDayChange: +r.f109
+    });
+    return {
+      provider: 'eastmoney',
+      items: weekTop.rows.map(r => mapRow(r, false)),
+      todayItems: dayTop.rows.map(r => mapRow(r, true)),
+      universe: Math.max(dayTop.total, weekTop.total),
+      cached: 0, missing: 0,
+      scope: '东方财富行业板块实时排行（同花顺限流时自动切换，含细分行业层级）。'
+    };
+  }
+
   async function sectors(dates, seed) {
-    const names = await get('./data/industry-codes.json');
-    const compact = dates.slice(-6).map(d=>d.replaceAll('-',''));
-    let cached = 0;
-    const rows = await pool(Object.keys(names), async code => {
-      const symbol = 'bk_' + code;
-      let prior = new Map(seed?.history?.[code]);
-      let close;
-      try {
-        const current = (await ths(symbol + '/00/today.js'))[symbol];
-        if (current[1] !== compact[5] || !(+current[11] > 0)) throw Error();
-        close = +current[11];
-      } catch {
-        close = prior.get(compact[5]);
-        if (!(close > 0)) return null;
-        cached++;
-      }
-      if (!compact.slice(0,5).every(d => prior.get(d)>0) || seed?.intraday && seed.items[0].endDate !== dates.at(-1)) {
-        const {data} = await ths(symbol + '/00/last.js').catch(()=>({data:''}));
-        prior = new Map(data.split(';').map(line=>line.split(',')).filter(r=>+r[5]>0).map(r=>[r[0],+r[4]]));
-      }
-      prior.set(compact[5], close);
-      if (compact.some(d => !(prior.get(d)>0))) return null;
-      return {code,name:names[code],startDate:dates.at(-6),priorDate:dates.at(-2),endDate:dates.at(-1),
-        change:(close/prior.get(compact[4])-1)*100,
-        fiveDayChange:(close/prior.get(compact[0])-1)*100,history:compact.map(d=>[d,prior.get(d)])};
-    }, 3);
-    const valid = rows.filter(Boolean);
-    if (valid.length < Object.keys(names).length * .9 || cached === valid.length) throw Error();
-    const history = Object.fromEntries(valid.map(r=>[r.code,r.history]));
-    const ordered = valid.map(({history,...row})=>row);
-    const items = [...ordered].sort((a,b)=>b.fiveDayChange-a.fiveDayChange).slice(0,15);
-    const todayItems = ordered.sort((a,b)=>b.change-a.change).slice(0,15).map(r=>({...r,startDate:r.priorDate}));
-    return {provider:'ths',history,items,todayItems,universe:valid.length, cached, missing:rows.length-valid.length,scope:'同花顺行业指数，按最新点位和同一交易日窗口计算。'};
+    try {
+      const names = await get('./data/industry-codes.json');
+      const compact = dates.slice(-6).map(d=>d.replaceAll('-',''));
+      let cached = 0;
+      const rows = await pool(Object.keys(names), async code => {
+        const symbol = 'bk_' + code;
+        let prior = new Map(seed?.history?.[code]);
+        let close;
+        try {
+          const current = (await ths(symbol + '/00/today.js'))[symbol];
+          if (current[1] !== compact[5] || !(+current[11] > 0)) throw Error();
+          close = +current[11];
+        } catch {
+          close = prior.get(compact[5]);
+          if (!(close > 0)) return null;
+          cached++;
+        }
+        if (!compact.slice(0,5).every(d => prior.get(d)>0) || seed?.intraday && seed.items[0].endDate !== dates.at(-1)) {
+          const {data} = await ths(symbol + '/00/last.js').catch(()=>({data:''}));
+          prior = new Map(data.split(';').map(line=>line.split(',')).filter(r=>+r[5]>0).map(r=>[r[0],+r[4]]));
+        }
+        prior.set(compact[5], close);
+        if (compact.some(d => !(prior.get(d)>0))) return null;
+        return {code,name:names[code],startDate:dates.at(-6),priorDate:dates.at(-2),endDate:dates.at(-1),
+          change:(close/prior.get(compact[4])-1)*100,
+          fiveDayChange:(close/prior.get(compact[0])-1)*100,history:compact.map(d=>[d,prior.get(d)])};
+      }, 3);
+      const valid = rows.filter(Boolean);
+      if (valid.length < Object.keys(names).length * .8 || cached === valid.length) throw Error();
+      const history = Object.fromEntries(valid.map(r=>[r.code,r.history]));
+      const ordered = valid.map(({history,...row})=>row);
+      const items = [...ordered].sort((a,b)=>b.fiveDayChange-a.fiveDayChange).slice(0,15);
+      const todayItems = ordered.sort((a,b)=>b.change-a.change).slice(0,15).map(r=>({...r,startDate:r.priorDate}));
+      return {provider:'ths',history,items,todayItems,universe:valid.length, cached, missing:rows.length-valid.length,scope:'同花顺行业指数，按最新点位和同一交易日窗口计算。'};
+    } catch {
+      return eastmoneySectors(dates);
+    }
   }
 
   async function refresh(seed, progress) {
@@ -243,7 +282,7 @@
       session:intraday?'盘中快照':'收盘快照',source:list[0].provider,
       partialSource:warnings.join('，')};
   }
-  const api = {refresh,breadth,sentiment,validateIndices};
+  const api = {refresh,breadth,sentiment,validateIndices,eastmoneySectors};
   if (typeof module !== 'undefined') module.exports = api;
   else window.MarketLive = api;
 })();
