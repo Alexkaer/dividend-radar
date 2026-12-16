@@ -60,11 +60,11 @@ def technicals(closes, low, bars=None, hits=None):
     prev = {n: fmean(closes[-n-1:-1]) for n in now}
     trend = now[5] > now[10] > now[20] and all(now[n] > prev[n] for n in now)
     signals = []
-    for n in (5, 10):
+    for n in (5, 10, 20):
         line = now[n]
         if closes[-1] < line:
             continue
-        if low <= line * 1.01:
+        if low <= line * 1.015:
             kind = '回踩' if closes[-2] >= prev[n] else '收复'
         elif closes[-2] >= prev[n] and closes[-1] <= line * 1.03:
             kind = '站稳'

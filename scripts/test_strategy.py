@@ -212,7 +212,7 @@ class StrategyTests(unittest.TestCase):
         self.assertEqual(bars_from_tables([bad],'000001'),[])
 
     def test_bfl_pullback_models_and_parity(self):
-        # Construct 40 bars with M5 > M20 > M30, M20 rising, M30 rising, close > M30, avgAmount5 > 2e8, >=3 limits in last 20d
+        # Construct 40 bars with M5 > M20 > M30, M20 rising, M30 rising, close > M30, avgAmount5 > 2e8, >=2 limits in last 20d, <=5% stop
         bars = history()
         for i, b in enumerate(bars, 1):
             px = round(10.0 + i * 0.08, 2)
@@ -220,10 +220,10 @@ class StrategyTests(unittest.TestCase):
         bars[-6].update(limit=1, close=12.4, high=12.4, open=11.4, low=11.4, change=10.0, amount=3.5e8)
         bars[-5].update(limit=1, close=13.5, high=13.5, open=12.4, low=12.4, change=10.0, amount=3.5e8)
         bars[-4].update(limit=1, close=14.85, high=14.85, open=13.6, low=13.5, change=10.0, amount=3.5e8)
-        # Pullback 3 days: Case 1 (touches M20 -> Model A + Model B)
+        # Pullback 3 days: Case 1 (touches M20 & M10 -> Model A + Model C + Model B, <=5% stop)
         bars[-3].update(open=14.6, high=14.7, low=13.3, close=13.5, change=-9.09, limit=0, amount=3e8)
         bars[-2].update(open=13.4, high=13.5, low=12.8, close=13.0, change=-3.7, limit=0, amount=3e8)
-        bars[-1].update(open=13.05, high=13.9, low=13.0, close=13.85, change=6.5, limit=0, amount=3e8)
+        bars[-1].update(open=13.25, high=13.9, low=13.2, close=13.85, change=6.5, limit=0, amount=3e8)
         res = evaluate(bars)
         self.assertIn('bflPullback', res)
         item = res['bflPullback']
@@ -231,23 +231,34 @@ class StrategyTests(unittest.TestCase):
         self.assertEqual(item['pullDays'], 3)
         self.assertEqual(item['avgAmount5'], 3.2)
         self.assertTrue(any('模型A' in m for m in item['models']))
+        self.assertTrue(any('模型C' in m for m in item['models']))
         self.assertTrue(any('模型B' in m for m in item['models']))
+        self.assertLessEqual(item['riskPct'], 5.0)
         self.assertGreaterEqual(item['rewardRisk'], 2.0)
         self.assertGreater(item['recommendedPosition'], 0)
 
-        # Case 2 (Pure Model B: breaks M5 without touching M20 -> stopPrice == 企稳阳低点 13.2)
+        # Case 2 (Pure Model B with stabilizing bullish low <=5% -> stopPrice == 13.45)
         pure_b = copy.deepcopy(bars)
         pure_b[-2].update(open=13.6, high=13.7, low=13.3, close=13.35, change=-1.1, limit=0)
-        pure_b[-1].update(open=13.35, high=14.1, low=13.2, close=14.0, change=4.87, limit=0)
+        pure_b[-1].update(open=13.55, high=14.1, low=13.45, close=14.0, change=4.87, limit=0)
         item_b = evaluate(pure_b)['bflPullback']
-        self.assertEqual(item_b['models'], ['模型B·破M5重站企稳阳'])
-        self.assertEqual(item_b['stopPrice'], 13.2)
-        self.assertAlmostEqual(item_b['firstTarget'], 14.0 + 2 * (14.0 - 13.2), places=2)
+        self.assertIn('模型B·破M5重站企稳阳', item_b['models'])
+        self.assertEqual(item_b['stopPrice'], 13.45)
+        self.assertLessEqual(item_b['riskPct'], 5.0)
+        self.assertAlmostEqual(item_b['firstTarget'], 14.0 + 2 * (14.0 - 13.45), places=2)
 
-        # Reject if only 2 limits (<3)
+        # Allow 2 limits (>=2 passes), reject 1 limit (<2)
         two_limits = copy.deepcopy(pure_b)
         two_limits[-6]['limit'] = 0
-        self.assertIsNone(bfl_pullback_match(two_limits))
+        self.assertEqual(bfl_pullback_match(two_limits)['limitCount20'], 2)
+        one_limit = copy.deepcopy(two_limits)
+        one_limit[-5]['limit'] = 0
+        self.assertIsNone(bfl_pullback_match(one_limit))
+
+        # Reject if all stops (triggered MA & stabilizing bullish low) exceed 5%
+        too_far = copy.deepcopy(pure_b)
+        too_far[-1].update(open=14.0, high=15.0, low=13.2, close=14.8, change=6.2)
+        self.assertIsNone(bfl_pullback_match(too_far))
 
         # Reject if 5-day avg turnover <= 2e8
         low_amt = copy.deepcopy(pure_b)

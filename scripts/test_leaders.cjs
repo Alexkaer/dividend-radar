@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, DEFAULT_RISK} = require('../leaders.js');
+const {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, stopMetrics, leaderPriority, DEFAULT_RISK} = require('../leaders.js');
 const options = {rank: 20, hits: 3, leader: 2, ma: 0, flow: 5e7, mode: 'either'};
 const base = {rank: 1, hits: [1,2,3], leaders: [{rank: 2}], signals: [{ma: 10}],
   trend: true, flow: 5e7, institution: null};
@@ -151,6 +151,42 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   assert.equal(firstDip.dipStatus.code, 'first');
   assert.equal(firstDip.dipStatus.warn, false);
   assert.equal(firstDip.regulation, null);
+
+  // Rule 1-3 upgrades: >=2 hits, sustained top-20 priority, MA20 signal, <=5% stop distance
+  const ma20Row = {
+    ...base,
+    rank: 3,
+    popularityTag: '持续上榜',
+    hits: ['2026-12-01', '2026-12-10'],
+    price: 10.4,
+    low: 9.95,
+    change: 1.5,
+    averages: [10.3, 10.15, 10.0],
+    signals: [{ma: 20, kind: '回踩', gap: 4.0}],
+    stabilizeLow: 9.95,
+    recentHigh: 12.0
+  };
+  const farRow = {
+    ...base,
+    rank: 2,
+    hits: ['2026-12-01', '2026-12-10'],
+    price: 12.0,
+    low: 11.2,
+    change: 2.0,
+    averages: [11.1, 10.5, 10.0],
+    signals: [{ma: 20, kind: '回踩', gap: 20.0}],
+    stabilizeLow: 11.1
+  };
+  const optRes = screenLeaders([farRow, ma20Row], {rank: 20, hits: 2, leader: 2, ma: 20, maxStopPct: 5, longPop: true, flow: 5e7, mode: 'either'});
+  assert.equal(optRes.selected.length, 1);
+  assert.equal(optRes.selected[0].rank, 3);
+  assert.ok(optRes.selected[0].stopCheck.best.pct <= 5);
+  assert.ok(leaderPriority(ma20Row) > leaderPriority({...ma20Row, popularityTag: '', rank: 10}));
+
+  const ma20Plan = positionPlan(ma20Row, {...DEFAULT_RISK, stopBasis: 'ma20', targetMode: '2'});
+  assert.equal(ma20Plan.stopKey, 'ma20');
+  assert.equal(ma20Plan.stop, 10.0);
+  assert.ok(ma20Plan.stopPct <= 0.05);
 }
 
 const data = require('../data/leaders.json');

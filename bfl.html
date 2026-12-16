@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080d12">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://push2.eastmoney.com https://push2delay.eastmoney.com https://push2ex.eastmoney.com https://qt.gtimg.cn https://proxy.finance.qq.com https://web.ifzq.gtimg.cn https://data.10jqka.com.cn; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://push2.eastmoney.com https://push2delay.eastmoney.com https://push2ex.eastmoney.com https://qt.gtimg.cn https://proxy.finance.qq.com https://web.ifzq.gtimg.cn https://data.10jqka.com.cn https://eq.10jqka.com.cn; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>84宝丰隆 · 涨停低吸 · 息壤 DIVIDEND RADAR</title>
   <link rel="stylesheet" href="style.css?v=20261104-visitors">
   <link rel="stylesheet" href="leaders.css?v=20261214-v2">
-  <link rel="stylesheet" href="bfl.css?v=20261214-v1">
+  <link rel="stylesheet" href="bfl.css?v=20261216-opt">
   <script src="live-data.js?v=20261214-live" defer></script>
-  <script src="strategy-live.js?v=20261215-pulse" defer></script>
-  <script src="bfl.js?v=20261215-pulse" defer></script>
+  <script src="strategy-live.js?v=20261216-opt" defer></script>
+  <script src="bfl.js?v=20261216-opt" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -23,7 +23,7 @@
     <a class="nav" href="strategy.html">⌁　策略工作台 <span>03</span></a>
     <a class="nav" href="leaders.html">↗　超短人气 <span>04</span></a>
     <a class="nav active" href="bfl.html" aria-current="page">◇　84宝丰隆低吸 <span>05</span></a>
-    <div class="side-bottom"><div class="orbit">◇</div><p>不追高不打板，<br>只做回调低吸。</p><small>BFL PULLBACK<br>M5 / M20 / M30</small></div>
+    <div class="side-bottom"><div class="orbit">◇</div><p>不追高不打板，<br>只做回调低吸。</p><small>BFL PULLBACK<br>M5 / M10 / M20</small></div>
   </aside>
   <main>
     <header>
@@ -37,7 +37,7 @@
       <div>
         <div class="eyebrow">BFL PULLBACK / 05</div>
         <h1>84宝丰隆<span> · </span><em>涨停低吸</em></h1>
-        <p>沪深主板非 ST（非创业板/科创板/北交所）· 近 20 日涨停 ≥ 3 次 · M5 &gt; M20 &gt; M30 · M20↑ &amp; M30↑ · 股价 &gt; M30 · 日均成交额 &gt; 2 亿。</p>
+        <p>沪深主板非 ST（非创业板/科创板/北交所）· 近 20 日涨停 ≥ 2 次（越多越优先） · 人气榜前 20 / 持续上榜优先 · 回踩 M5/M10/M20 企稳 · 距均线或企稳阳低点 ≤ 5%。</p>
       </div>
       <div class="stamp">
         <small id="phase">收盘快照</small>
@@ -78,18 +78,35 @@
         <form id="filters">
           <label>企稳模型
             <select name="model">
-              <option value="all" selected>全部模型 (A/B/K)</option>
-              <option value="A">仅模型 A（回踩 M20 黄线 · 优先）</option>
+              <option value="all" selected>全部模型 (A/C/B/K)</option>
+              <option value="A">仅模型 A（回踩 M20 黄线）</option>
+              <option value="C">仅模型 C（回踩 M10 均线）</option>
               <option value="B">仅模型 B（破 M5 重站企稳阳）</option>
               <option value="K">仅模型 K（阳线反包/不破前低）</option>
             </select>
           </label>
           <label>20 日涨停次数
             <select name="hits">
-              <option value="3" selected>≥ 3 次（核心门槛）</option>
-              <option value="3only">仅 3 次（防末期妖股）</option>
+              <option value="2" selected>≥ 2 次（越多越优先）</option>
+              <option value="3">≥ 3 次</option>
+              <option value="3only">仅 3 次</option>
               <option value="4">≥ 4 次</option>
               <option value="5">≥ 5 次</option>
+            </select>
+          </label>
+          <label>人气榜筛选
+            <select name="popFilter">
+              <option value="all" selected>全部（人气前20/持续上榜置顶）</option>
+              <option value="top20">仅看人气榜前 20 名</option>
+              <option value="top20long">仅看前 20 且持续上榜</option>
+              <option value="top100">仅看人气榜前 100 名</option>
+            </select>
+          </label>
+          <label>止损/乖离上限
+            <select name="maxStopPct">
+              <option value="5" selected>≤ 5%（距均线或企稳阳低点）</option>
+              <option value="8">≤ 8%（宽松观察）</option>
+              <option value="0">不限止损距</option>
             </select>
           </label>
           <label>回调天数
@@ -139,10 +156,11 @@
             </label>
             <label>止损位依据
               <select name="stopBasis">
-                <option value="auto" selected>自动按模型（M20 / 企稳阳低点）</option>
+                <option value="auto" selected>自动优选（≤5% 均线 / 企稳阳低点）</option>
+                <option value="m5">M5 均线（收盘破位）</option>
+                <option value="m10">M10 均线（10日支撑）</option>
                 <option value="m20">M20 黄线（资金扎堆位）</option>
                 <option value="bull">企稳阳最低点（破低就砍）</option>
-                <option value="m5">M5 均线（收盘破位）</option>
               </select>
             </label>
             <label>盈亏比目标
@@ -164,8 +182,8 @@
       <details class="method">
         <summary>84宝丰隆 247 视频复盘口径、K线三线实证与近半年回测红线</summary>
         <p id="sourceLine"></p>
-        <p><strong>选股硬条件</strong>：仅沪深主板 10cm（非 ST、非创业板、非科创板、非北交所）；近 20 个交易日涨停次数 <strong>≥ 3 次</strong>；回调 2–8 日且当日非涨停（涨跌幅 -3%～+6.5%）；5 日日均成交额 <strong>&gt; 2 亿</strong>；股价 <strong>&gt; M30</strong>；同花顺同款 <strong>M5（白）&gt; M20（黄）&gt; M30（粉）</strong> 多头排列，且 <strong>MA20 向上、MA30 向上</strong>。</p>
-        <p><strong>三大企稳模型</strong>：① <strong>模型 A（回踩 M20 黄线企稳）</strong>：近 4 日曾破 M5，近 2 日最低价贴近 M20（≤103%）且收盘守住 M20（≥99%），止跌不创新低或收阳；② <strong>模型 B（破 M5 重站企稳阳）</strong>：近 3 日曾破 M5，今日收阳重站 M5；③ <strong>模型 K（阳线反包企稳）</strong>：昨收阴、今日不破昨低且阳线覆盖昨开盘价。</p>
+        <p><strong>选股硬条件与优先级</strong>：仅沪深主板 10cm（非 ST、非创业板、非科创板、非北交所）；近 20 个交易日涨停次数 <strong>≥ 2 次（次数越多优先级越高）</strong>；实时联动<strong>同花顺人气榜前 20 名与「持续上榜」标的置顶排序（人气越高优先级越高）</strong>；回调 2–8 日且当日非涨停（涨跌幅 -3%～+6.5%）；5 日日均成交额 <strong>&gt; 2 亿</strong>；多头排列 <strong>M5 &gt; M20 &gt; M30</strong> 且 M20↑、M30↑、股价 &gt; M30；并硬性要求距触发均线（M5/M10/M20）或企稳阳线最低点的<strong>乖离率 / 止损距离 ≤ 5%</strong>。</p>
+        <p><strong>四大企稳模型</strong>：① <strong>模型 A（回踩 M20 黄线企稳）</strong>：近 4 日曾破 M5，近 2 日最低价贴近 M20（≤103%）且收盘守住 M20（≥99%）；② <strong>模型 C（回踩 M10 均线企稳）</strong>：近 4 日曾破 M5，近 2 日最低价贴近 M10（≤102%）且收盘守住 M10（≥99%）；③ <strong>模型 B（破 M5 重站企稳阳）</strong>：近 3 日曾破 M5，今日收阳重站 M5；④ <strong>模型 K（阳线反包企稳）</strong>：昨收阴、今日不破昨低且阳线覆盖昨开盘价。</p>
         <p><strong>买点双窗口与 1:3 建仓纪律</strong>：全天仅在 <strong>9:15–9:25 竞价 / 9:30–9:45（早盘水下低开试错）</strong> 与 <strong>14:30–14:45（尾盘企稳确认）</strong> 两个时段操作，盘中不盯盘；遵循「企稳确认仓位 = 低吸试错仓位 × 3」（水下试错 1/4 + 尾盘企稳 3/4），绝不在下跌中越跌越补、熊市早盘高开一律视为诱多不追。</p>
         <p><strong>卖点与止损纪律</strong>：① 破企稳阳最低点或收盘有效跌破 M5/M20 坚决砍；② 次日集合竞价不及预期直接跑；③ 进场前设好 2:1 条件单止盈，炸板/冲板失败不犹豫直接走，连板新高越强越减留底仓。</p>
         <p><strong>近半年主板回测红线提示（2026-06-15 至 2026-12-14）</strong>：全量 3,053 只主板实测表明，在下跌熊市无风控机械执行会遭遇高位妖股 A 杀；<strong>模型 A（回踩 M20）回撤显著小于模型 B</strong>，且 30 日涨幅 ≥ 65% 的高位连板股回撤极大，默认已开启「高位 A 杀防护」。当早盘 9:40–10:30 跌停 ≥ 10 家或涨停 &lt; 50 家且有跌停时，优先空仓等待主升反弹月。</p>

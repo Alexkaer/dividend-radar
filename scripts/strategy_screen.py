@@ -17,11 +17,11 @@ _INTRADAY_CONTEXT = {}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
-BFL_RULE_VERSION = '2026-12-14-bfl-m5-m20-m30-v2'
+BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop-v3'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
-    'bflPullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，最近20个交易日内涨停次数大于等于3次，5日日均成交额大于2亿元',
+    'bflPullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，最近20个交易日内涨停次数大于等于2次，5日日均成交额大于2亿元',
     'second': 'A股，非ST，上市天数大于365天，最近30个交易日内连续涨停天数大于等于2天，今日涨跌幅小于5%，今日成交额大于1亿元',
     'triple': 'A股，非ST，上市天数大于365天，最近5个交易日内成交量环比增长率大于等于200%出现次数大于0，最近5个交易日内当日涨幅大于3%出现次数大于0，今日成交额大于1亿元',
 }
@@ -343,15 +343,43 @@ def ma_pullback_plan(bars):
     )
 
 
+def fetch_ths_hot_list():
+    """Fetch Tonghuashun real-time popularity ranking (best-effort)."""
+    try:
+        req = urllib.request.Request(
+            'https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/hour/data.txt',
+            headers={'User-Agent': 'Mozilla/5.0', 'Referer': 'https://eq.10jqka.com.cn/'}
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            payload = json.load(resp)
+        items = (payload.get('data') or {}).get('stock_list') or []
+        out = {}
+        for idx, item in enumerate(items, 1):
+            code = str(item.get('code') or '').zfill(6)
+            if len(code) != 6 or not code.isdigit():
+                continue
+            rank = int(item.get('order') or idx)
+            tag = str((item.get('tag') or {}).get('popularity_tag') or '')
+            out[code] = dict(
+                popRank=rank,
+                popHeat=float(item.get('rate') or 0),
+                popTag=tag,
+                popLongTerm=(tag == '持续上榜'),
+            )
+        return out
+    except Exception:
+        return {}
+
+
 def bfl_pullback_match(bars):
-    """84宝丰隆涨停回调低吸：近20日>=3板 + M5>M20>M30 + M20/M30向上 + 股价>M30 + 5日均成交额>2亿 + 回踩M20/重站M5/反包企稳。"""
+    """84宝丰隆涨停回调低吸：近20日>=2板 + M5>M20>M30 + M20/M30向上 + 股价>M30 + 5日均成交额>2亿 + 回踩M5/M10/M20/反包企稳 + 止损/乖离<=5%。"""
     if len(bars) < 31 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
         return None
     recent = bars[-20:]
     limit_count = sum(b['limit'] == 1 for b in recent)
     last = bars[-1]
     prev = bars[-2]
-    if limit_count < 3 or last['limit'] == 1:
+    if limit_count < 2 or last['limit'] == 1:
         return None
     latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
     pull_days = (len(bars) - 1) - latest_limit_idx
@@ -361,6 +389,7 @@ def bfl_pullback_match(bars):
         return None
 
     m5 = sum(b['close'] for b in bars[-5:]) / 5
+    m10 = sum(b['close'] for b in bars[-10:]) / 10
     m20 = sum(b['close'] for b in bars[-20:]) / 20
     m20_prev = sum(b['close'] for b in bars[-21:-1]) / 20
     m30 = sum(b['close'] for b in bars[-30:]) / 30
@@ -387,6 +416,12 @@ def bfl_pullback_match(bars):
         and last['close'] >= m20 * 0.99
         and (last['close'] >= last['open'] or last['low'] >= prev['low'])
     )
+    model_c = (
+        broke_m5(4)
+        and llv2 <= m10 * 1.02
+        and last['close'] >= m10 * 0.99
+        and (last['close'] >= last['open'] or last['low'] >= prev['low'])
+    )
     model_b = broke_m5(3) and last['close'] >= m5 and last['close'] > last['open']
     model_k = (
         prev['close'] < prev['open']
@@ -394,32 +429,53 @@ def bfl_pullback_match(bars):
         and last['close'] > last['open']
         and last['close'] >= prev['open']
     )
-    if not (model_a or model_b or model_k):
+    if not (model_a or model_c or model_b or model_k):
         return None
 
     models = []
     if model_a:
         models.append('模型A·回踩M20企稳')
+    if model_c:
+        models.append('模型C·回踩M10企稳')
     if model_b:
         models.append('模型B·破M5重站企稳阳')
     if model_k:
         models.append('模型K·阳线反包企稳')
 
-    if model_a:
-        stop_price = min(last['low'], m20 * 0.995)
-        if stop_price >= last['close']:
-            stop_price = min(m20 * 0.99, last['close'] * 0.97)
-    else:
-        stop_price = last['low']
-        if last['close'] - stop_price < last['close'] * 0.012:
-            stop_price = min(stop_price, m5 * 0.99, last['close'] * 0.985)
+    stabilize_low = None
+    stabilize_date = None
+    for b in reversed(bars[-5:]):
+        if b['close'] > b['open'] and b['low'] < last['close']:
+            stabilize_low = float(b['low'])
+            stabilize_date = b['date']
+            break
+
+    # Stop/bias candidates: triggered MA5/MA10/MA20 or stabilizing bullish candle low, requiring <= 5%
+    stop_candidates = []
+    if (model_b or (llv2 <= m5 * 1.015 and last['close'] >= m5)) and m5 < last['close']:
+        stop_candidates.append(dict(key='m5', label='M5均线', stop=m5, pct=(last['close'] - m5) / last['close'] * 100))
+    if model_c and m10 < last['close']:
+        stop_candidates.append(dict(key='m10', label='M10均线', stop=m10, pct=(last['close'] - m10) / last['close'] * 100))
+    if model_a and m20 < last['close']:
+        stop_candidates.append(dict(key='m20', label='M20黄线', stop=m20, pct=(last['close'] - m20) / last['close'] * 100))
+    if stabilize_low is not None and stabilize_low < last['close']:
+        stop_candidates.append(dict(key='bull', label='企稳阳低点', stop=stabilize_low, pct=(last['close'] - stabilize_low) / last['close'] * 100))
+
+    within5 = [c for c in stop_candidates if c['pct'] <= 5.0 + 1e-9]
+    if not within5:
+        return None
+
+    pref_order = ['m20', 'bull', 'm10', 'm5'] if model_a else (['m10', 'bull', 'm5', 'm20'] if model_c else ['bull', 'm5', 'm10', 'm20'])
+    chosen = next((c for k in pref_order for c in within5 if c['key'] == k), within5[0])
+    stop_price = chosen['stop']
     if stop_price >= last['close']:
         return None
 
+    min_stop_pct = min(c['pct'] for c in within5)
     stop_dist = last['close'] - stop_price
     risk_pct = (stop_dist / last['close']) * 100
     first_target = last['close'] + 2.0 * stop_dist
-    anchor = m20 if model_a else m5 * 0.995
+    anchor = m20 if model_a else (m10 if model_c else m5 * 0.995)
     entry_low = max(stop_price * 1.005, min(anchor, last['close']))
     entry_high = last['close']
     if entry_low > entry_high:
@@ -430,14 +486,14 @@ def bfl_pullback_match(bars):
     low30 = min(b['low'] for b in bars[-30:])
     gain30 = ((last['close'] / low30) - 1) * 100 if low30 > 0 else 0.0
     high_pos = gain30 >= 65.0
-    if risk_pct > 8.0 or high_pos:
+    if risk_pct > 5.0 + 1e-9 or high_pos:
         pos = 5 if not high_pos else 0
         status = f"{models[0]} · 高位警惕仅观察" if high_pos else f"{models[0]} · 止损偏宽仅观察"
         action = '高位观察' if high_pos else '轻仓观察'
     else:
         # 以损定量(单笔最大止损1%) 结合半凯利/企稳上限10%
         sizing = int(round(min(10.0, max(3.0, 100.0 / max(risk_pct, 1.0)))))
-        pos = min(sizing, 5) if (gain30 >= 45.0 or risk_pct > 5.5) else sizing
+        pos = min(sizing, 5) if gain30 >= 45.0 else sizing
         status = f"{models[0]} · 待尾盘/低开确认"
         action = '企稳确认仓' if pos >= 8 else '半凯利试错仓'
 
@@ -447,8 +503,13 @@ def bfl_pullback_match(bars):
         pullDays=pull_days,
         models=models,
         m5=round(m5, 3),
+        m10=round(m10, 3),
         m20=round(m20, 3),
         m30=round(m30, 3),
+        stabilizeLow=round(stabilize_low, 3) if stabilize_low is not None else None,
+        stabilizeDate=stabilize_date,
+        stopSource=chosen['label'],
+        minStopPct=round(min_stop_pct, 2),
         avgAmount5=round(avg_amount5 / 1e8, 2),
         gain30=round(gain30, 1),
         riskPct=round(risk_pct, 2),
@@ -511,7 +572,7 @@ def evaluate(bars):
         event = bfl['event']
         record('bflPullback', event, bfl['stopPrice'], bfl['entryRange'],
             bfl['status'],
-            f"近20日{bfl['limitCount20']}次涨停 · 回调{bfl['pullDays']}日 · {' / '.join(bfl['models'])} · 5日均额{bfl['avgAmount5']:.2f}亿 · M5={bfl['m5']:.2f}/M20={bfl['m20']:.2f}↑/M30={bfl['m30']:.2f}↑ · 近30日涨幅{bfl['gain30']:.1f}%")
+            f"近20日{bfl['limitCount20']}次涨停 · 回调{bfl['pullDays']}日 · {' / '.join(bfl['models'])} · 止损距{bfl['riskPct']:.2f}%({bfl['stopSource']}) · 5日均额{bfl['avgAmount5']:.2f}亿 · M5={bfl['m5']:.2f}/M10={bfl['m10']:.2f}/M20={bfl['m20']:.2f}↑/M30={bfl['m30']:.2f}↑ · 近30日涨幅{bfl['gain30']:.1f}%")
         found['bflPullback'].update(
             signalDate=last['date'],
             latestLimitDate=event['date'],
@@ -519,8 +580,13 @@ def evaluate(bars):
             pullDays=bfl['pullDays'],
             models=bfl['models'],
             m5=bfl['m5'],
+            m10=bfl['m10'],
             m20=bfl['m20'],
             m30=bfl['m30'],
+            stabilizeLow=bfl['stabilizeLow'],
+            stabilizeDate=bfl['stabilizeDate'],
+            stopSource=bfl['stopSource'],
+            minStopPct=bfl['minStopPct'],
             avgAmount5=bfl['avgAmount5'],
             barOpen=round(float(last['open']), 3),
             barHigh=round(float(last['high']), 3),
@@ -535,7 +601,7 @@ def evaluate(bars):
             action=bfl['action'],
             ruleVersion=bfl['ruleVersion'],
             confirmation='双窗口执行：尾盘14:30-14:45确认企稳 或 次日9:25低开水下结合1分钟放量阴+止稳阳；须先查早盘9:40-10:30涨跌停对比（跌停≥10家或涨停<50且有跌停时空仓）',
-            exit='破企稳阳低点（或收盘破M5/M20）止损；达2:1目标/炸板/新高越强越减分批止盈留底仓。',
+            exit='破企稳阳低点（或收盘破M5/M10/M20，止损距≤5%）坚决止损；达2:1目标/炸板/新高越强越减分批止盈留底仓。',
         )
     if len(bars)<35 or last.get('amount',0)<=1e8:
         return found
@@ -777,6 +843,7 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
     report=dict(previous)
     report.setdefault('failures',[])
     updated=False
+    hot_map = fetch_ths_hot_list() if 'bflPullback' in selected else {}
     for kind in selected:
         if previous.get('groupAsOf',{}).get(kind,'')>session:
             continue
@@ -787,7 +854,20 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
         if not checked_count:
             continue
         matches=[items[kind] for _,items,_ in checked if kind in items]
-        matches.sort(key=lambda item:(-item.get('limitCount20',0),-item.get('rewardRisk',0),item['code']))
+        if kind == 'bflPullback' and hot_map:
+            for m in matches:
+                if m['code'] in hot_map:
+                    m.update(hot_map[m['code']])
+            matches.sort(key=lambda item:(
+                0 if (item.get('popRank') or 999) <= 20 else 1,
+                0 if item.get('popLongTerm') else 1,
+                item.get('popRank') or 999,
+                -item.get('limitCount20',0),
+                -item.get('rewardRisk',0),
+                item['code']
+            ))
+        else:
+            matches.sort(key=lambda item:(-item.get('limitCount20',0),-item.get('rewardRisk',0),item['code']))
         report.setdefault('groups',{})[kind]=matches
         report.setdefault('coverage',{})[kind]=dict(total=len(scope),returned=len(scope),complete=False,
             conditions=['新浪全市场成交额宽筛'] if kind=='triple' else [f'公开涨停池覆盖 {len(available)}/{len(dates)} 个交易日'])
@@ -983,8 +1063,21 @@ def main():
             if code in ma_contexts and args.cutoff and not bars[-1].get('partial'):
                 ma_missing_cutoff.add(code)
         print('K-line progress:',min(start+5,len(codes)),'/',len(codes),flush=True)
+    hot_map = fetch_ths_hot_list() if 'bflPullback' in selected else {}
     for kind in selected:
-        if kind in ('maPullback', 'bflPullback'):
+        if kind == 'bflPullback':
+            for m in groups[kind]:
+                if m['code'] in hot_map:
+                    m.update(hot_map[m['code']])
+            groups[kind].sort(key=lambda r:(
+                0 if (r.get('popRank') or 999) <= 20 else 1,
+                0 if r.get('popLongTerm') else 1,
+                r.get('popRank') or 999,
+                -r['limitCount20'],
+                -r['rewardRisk'],
+                r['code']
+            ))
+        elif kind == 'maPullback':
             groups[kind].sort(key=lambda r:(-r['limitCount20'],-r['rewardRisk'],r['code']))
         else:
             groups[kind].sort(key=lambda r:(r['signalDate'],r['change']),reverse=True)

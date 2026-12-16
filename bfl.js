@@ -2,7 +2,9 @@
 
 const DEFAULT_BFL_FILTERS = {
   model: 'all',
-  hits: '3',
+  hits: '2',
+  popFilter: 'all',
+  maxStopPct: '5',
   pullDays: 'all',
   highGuard: 'hide65',
   query: ''
@@ -90,10 +92,56 @@ function hasModel(row, letter) {
   return list.some(m => String(m).includes('模型' + letter));
 }
 
+function bflStopMetrics(row, priceOverride = null) {
+  const price = Number.isFinite(Number(priceOverride)) && Number(priceOverride) > 0
+    ? Number(priceOverride)
+    : Number(row.close);
+  const candidates = [];
+  if (price > 0) {
+    const pushIf = (key, label, val) => {
+      const n = Number(val);
+      if (Number.isFinite(n) && n > 0 && n < price) {
+        candidates.push({key, label, stop: n, pct: (price - n) / price * 100});
+      }
+    };
+    if (hasModel(row, 'B') || hasModel(row, 'K')) pushIf('m5', 'M5均线', row.m5);
+    if (hasModel(row, 'C')) pushIf('m10', 'M10均线', row.m10);
+    if (hasModel(row, 'A')) pushIf('m20', 'M20黄线', row.m20);
+    pushIf('bull', '企稳阳低点', row.stabilizeLow ?? row.barLow);
+    if (!candidates.length) {
+      pushIf('m5', 'M5均线', row.m5);
+      pushIf('m10', 'M10均线', row.m10);
+      pushIf('m20', 'M20黄线', row.m20);
+      pushIf('stop', row.stopSource || '默认防守位', row.stopPrice ?? row.invalidation);
+    }
+  }
+  candidates.sort((a, b) => a.pct - b.pct);
+  const within5 = candidates.filter(c => c.pct <= 5.0 + 1e-9);
+  return {candidates, best: within5[0] || candidates[0] || null, within5};
+}
+
+function bflPriority(row) {
+  const hits = Number(row.limitCount20) || 0;
+  const rank = Number(row.popRank);
+  const longTerm = Boolean(row.popLongTerm || row.popTag === '持续上榜');
+  let popScore = 0;
+  if (Number.isFinite(rank) && rank > 0) {
+    if (rank <= 20) {
+      popScore = 60 + (21 - rank) * 2.5 + (longTerm ? 30 : 0);
+    } else if (rank <= 100) {
+      popScore = 15 + Math.max(0, (101 - rank) * 0.25) + (longTerm ? 10 : 0);
+    }
+  }
+  const hitScore = hits * 20;
+  const modelScore = hasModel(row, 'A') ? 8 : hasModel(row, 'C') ? 6 : hasModel(row, 'B') ? 4 : 2;
+  return Math.round((popScore + hitScore + modelScore) * 10) / 10;
+}
+
 function screenBfl(rows, filters = {}) {
   const f = {...DEFAULT_BFL_FILTERS, ...filters};
   const q = String(f.query || '').trim().toLowerCase();
-  const stageCounts = [rows.length, 0, 0, 0, 0];
+  const maxStop = Number(f.maxStopPct) || 0;
+  const stageCounts = [rows.length, 0, 0, 0, 0, 0];
   const out = [];
 
   for (const row of rows) {
@@ -102,14 +150,28 @@ function screenBfl(rows, filters = {}) {
     stageCounts[1]++;
 
     const hits = Number(row.limitCount20) || 0;
-    const okHits = f.hits === '3only' ? hits === 3 : f.hits === '2only' ? hits === 2 : hits >= Number(f.hits || 3);
+    const okHits = f.hits === '3only' ? hits === 3 : f.hits === '2only' ? hits === 2 : hits >= Number(f.hits || 2);
     if (!okHits) continue;
     stageCounts[2]++;
+
+    const rank = Number(row.popRank);
+    const hasRank = Number.isFinite(rank) && rank > 0;
+    const longTerm = Boolean(row.popLongTerm || row.popTag === '持续上榜');
+    const okPop = f.popFilter === 'all' ||
+      (f.popFilter === 'top20' ? (hasRank && rank <= 20) :
+        f.popFilter === 'top20long' ? (hasRank && rank <= 20 && longTerm) :
+          (hasRank && rank <= 100));
+    if (!okPop) continue;
+    stageCounts[3]++;
+
+    const stopCheck = bflStopMetrics(row);
+    const okStop = !maxStop || stopCheck.candidates.some(c => c.pct <= maxStop + 1e-9);
+    if (!okStop) continue;
+    stageCounts[4]++;
 
     const pd = Number(row.pullDays) || 0;
     const okDays = f.pullDays === 'all' || (f.pullDays === '2-3' ? (pd >= 2 && pd <= 3) : (pd >= 4 && pd <= 8));
     if (!okDays) continue;
-    stageCounts[3]++;
 
     const g30 = Number.isFinite(Number(row.gain30)) ? Number(row.gain30) : 0;
     const okGuard = f.highGuard === 'showAll' || (f.highGuard === 'hide65' ? g30 < 65 : g30 < 45);
@@ -118,19 +180,18 @@ function screenBfl(rows, filters = {}) {
     if (q && !String(row.code || '').toLowerCase().includes(q) && !String(row.name || '').toLowerCase().includes(q)) {
       continue;
     }
-    stageCounts[4]++;
-    out.push(row);
+    stageCounts[5]++;
+    out.push({...row, stopCheck, priority: bflPriority(row)});
   }
 
-  // Sort: Model A (回踩M20) first, non-high-position first, then higher limitCount20, lower gain30
+  // Sort: non-high-position first, then priority (Top-20 sustained popularity + higher 20d limit-ups), then model/gain30
   out.sort((a, b) => {
     const aHigh = (a.gain30 ?? 0) >= 65 ? 1 : 0;
     const bHigh = (b.gain30 ?? 0) >= 65 ? 1 : 0;
     if (aHigh !== bHigh) return aHigh - bHigh;
-    const aIsA = hasModel(a, 'A') ? 0 : 1;
-    const bIsA = hasModel(b, 'A') ? 0 : 1;
-    if (aIsA !== bIsA) return aIsA - bIsA;
-    return (b.limitCount20 || 0) - (a.limitCount20 || 0) || (a.gain30 || 0) - (b.gain30 || 0) || String(a.code).localeCompare(String(b.code));
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    if ((b.limitCount20 || 0) !== (a.limitCount20 || 0)) return (b.limitCount20 || 0) - (a.limitCount20 || 0);
+    return (a.gain30 || 0) - (b.gain30 || 0) || String(a.code).localeCompare(String(b.code));
   });
 
   return {selected: out, stageCounts};
@@ -177,27 +238,41 @@ function bflPositionPlan(row, options = {}) {
   const livePrice = Number(options.livePrice);
   const price = Number.isFinite(livePrice) && livePrice > 0 ? livePrice : Number(row.close);
   const m5 = Number.isFinite(Number(row.m5)) ? Number(row.m5) : null;
+  const m10 = Number.isFinite(Number(row.m10)) ? Number(row.m10) : null;
   const m20 = Number.isFinite(Number(row.m20)) ? Number(row.m20) : null;
   const m30 = Number.isFinite(Number(row.m30)) ? Number(row.m30) : null;
-  const barLow = Number.isFinite(Number(row.barLow)) ? Number(row.barLow) : Number(row.stopPrice ?? row.invalidation);
+  const barLow = Number.isFinite(Number(row.stabilizeLow ?? row.barLow)) ? Number(row.stabilizeLow ?? row.barLow) : Number(row.stopPrice ?? row.invalidation);
   const snapshotStop = Number(row.stopPrice ?? row.invalidation);
   const isModelA = hasModel(row, 'A');
+  const isModelC = hasModel(row, 'C');
   const gain30 = Number.isFinite(Number(row.gain30)) ? Number(row.gain30) : 0;
 
   let stop = null;
   let stopLabel = '默认防守位';
   if (stopBasis === 'm20') {
-    stop = m20 != null ? m20 * 0.995 : snapshotStop;
+    stop = m20 != null ? m20 : snapshotStop;
     stopLabel = 'M20 黄线';
+  } else if (stopBasis === 'm10') {
+    stop = m10 != null ? m10 : snapshotStop;
+    stopLabel = 'M10 均线';
   } else if (stopBasis === 'bull') {
     stop = barLow;
     stopLabel = '企稳阳低点';
   } else if (stopBasis === 'm5') {
-    stop = m5 != null ? m5 * 0.995 : snapshotStop;
+    stop = m5 != null ? m5 : snapshotStop;
     stopLabel = 'M5 均线';
   } else {
-    stop = snapshotStop;
-    stopLabel = isModelA ? 'M20 黄线 / 低点' : '企稳阳低点';
+    const liveCheck = bflStopMetrics(row, price);
+    if (snapshotStop > 0 && snapshotStop < price && (price - snapshotStop) / price <= 0.05 + 1e-9) {
+      stop = snapshotStop;
+      stopLabel = row.stopSource || (isModelA ? 'M20 黄线' : isModelC ? 'M10 均线' : '企稳阳低点');
+    } else if (liveCheck.best) {
+      stop = liveCheck.best.stop;
+      stopLabel = liveCheck.best.label;
+    } else {
+      stop = snapshotStop;
+      stopLabel = row.stopSource || (isModelA ? 'M20 黄线 / 低点' : isModelC ? 'M10 均线 / 低点' : '企稳阳低点');
+    }
   }
 
   const p = winRatePct / 100;
@@ -307,9 +382,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     let report = null;
     let market = null;
+    let hotMap = {};
     let quotes = {};
     let busy = false;
     let quoteBusy = false;
+
+    function enrichRows(rows) {
+      return (rows || []).map(r => hotMap[r.code] ? {...r, ...hotMap[r.code]} : r);
+    }
 
     function readForm() {
       const form = $('filters');
@@ -317,7 +397,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       return {
         filters: {
           model: String(data.get('model') || 'all'),
-          hits: String(data.get('hits') || '3'),
+          hits: String(data.get('hits') || '2'),
+          popFilter: String(data.get('popFilter') || 'all'),
+          maxStopPct: String(data.get('maxStopPct') ?? '5'),
           pullDays: String(data.get('pullDays') || 'all'),
           highGuard: String(data.get('highGuard') || 'hide65'),
           query: String(data.get('query') || '')
@@ -376,18 +458,18 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       $('limitGuidance').textContent = reg.guidance;
 
       const cntA = rows.filter(r => hasModel(r, 'A')).length;
-      const cntB = rows.filter(r => hasModel(r, 'B')).length;
-      const cntK = rows.filter(r => hasModel(r, 'K')).length;
-      const cntHigh = rows.filter(r => (r.gain30 ?? 0) >= 65).length;
+      const cntC = rows.filter(r => hasModel(r, 'C')).length;
+      const cntBK = rows.filter(r => hasModel(r, 'B') || hasModel(r, 'K')).length;
+      const cntTop20 = rows.filter(r => Number(r.popRank) > 0 && Number(r.popRank) <= 20).length;
       $('modelTotal').textContent = `基准 ${asOf} · 共 ${rows.length} 只`;
 
       const statsEl = $('modelStats');
       statsEl.replaceChildren();
       for (const [cls, lbl, num] of [
         ['m-a', '模型A · 踩M20', cntA],
-        ['m-b', '模型B · 站M5', cntB],
-        ['m-k', '模型K · 反包', cntK],
-        ['m-warn', '高位警惕≥65%', cntHigh]
+        ['m-c', '模型C · 踩M10', cntC],
+        ['m-b', '模型B/K · M5/反包', cntBK],
+        ['m-pop', '人气榜前20', cntTop20]
       ]) {
         const box = document.createElement('div');
         box.className = 'bfl-model-box ' + cls;
@@ -402,7 +484,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     function render() {
       if (!report) return;
-      const rows = report.groups?.bflPullback || [];
+      const rows = enrichRows(report.groups?.bflPullback || []);
       const asOf = report.groupAsOf?.bflPullback || report.asOf || '—';
       const stats = report.groupStats?.bflPullback;
       const genTime = report.groupGeneratedAt?.bflPullback || report.generatedAt;
@@ -467,7 +549,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       addSummary('凯利参考', `${(plans[0]?.kellyPosPct * 100 || 0).toFixed(1)}% (${plans[0]?.kellyTag || '半凯利'})`);
 
       // Funnel stages
-      const stageLabels = ['主板≥3板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '回调天数', '高位防护与搜索'];
+      const stageLabels = ['主板≥2板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '人气筛选', '止损距≤上限', '回调/高位防护'];
       const stEl = $('stages');
       stEl.replaceChildren();
       stageLabels.forEach((lbl, idx) => {
@@ -535,17 +617,29 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         // Tags
         const tags = document.createElement('div');
         tags.className = 'tags';
+        if (Number(row.popRank) > 0) {
+          const popTag = document.createElement('strong');
+          popTag.className = Number(row.popRank) <= 20 ? 'badge-pop-top' : 'badge-pop';
+          popTag.textContent = `🔥 人气 #${row.popRank}` + (row.popLongTerm || row.popTag === '持续上榜' ? ' · 持续上榜' : '');
+          tags.append(popTag);
+        }
         for (const m of (row.models || [])) {
           const sp = document.createElement('span');
-          sp.className = m.includes('模型A') ? 'badge-model-a' : m.includes('模型B') ? 'badge-model-b' : 'badge-model-k';
+          sp.className = m.includes('模型A') ? 'badge-model-a' : m.includes('模型C') ? 'badge-model-c' : m.includes('模型B') ? 'badge-model-b' : 'badge-model-k';
           sp.textContent = (m.includes('模型A') ? '★ ' : '') + m;
           tags.append(sp);
         }
         const hitTag = document.createElement('strong');
-        hitTag.textContent = `20日 ${row.limitCount20 || 3} 板`;
+        hitTag.textContent = `20日 ${row.limitCount20 || 2} 板`;
         const pullTag = document.createElement('span');
         pullTag.textContent = `回调 ${row.pullDays || '—'} 日`;
         tags.append(hitTag, pullTag);
+        if (row.stopCheck?.best) {
+          const stTag = document.createElement('span');
+          stTag.className = row.stopCheck.best.pct <= 5 ? 'badge-low' : 'badge-mid';
+          stTag.textContent = `止损距 -${row.stopCheck.best.pct.toFixed(1)}% (${row.stopCheck.best.label})`;
+          tags.append(stTag);
+        }
         if (Number.isFinite(Number(row.avgAmount5))) {
           const amtTag = document.createElement('span');
           amtTag.textContent = `5日均额 ${Number(row.avgAmount5).toFixed(2)}亿`;
@@ -557,19 +651,21 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         tags.append(gainTag);
         card.append(tags);
 
-        // Tonghuashun M5 / M20 / M30 line
+        // Tonghuashun M5 / M10 / M20 / M30 / 企稳阳低 line
         const maDiv = document.createElement('div');
         maDiv.className = 'ma';
         const addMa = (cls, label, val) => {
           const sp = document.createElement('span');
           sp.className = cls;
-          sp.textContent = `${label} ${val != null ? fmt(val, 2) : '—'}`;
+          const dist = val != null && livePx > 0 && val < livePx ? ` (-${((livePx - val) / livePx * 100).toFixed(1)}%)` : '';
+          sp.textContent = `${label} ${val != null ? fmt(val, 2) + dist : '—'}`;
           maDiv.append(sp);
         };
         addMa('ma-m5', 'M5', row.m5);
+        addMa('ma-m10', 'M10', row.m10);
         addMa('ma-m20', 'M20黄线↑', row.m20);
         addMa('ma-m30', 'M30粉线↑', row.m30);
-        addMa('', '企稳阳低', row.barLow ?? row.stopPrice);
+        addMa('', '企稳阳低', row.stabilizeLow ?? row.barLow ?? row.stopPrice);
         card.append(maDiv);
 
         // Position plan box
@@ -722,33 +818,48 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       }
     }
 
+    async function ensureHotList(force = false) {
+      if (!window.StrategyLive?.fetchHotList) return;
+      try {
+        const next = await window.StrategyLive.fetchHotList(force);
+        if (next && Object.keys(next).length) {
+          hotMap = next;
+          if (report) render();
+        }
+      } catch {}
+    }
+
     async function ensureLatest(force = false) {
       if (busy) return;
       busy = true;
       $('reload').disabled = true;
       try {
         if (!window.StrategyLive) return;
+        const hotTask = ensureHotList(force);
         const strategyClosedToday = !force && window.StrategyLive.isAlreadyClosedToday(report, Date.now(), ['bflPullback']);
         const today = new Date().toLocaleDateString('sv-SE', {timeZone: 'Asia/Shanghai'});
         const marketClosedToday = !force && window.StrategyLive.isMarketFresh(market, {session: today, phase: 'close'});
         if (strategyClosedToday && marketClosedToday) {
+          await hotTask;
           const asOf = report.groupAsOf?.bflPullback || report.asOf;
-          $('notice').textContent = `策略与涨跌停对比均已是今日收盘最新（${asOf}），无需重复筛选。`;
+          $('notice').textContent = `策略与涨跌停对比均已是今日收盘最新（${asOf}），人气榜已实时联动。`;
           return;
         }
-        $('notice').textContent = '正在核验最新交易日与涨跌停对比…';
+        $('notice').textContent = '正在核验最新交易日、涨跌停对比与人气榜…';
         const clock = await window.StrategyLive.marketClock();
         const phaseLabel = clock.phase === 'close' ? '收盘' : '盘中';
         const marketUpdated = await ensureMarketLatest(clock, force);
         if (!force && window.StrategyLive.isFresh(report, clock, Date.now(), ['bflPullback'])) {
+          await hotTask;
           $('notice').textContent = marketUpdated
-            ? `大盘涨跌停已实时更新至 ${clock.session}（${market.limits?.up ?? '—'} 涨停 : ${market.limits?.down ?? '—'} 跌停）；策略快照已是最新，无需重复筛选。`
-            : `策略与涨跌停对比均已是最新（${clock.session} ${phaseLabel}），无需重复更新。`;
+            ? `大盘涨跌停已实时更新至 ${clock.session}（${market.limits?.up ?? '—'} 涨停 : ${market.limits?.down ?? '—'} 跌停）；策略快照已是最新，人气榜已同步。`
+            : `策略与涨跌停对比均已是最新（${clock.session} ${phaseLabel}），人气榜已同步。`;
           return;
         }
         const next = await window.StrategyLive.refresh(report, clock, msg => {
           $('notice').textContent = msg;
         }, {groups: ['bflPullback']});
+        await hotTask;
         report = next;
         window.RadarLive?.cache?.put('strategy', next);
         $('screen').hidden = false;
@@ -811,6 +922,8 @@ if (typeof module === 'object' && module.exports) {
     DEFAULT_BFL_RISK,
     bflRegime,
     hasModel,
+    bflStopMetrics,
+    bflPriority,
     screenBfl,
     splitOneToThree,
     bflPositionPlan,

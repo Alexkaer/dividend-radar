@@ -14,13 +14,19 @@
 .bfl-model-box small{font-size:11px;color:#8fa5b3}
 .bfl-model-box b{font-size:20px;color:var(--cyan);font-variant-numeric:tabular-nums}
 .bfl-model-box.m-a b{color:var(--lime)}
+.bfl-model-box.m-c b{color:#7ce1b8}
+.bfl-model-box.m-pop b{color:#ff8891}
 .bfl-model-box.m-warn b{color:#eacd92}
 .bfl-windows{display:grid;gap:6px;font-size:12px;color:#9eb3c0;background:#0e1820;border-left:2px solid var(--cyan);padding:9px 12px}
 .bfl-windows b{color:#dce9ed;margin-right:6px}
 .ma .ma-m5{color:#e3eef2}
+.ma .ma-m10{color:#7ce1b8}
 .ma .ma-m20{color:#f5d061;font-weight:700}
 .ma .ma-m30{color:#f08ac2}
+.tags .badge-pop-top{background:#3a1920;color:#ff8f98;font-weight:700;border:1px solid #6e2b36}
+.tags .badge-pop{background:#2a2016;color:#f5c16c}
 .tags .badge-model-a{background:#23361c;color:var(--lime);font-weight:700}
+.tags .badge-model-c{background:#14322b;color:#7ce1b8;font-weight:700}
 .tags .badge-model-b{background:#16303c;color:var(--cyan)}
 .tags .badge-model-k{background:#26233b;color:#c9b6ff}
 .tags .badge-low{background:#153129;color:#7ce1b8}

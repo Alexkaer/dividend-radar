@@ -28,7 +28,11 @@ class LeaderTests(unittest.TestCase):
         self.assertFalse(strategy.technicals(prices[::-1], 9)['trend'])
         reclaim = strategy.technicals(prices[:-2] + [24, 30], 23)
         self.assertEqual(reclaim['signals'][0]['kind'], '收复')
-        self.assertFalse(strategy.technicals(prices[:-1] + [20], 19)['signals'])
+        self.assertEqual([s['ma'] for s in strategy.technicals(prices[:-1] + [20], 19)['signals']], [20])
+        self.assertFalse(strategy.technicals(prices[:-1] + [19], 18)['signals'])
+        # MA20 pullback signal (ma20=20.5, low=20.4 <= 20.5*1.015, close=30 >= 20.5)
+        touch20 = strategy.technicals(prices, 20.4)
+        self.assertIn(20, [s['ma'] for s in touch20['signals']])
 
     def test_stabilize_low_and_recent_high(self):
         # 21 bars: last bar is bearish, previous bar is a bullish stabilizing candle above MA10

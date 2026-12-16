@@ -2,10 +2,11 @@
 (function(root) {
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
-  const BFL_RULE_VERSION = '2026-12-14-bfl-m5-m20-m30-v2';
+  const BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop-v3';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
+  const HOT_CACHE_KEY = 'radar-live-ths-hot-v1';
 
   const iso = s => s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
   const cnDate = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv-SE', {timeZone: 'Asia/Shanghai'});
@@ -158,7 +159,7 @@
     const limitCount = recent.filter(b => b.limit === 1).length;
     const last = bars[bars.length - 1];
     const prev = bars[bars.length - 2];
-    if (limitCount < 3 || last.limit === 1) return null;
+    if (limitCount < 2 || last.limit === 1) return null;
     let latestLimitIdx = -1;
     for (let i = bars.length - 20; i < bars.length; i++) {
       if (bars[i].limit === 1) latestLimitIdx = i;
@@ -168,6 +169,7 @@
     if (!(last.change >= -3.0 && last.change <= 6.5)) return null;
 
     const m5 = sum(bars.slice(-5).map(b => b.close)) / 5;
+    const m10 = sum(bars.slice(-10).map(b => b.close)) / 10;
     const m20 = sum(bars.slice(-20).map(b => b.close)) / 20;
     const m20Prev = sum(bars.slice(-21, -1).map(b => b.close)) / 20;
     const m30 = sum(bars.slice(-30).map(b => b.close)) / 30;
@@ -189,32 +191,61 @@
     const llv2 = Math.min(prev.low, last.low);
     const modelA = brokeM5(4) && llv2 <= m20 * 1.03 && last.close >= m20 * 0.99 &&
       (last.close >= last.open || last.low >= prev.low);
+    const modelC = brokeM5(4) && llv2 <= m10 * 1.02 && last.close >= m10 * 0.99 &&
+      (last.close >= last.open || last.low >= prev.low);
     const modelB = brokeM5(3) && last.close >= m5 && last.close > last.open;
     const modelK = prev.close < prev.open && last.low >= prev.low &&
       last.close > last.open && last.close >= prev.open;
-    if (!(modelA || modelB || modelK)) return null;
+    if (!(modelA || modelC || modelB || modelK)) return null;
 
     const models = [];
     if (modelA) models.push('模型A·回踩M20企稳');
+    if (modelC) models.push('模型C·回踩M10企稳');
     if (modelB) models.push('模型B·破M5重站企稳阳');
     if (modelK) models.push('模型K·阳线反包企稳');
 
-    let stopPrice;
-    if (modelA) {
-      stopPrice = Math.min(last.low, m20 * 0.995);
-      if (stopPrice >= last.close) stopPrice = Math.min(m20 * 0.99, last.close * 0.97);
-    } else {
-      stopPrice = last.low;
-      if (last.close - stopPrice < last.close * 0.012) {
-        stopPrice = Math.min(stopPrice, m5 * 0.99, last.close * 0.985);
+    let stabilizeLow = null;
+    let stabilizeDate = null;
+    for (let i = bars.length - 1; i >= Math.max(0, bars.length - 5); i--) {
+      const b = bars[i];
+      if (b.close > b.open && b.low < last.close) {
+        stabilizeLow = Number(b.low);
+        stabilizeDate = b.date;
+        break;
       }
     }
+
+    const stopCandidates = [];
+    if ((modelB || (llv2 <= m5 * 1.015 && last.close >= m5)) && m5 < last.close) {
+      stopCandidates.push({key: 'm5', label: 'M5均线', stop: m5, pct: (last.close - m5) / last.close * 100});
+    }
+    if (modelC && m10 < last.close) {
+      stopCandidates.push({key: 'm10', label: 'M10均线', stop: m10, pct: (last.close - m10) / last.close * 100});
+    }
+    if (modelA && m20 < last.close) {
+      stopCandidates.push({key: 'm20', label: 'M20黄线', stop: m20, pct: (last.close - m20) / last.close * 100});
+    }
+    if (stabilizeLow != null && stabilizeLow < last.close) {
+      stopCandidates.push({key: 'bull', label: '企稳阳低点', stop: stabilizeLow, pct: (last.close - stabilizeLow) / last.close * 100});
+    }
+
+    const within5 = stopCandidates.filter(c => c.pct <= 5.0 + 1e-9);
+    if (!within5.length) return null;
+
+    const prefOrder = modelA ? ['m20', 'bull', 'm10', 'm5'] : modelC ? ['m10', 'bull', 'm5', 'm20'] : ['bull', 'm5', 'm10', 'm20'];
+    let chosen = within5[0];
+    for (const k of prefOrder) {
+      const hit = within5.find(c => c.key === k);
+      if (hit) { chosen = hit; break; }
+    }
+    const stopPrice = chosen.stop;
     if (stopPrice >= last.close) return null;
 
+    const minStopPct = Math.min(...within5.map(c => c.pct));
     const stopDist = last.close - stopPrice;
     const riskPct = (stopDist / last.close) * 100;
     const firstTarget = last.close + 2.0 * stopDist;
-    const anchor = modelA ? m20 : m5 * 0.995;
+    const anchor = modelA ? m20 : modelC ? m10 : m5 * 0.995;
     let entryLow = Math.max(stopPrice * 1.005, Math.min(anchor, last.close));
     const entryHigh = last.close;
     if (entryLow > entryHigh) entryLow = entryHigh;
@@ -225,13 +256,13 @@
     const gain30 = low30 > 0 ? ((last.close / low30) - 1) * 100 : 0;
     const highPos = gain30 >= 65.0;
     let pos, status, action;
-    if (riskPct > 8.0 || highPos) {
+    if (riskPct > 5.0 + 1e-9 || highPos) {
       pos = highPos ? 0 : 5;
       status = highPos ? `${models[0]} · 高位警惕仅观察` : `${models[0]} · 止损偏宽仅观察`;
       action = highPos ? '高位观察' : '轻仓观察';
     } else {
       const sizing = Math.round(Math.min(10, Math.max(3, 100 / Math.max(riskPct, 1))));
-      pos = (gain30 >= 45.0 || riskPct > 5.5) ? Math.min(sizing, 5) : sizing;
+      pos = gain30 >= 45.0 ? Math.min(sizing, 5) : sizing;
       status = `${models[0]} · 待尾盘/低开确认`;
       action = pos >= 8 ? '企稳确认仓' : '半凯利试错仓';
     }
@@ -242,8 +273,13 @@
       pullDays,
       models,
       m5: roundTo(m5, 3),
+      m10: roundTo(m10, 3),
       m20: roundTo(m20, 3),
       m30: roundTo(m30, 3),
+      stabilizeLow: stabilizeLow != null ? roundTo(stabilizeLow, 3) : null,
+      stabilizeDate,
+      stopSource: chosen.label,
+      minStopPct: roundTo(minStopPct, 2),
       avgAmount5: roundTo(avgAmount5 / 1e8, 2),
       gain30: roundTo(gain30, 1),
       riskPct: roundTo(riskPct, 2),
@@ -324,7 +360,7 @@
     if (bfl) {
       record('bflPullback', bfl.event, bfl.stopPrice, bfl.entryRange,
         bfl.status,
-        `近20日${bfl.limitCount20}次涨停 · 回调${bfl.pullDays}日 · ${bfl.models.join(' / ')} · 5日均额${bfl.avgAmount5.toFixed(2)}亿 · M5=${bfl.m5.toFixed(2)}/M20=${bfl.m20.toFixed(2)}↑/M30=${bfl.m30.toFixed(2)}↑ · 近30日涨幅${bfl.gain30.toFixed(1)}%`);
+        `近20日${bfl.limitCount20}次涨停 · 回调${bfl.pullDays}日 · ${bfl.models.join(' / ')} · 止损距${bfl.riskPct.toFixed(2)}%(${bfl.stopSource}) · 5日均额${bfl.avgAmount5.toFixed(2)}亿 · M5=${bfl.m5.toFixed(2)}/M10=${bfl.m10.toFixed(2)}/M20=${bfl.m20.toFixed(2)}↑/M30=${bfl.m30.toFixed(2)}↑ · 近30日涨幅${bfl.gain30.toFixed(1)}%`);
       Object.assign(found.bflPullback, {
         signalDate: last.date,
         latestLimitDate: bfl.event.date,
@@ -332,8 +368,13 @@
         pullDays: bfl.pullDays,
         models: bfl.models,
         m5: bfl.m5,
+        m10: bfl.m10,
         m20: bfl.m20,
         m30: bfl.m30,
+        stabilizeLow: bfl.stabilizeLow,
+        stabilizeDate: bfl.stabilizeDate,
+        stopSource: bfl.stopSource,
+        minStopPct: bfl.minStopPct,
         avgAmount5: bfl.avgAmount5,
         barOpen: roundTo(last.open, 3),
         barHigh: roundTo(last.high, 3),
@@ -348,7 +389,7 @@
         action: bfl.action,
         ruleVersion: bfl.ruleVersion,
         confirmation: '双窗口执行：尾盘14:30-14:45确认企稳 或 次日9:25低开水下结合1分钟放量阴+止稳阳；须先查早盘9:40-10:30涨跌停对比（跌停≥10家或涨停<50且有跌停时空仓）',
-        exit: '破企稳阳低点（或收盘破M5/M20）止损；达2:1目标/炸板/新高越强越减分批止盈留底仓。'
+        exit: '破企稳阳低点（或收盘破M5/M10/M20，止损距≤5%）坚决止损；达2:1目标/炸板/新高越强越减分批止盈留底仓。'
       });
     }
 
@@ -752,10 +793,26 @@
       failures: seed?.failures || []
     };
 
+    const hotMap = selected.includes('bflPullback') ? await fetchHotList().catch(() => ({})) : {};
     const sourceLabel = `浏览器实时筛选 · 涨停池 ${availableDays.length}/${dates.length} 日 · 腾讯前复权日K`;
     for (const kind of selected) {
       const matches = checked.map(r => r.items[kind]).filter(Boolean);
-      matches.sort((a, b) => (b.limitCount20 || 0) - (a.limitCount20 || 0) || (b.rewardRisk || 0) - (a.rewardRisk || 0) || a.code.localeCompare(b.code));
+      if (kind === 'bflPullback' && hotMap && Object.keys(hotMap).length) {
+        for (const item of matches) {
+          if (hotMap[item.code]) Object.assign(item, hotMap[item.code]);
+        }
+        matches.sort((a, b) => {
+          const aTop = (a.popRank || 999) <= 20 ? 0 : 1;
+          const bTop = (b.popRank || 999) <= 20 ? 0 : 1;
+          if (aTop !== bTop) return aTop - bTop;
+          const aLong = a.popLongTerm ? 0 : 1;
+          const bLong = b.popLongTerm ? 0 : 1;
+          if (aLong !== bLong) return aLong - bLong;
+          return (a.popRank || 999) - (b.popRank || 999) || (b.limitCount20 || 0) - (a.limitCount20 || 0) || (b.rewardRisk || 0) - (a.rewardRisk || 0) || a.code.localeCompare(b.code);
+        });
+      } else {
+        matches.sort((a, b) => (b.limitCount20 || 0) - (a.limitCount20 || 0) || (b.rewardRisk || 0) - (a.rewardRisk || 0) || a.code.localeCompare(b.code));
+      }
       report.groups[kind] = matches;
       report.coverage[kind] = {
         total: names.size,
@@ -895,6 +952,36 @@
     };
   }
 
+  async function fetchHotList(force = false) {
+    if (!force && typeof localStorage !== 'undefined') {
+      try {
+        const cached = JSON.parse(localStorage.getItem(HOT_CACHE_KEY));
+        if (cached?.ts && (Date.now() - cached.ts) < INTRADAY_TTL_MS && cached.map && Object.keys(cached.map).length) {
+          return cached.map;
+        }
+      } catch {}
+    }
+    const payload = await fetchData('https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/hour/data.txt', {}, false, 7000);
+    const list = payload?.data?.stock_list || [];
+    const map = {};
+    list.forEach((item, idx) => {
+      const code = String(item?.code || '').padStart(6, '0');
+      if (!/^\d{6}$/.test(code)) return;
+      const rank = Number(item.order) || (idx + 1);
+      const tag = String(item?.tag?.popularity_tag || '');
+      map[code] = {
+        popRank: rank,
+        popHeat: Number(item.rate) || 0,
+        popTag: tag,
+        popLongTerm: tag === '持续上榜'
+      };
+    });
+    if (Object.keys(map).length && typeof localStorage !== 'undefined') {
+      try { localStorage.setItem(HOT_CACHE_KEY, JSON.stringify({ts: Date.now(), map})); } catch {}
+    }
+    return map;
+  }
+
   const api = {
     PULLBACK_RULE_VERSION,
     BFL_RULE_VERSION,
@@ -913,6 +1000,7 @@
     isMarketFresh,
     pickFresherMarket,
     fetchLivePulse,
+    fetchHotList,
     mergeReports,
     refresh
   };

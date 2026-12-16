@@ -1,31 +1,79 @@
 'use strict';
 
-const stages = ['人气榜', '主板可选', '涨停达标', '板块龙头', '多头趋势', '均线信号', '资金确认'];
+const stages = ['人气榜', '主板可选', '涨停达标', '板块龙头', '多头趋势', '均线信号', '止损≤5%', '资金确认'];
+
+function stopMetrics(row, signals) {
+  const price = Number(row.price);
+  const maMap = {
+    5: Number.isFinite(row.averages?.[0]) ? Number(row.averages[0]) : null,
+    10: Number.isFinite(row.averages?.[1]) ? Number(row.averages[1]) : null,
+    20: Number.isFinite(row.averages?.[2]) ? Number(row.averages[2]) : null
+  };
+  const bull = Number.isFinite(row.stabilizeLow)
+    ? Number(row.stabilizeLow)
+    : (row.change > 0 && Number.isFinite(row.low) && row.low < price ? Number(row.low) : null);
+  const candidates = [];
+  if (price > 0) {
+    for (const s of (signals || [])) {
+      const maVal = maMap[s.ma];
+      if (maVal != null && maVal > 0 && maVal < price) {
+        candidates.push({key: 'ma' + s.ma, label: `${s.ma}日均线`, stop: maVal, pct: (price - maVal) / price * 100});
+      }
+    }
+    if (bull != null && bull > 0 && bull < price) {
+      candidates.push({key: 'bull', label: '企稳阳线低点', stop: bull, pct: (price - bull) / price * 100});
+    }
+  }
+  candidates.sort((a, b) => a.pct - b.pct);
+  const within5 = candidates.filter(c => c.pct <= 5.0 + 1e-9);
+  return {candidates, best: within5[0] || candidates[0] || null, within5};
+}
+
+function leaderPriority(row) {
+  const hits = (row.hits || []).length;
+  const rank = Number(row.rank) || 21;
+  const longTerm = row.popularityTag === '持续上榜';
+  const hitDates = Array.isArray(row.hits) ? row.hits.filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort() : [];
+  const spanDays = hitDates.length >= 2
+    ? Math.round((Date.parse(hitDates[hitDates.length - 1] + 'T00:00:00Z') - Date.parse(hitDates[0] + 'T00:00:00Z')) / 86400000)
+    : 0;
+  // Rule 1 & 2: more 20d limit-ups -> higher priority; higher popularity & sustained presence -> higher priority
+  const hitScore = hits * 30;
+  const popScore = Math.max(0, 21 - rank) * 1.5 + (longTerm ? 15 : 0) + (spanDays >= 5 ? 5 : 0);
+  return Math.round((hitScore + popScore) * 10) / 10;
+}
 
 function screenLeaders(rows, options) {
   const counts = stages.map(() => 0);
   const selected = [], checks = [];
+  const maxStopPct = Number(options.maxStopPct) || 0;
+  const requireLongPop = Boolean(options.longPop);
   for (const row of rows) {
     if (row.rank > options.rank) continue;
     const leaders = row.leaders.filter(x => x.rank <= options.leader);
     const signals = (row.signals || []).filter(x => !options.ma || x.ma === options.ma);
+    const stopCheck = stopMetrics(row, signals);
+    const stopOk = !maxStopPct || !Number.isFinite(row.price) ||
+      stopCheck.candidates.some(c => c.pct <= maxStopPct + 1e-9);
+    const popOk = !requireLongPop || row.popularityTag === '持续上榜';
     const main = Number.isFinite(row.flow) && row.flow >= options.flow;
     const board = row.institution?.net > 0;
     const funding = {either: main || board, both: main && board, main, board}[options.mode];
     const reasons = [
-      row.excluded ? '范围外' : row.missing ? '日线不足' : '',
+      row.excluded ? '范围外' : row.missing ? '日线不足' : !popOk ? '非持续上榜' : '',
       row.hits.length < options.hits && '涨停次数不足',
       !leaders.length && '未进热门板块指定名次',
       !row.trend && '均线未多头向上',
       !signals.length && '未触发指定均线',
+      !stopOk && `止损/乖离超 ${maxStopPct}%`,
       !funding && (row.flow == null && !board ? '资金证据不足' : '未满足资金条件'),
     ];
     const stop = reasons.findIndex(Boolean);
     for (let i = 0; i <= (stop < 0 ? reasons.length : stop); i++) counts[i]++;
     checks.push({row, reason: reasons[stop] || '入选'});
-    if (stop < 0) selected.push({...row, leaders, signals, main, board});
+    if (stop < 0) selected.push({...row, leaders, signals, main, board, stopCheck, priority: leaderPriority(row)});
   }
-  selected.sort((a, b) => b.hits.length - a.hits.length || a.rank - b.rank);
+  selected.sort((a, b) => b.priority - a.priority || b.hits.length - a.hits.length || a.rank - b.rank);
   return {counts, selected, checks};
 }
 
@@ -118,11 +166,12 @@ function positionPlan(row, options = {}) {
   const price = Number(row.price);
   const ma5 = Number.isFinite(row.averages?.[0]) ? Number(row.averages[0]) : null;
   const ma10 = Number.isFinite(row.averages?.[1]) ? Number(row.averages[1]) : null;
+  const ma20 = Number.isFinite(row.averages?.[2]) ? Number(row.averages[2]) : null;
   const bull = Number.isFinite(row.stabilizeLow)
     ? Number(row.stabilizeLow)
     : (row.change > 0 && Number.isFinite(row.low) && row.low < price ? Number(row.low) : null);
   const bullDate = row.stabilizeDate || (row.change > 0 && bull != null ? row.asOf || null : null);
-  const refs = {ma5, ma10, bull, bullDate};
+  const refs = {ma5, ma10, ma20, bull, bullDate};
 
   const p = winRatePct / 100;
   const q = 1 - p;
@@ -143,16 +192,31 @@ function positionPlan(row, options = {}) {
     pick('ma5', ma5, '5 日均线');
   } else if (stopBasis === 'ma10') {
     pick('ma10', ma10, '10 日均线');
+  } else if (stopBasis === 'ma20') {
+    pick('ma20', ma20, '20 日均线');
   } else if (stopBasis === 'bull') {
     pick('bull', bull, bullTag);
   } else {
     const signals = row.signals || [];
-    const preferMa = options.ma === 10 || (signals.length && !signals.some(s => s.ma === 5)) ? 10 : 5;
-    if (preferMa === 5 && ma5 != null && ma5 < price) pick('ma5', ma5, '5 日均线');
-    else if (preferMa === 10 && ma10 != null && ma10 < price) pick('ma10', ma10, '10 日均线');
-    else if (bull != null && bull < price) pick('bull', bull, bullTag);
-    else if (ma5 != null && ma5 < price) pick('ma5', ma5, '5 日均线');
-    else if (ma10 != null && ma10 < price) pick('ma10', ma10, '10 日均线');
+    const within5 = val => val != null && val > 0 && val < price && ((price - val) / price * 100) <= 5.0 + 1e-9;
+    const preferList = options.ma === 20 ? [20, 10, 5] : options.ma === 10 ? [10, 5, 20] : [5, 10, 20];
+    const maLookup = {5: ['ma5', ma5, '5 日均线'], 10: ['ma10', ma10, '10 日均线'], 20: ['ma20', ma20, '20 日均线']};
+    const triggeredMa = signals.map(s => s.ma);
+    const ordered = [...new Set([...preferList.filter(n => triggeredMa.includes(n)), ...preferList])];
+    let picked = false;
+    // Prefer triggered MA that satisfies <=5% stop distance first, then bull low <=5%, then any valid < price
+    for (const n of ordered) {
+      const [k, v, lbl] = maLookup[n];
+      if (within5(v)) { pick(k, v, lbl); picked = true; break; }
+    }
+    if (!picked && within5(bull)) { pick('bull', bull, bullTag); picked = true; }
+    if (!picked) {
+      for (const n of ordered) {
+        const [k, v, lbl] = maLookup[n];
+        if (v != null && v < price) { pick(k, v, lbl); picked = true; break; }
+      }
+    }
+    if (!picked && bull != null && bull < price) pick('bull', bull, bullTag);
   }
 
   if (!(price > 0) || !(stop > 0) || !(stop < price)) {
@@ -426,7 +490,7 @@ function evaluateDiscipline(row) {
     gain10d, gain20d, headroom10d, boardsLeft10d, trigger10d};
 }
 
-if (typeof module !== 'undefined') module.exports = {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, DEFAULT_RISK};
+if (typeof module !== 'undefined') module.exports = {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, stopMetrics, leaderPriority, DEFAULT_RISK};
 
 function init() {
   const $ = id => document.getElementById(id);
@@ -474,8 +538,12 @@ function init() {
     const refItems = [
       ['ma5', 'MA5', plan.refs.ma5],
       ['ma10', 'MA10', plan.refs.ma10],
+      ['ma20', 'MA20', plan.refs.ma20],
       ['bull', plan.refs.bullDate ? `企稳阳线低点(${md(plan.refs.bullDate)})` : '企稳阳线低点', plan.refs.bull]
-    ].map(([key, label, value]) => `<span class="${plan.stopKey === key ? 'active-stop' : ''}">${label} ${value != null ? value.toFixed(2) : '暂无'}</span>`).join('');
+    ].map(([key, label, value]) => {
+      const dist = value != null && r.price > 0 && value < r.price ? ` -${((r.price - value) / r.price * 100).toFixed(1)}%` : '';
+      return `<span class="${plan.stopKey === key ? 'active-stop' : ''}">${label} ${value != null ? value.toFixed(2) + dist : '暂无'}</span>`;
+    }).join('');
     const stagedHtml = observe ? '' : plan.addShares > 0
       ? `<div class="position-stage"><span>① 首次试错 <b>${plan.trialShares} 股</b>（${(plan.trialPct * 100).toFixed(1)}% · ${money(plan.trialAmount)}）</span><span>② 企稳/符合预期加仓 <b>+${plan.addShares} 股</b>（+${(plan.addPct * 100).toFixed(1)}% · 加仓后整体止损上移至保本位 ¥${r.price.toFixed(2)} 附近）</span></div>`
       : `<div class="position-stage"><span>① 仅轻仓试错 <b>${plan.trialShares} 股</b>（${(plan.trialPct * 100).toFixed(1)}% · ${money(plan.trialAmount)}），当前环境/手数不建议追加</span></div>`;
@@ -490,7 +558,7 @@ function init() {
         <div><a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a> <small>${esc(r.code)}</small></div>
         <div class="price">${r.price.toFixed(2)} <span class="${direction}">${r.change > 0 ? '+' : ''}${r.change.toFixed(2)}%</span></div>
       </div>
-      <div class="tags"><strong class="tier-badge tier-${disc.tier.code}">${esc(disc.tier.label)}</strong><strong>人气 #${r.rank}</strong>${disc.heatInfo ? `<span class="${disc.heatInfo.runaway ? 'heat-runaway' : 'heat-tag'}">${esc(disc.heatInfo.label)}</span>` : ''}${r.popularityTag ? `<span>${esc(r.popularityTag)}</span>` : ''}<strong>20 日 ${r.hits.length} 次涨停</strong><span class="zone-badge zone-${disc.entryZone.code}">${esc(disc.entryZone.label)}</span>${disc.dipStatus ? `<span class="dip-badge dip-${disc.dipStatus.code}">${esc(disc.dipStatus.label)}</span>` : ''}${disc.persistence ? `<span class="${disc.persistence.sustained ? '' : 'warn-tag'}">${esc(disc.persistence.label)}</span>` : ''}${r.sealed ? '<strong>当日涨停</strong>' : ''}
+      <div class="tags"><strong class="tier-badge tier-${disc.tier.code}">${esc(disc.tier.label)}</strong><strong>人气 #${r.rank}</strong>${disc.heatInfo ? `<span class="${disc.heatInfo.runaway ? 'heat-runaway' : 'heat-tag'}">${esc(disc.heatInfo.label)}</span>` : ''}${r.popularityTag ? `<strong class="heat-tag">${esc(r.popularityTag)}</strong>` : ''}<strong>20 日 ${r.hits.length} 次涨停</strong><span>优先度 ${(r.priority ?? leaderPriority(r)).toFixed(0)}分</span>${r.stopCheck?.best ? `<span class="${r.stopCheck.best.pct <= 5 ? '' : 'warn-tag'}">最近止损 -${r.stopCheck.best.pct.toFixed(1)}% (${esc(r.stopCheck.best.label)})</span>` : ''}<span class="zone-badge zone-${disc.entryZone.code}">${esc(disc.entryZone.label)}</span>${disc.dipStatus ? `<span class="dip-badge dip-${disc.dipStatus.code}">${esc(disc.dipStatus.label)}</span>` : ''}${disc.persistence ? `<span class="${disc.persistence.sustained ? '' : 'warn-tag'}">${esc(disc.persistence.label)}</span>` : ''}${r.sealed ? '<strong>当日涨停</strong>' : ''}
         ${r.leaders.map(t => `<span>${esc(t.name)} · 第 ${t.rank}</span>`).join('')}</div>
       <div class="signals">${r.signals.map(s => `<b>${s.kind} MA${s.ma} <small>+${s.gap.toFixed(2)}%</small></b>`).join('')}</div>
       <div class="ma">${r.averages.map((v, i) => `<span>MA${[5,10,20][i]} <b>${v.toFixed(3)}</b></span>`).join('')}</div>
@@ -539,6 +607,8 @@ function init() {
       hits: Number(raw.hits),
       leader: Number(raw.leader),
       ma: Number(raw.ma),
+      maxStopPct: Number(raw.maxStopPct) || 0,
+      longPop: raw.longPop === '1',
       flow: Number(raw.flow),
       mode: raw.mode,
       capital: Number(raw.capital) || DEFAULT_RISK.capital,

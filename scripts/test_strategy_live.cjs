@@ -116,7 +116,7 @@ function makeHistory() {
   assert.equal(merged.groupStats.pullback.mode, 'close');
 }
 
-// 5. bflPullback (84宝丰隆) matches Python logic and renders dedicated bfl.html page
+// 5. bflPullback (84宝丰隆: >=2 limits, MA5/10/20 pullback, <=5% stop, THS popularity CSP) matches Python logic
 {
   const bars = makeHistory();
   bars.forEach((b, idx) => {
@@ -128,21 +128,36 @@ function makeHistory() {
   Object.assign(bars[36], {limit: 1, close: 14.85, high: 14.85, open: 13.6, low: 13.5, change: 10.0, amount: 3.5e8});
   Object.assign(bars[37], {open: 14.6, high: 14.7, low: 13.3, close: 13.5, change: -9.09, limit: 0, amount: 3e8});
   Object.assign(bars[38], {open: 13.6, high: 13.7, low: 13.3, close: 13.35, change: -1.1, limit: 0, amount: 3e8});
-  Object.assign(bars[39], {open: 13.35, high: 14.1, low: 13.2, close: 14.0, change: 4.87, limit: 0, amount: 3e8});
+  Object.assign(bars[39], {open: 13.55, high: 14.1, low: 13.45, close: 14.0, change: 4.87, limit: 0, amount: 3e8});
   const item = live.evaluate(bars).bflPullback;
   assert.ok(item);
   assert.equal(item.limitCount20, 3);
   assert.equal(item.pullDays, 3);
   assert.equal(item.avgAmount5, 3.2);
-  assert.deepEqual(item.models, ['模型B·破M5重站企稳阳']);
-  assert.equal(item.stopPrice, 13.2);
+  assert.ok(item.models.includes('模型B·破M5重站企稳阳'));
+  assert.ok(item.m10 > 0);
+  assert.equal(item.stopPrice, 13.45);
+  assert.ok(item.riskPct <= 5.0);
   assert.ok(item.rewardRisk >= 2.0);
   assert.equal(item.ruleVersion, live.BFL_RULE_VERSION);
 
-  // Reject if <3 limits or avgAmount5 <= 2e8 or M30 not rising
+  // Allow 2 limits (>=2 passes), reject 1 limit (<2)
   const twoLim = bars.map(b => ({...b}));
   twoLim[34].limit = 0;
-  assert.equal(live.bflPullbackMatch(twoLim), null);
+  const twoItem = live.bflPullbackMatch(twoLim);
+  assert.ok(twoItem);
+  assert.equal(twoItem.limitCount20, 2);
+
+  const oneLim = twoLim.map(b => ({...b}));
+  oneLim[35].limit = 0;
+  assert.equal(live.bflPullbackMatch(oneLim), null);
+
+  // Reject if all stop candidates (MA5/10/20 & stabilizing bullish low) are > 5% below close
+  const tooFar = bars.map(b => ({...b}));
+  Object.assign(tooFar[38], {open: 13.6, high: 13.7, low: 13.3, close: 13.35});
+  Object.assign(tooFar[39], {open: 14.0, high: 15.0, low: 13.2, close: 14.8, change: 6.2});
+  assert.equal(live.bflPullbackMatch(tooFar), null);
+
   const lowAmt = bars.map(b => ({...b, amount: 1.8e8}));
   assert.equal(live.bflPullbackMatch(lowAmt), null);
   const fallM30 = bars.map(b => ({...b}));
@@ -151,7 +166,7 @@ function makeHistory() {
 
   const html = fs.readFileSync(path.join(__dirname, '..', 'strategy.html'), 'utf8');
   const bflHtml = fs.readFileSync(path.join(__dirname, '..', 'bfl.html'), 'utf8');
-  for (const host of ['proxy.finance.qq.com', 'web.ifzq.gtimg.cn', 'push2ex.eastmoney.com', 'data.10jqka.com.cn']) {
+  for (const host of ['proxy.finance.qq.com', 'web.ifzq.gtimg.cn', 'push2ex.eastmoney.com', 'data.10jqka.com.cn', 'eq.10jqka.com.cn']) {
     assert.match(html, new RegExp(host.replaceAll('.', '\\.')));
     assert.match(bflHtml, new RegExp(host.replaceAll('.', '\\.')));
   }

@@ -7,8 +7,8 @@
   <title>超短人气 · 息壤 DIVIDEND RADAR</title>
   <link rel="stylesheet" href="style.css?v=20261104-visitors">
   <link rel="stylesheet" href="leaders.css?v=20261214-v2">
-  <script src="strategy-live.js?v=20261215-pulse" defer></script>
-  <script src="leaders.js?v=20261215-pulse" defer></script>
+  <script src="strategy-live.js?v=20261216-opt" defer></script>
+  <script src="leaders.js?v=20261216-opt" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -25,7 +25,7 @@
     <header><span><i class="dot"></i> SHORT TERM / 沪深主板</span><button id="reload">↻ 更新快照</button></header>
     <section class="intro">
       <div><div class="eyebrow">MOMENTUM / 04</div><h1>超短情绪<span> · </span><em>人气龙头</em></h1>
-      <p>从人气前 20 中，筛选多次涨停、均线向上且有资金支持的板块龙头。</p></div>
+      <p>从人气前 20（长期持续上榜优先）中，筛选近 20 日涨停 ≥ 2 次（越多越优先）、回踩 MA5/MA10/MA20 且距均线或企稳阳低点 ≤ 5% 的板块龙头。</p></div>
       <div class="stamp"><small id="phase">行情快照</small><strong id="date">—</strong><span id="stamp"></span></div>
     </section>
     <div id="notice" role="status">正在读取快照…</div>
@@ -45,10 +45,12 @@
         <div class="heading"><h2 id="resultTitle">龙头观察池 <span id="count" aria-live="polite"></span></h2>
         <button id="reset">重置条件</button></div>
         <form id="filters">
-          <label>人气排名<select name="rank"><option value="20">前 20</option><option value="10">前 10</option><option value="5">前 5</option></select></label>
-          <label>20 日涨停<select name="hits"><option value="2">≥ 2 次</option><option value="3" selected>≥ 3 次</option><option value="4">≥ 4 次</option><option value="5">≥ 5 次</option><option value="7">≥ 7 次</option></select></label>
+          <label>人气排名<select name="rank"><option value="20" selected>前 20（人气越高越优先）</option><option value="10">前 10</option><option value="5">前 5</option></select></label>
+          <label>人气持续度<select name="longPop"><option value="0" selected>全部前 20（持续上榜优先）</option><option value="1">仅看长期「持续上榜」</option></select></label>
+          <label>20 日涨停<select name="hits"><option value="2" selected>≥ 2 次（越多越优先）</option><option value="3">≥ 3 次</option><option value="4">≥ 4 次</option><option value="5">≥ 5 次</option><option value="7">≥ 7 次</option></select></label>
           <label>板块排名<select name="leader"><option value="2">前 2</option><option value="1">仅第一</option></select></label>
-          <label>均线信号<select name="ma"><option value="0">MA5 或 MA10</option><option value="5">仅 MA5</option><option value="10">仅 MA10</option></select></label>
+          <label>回踩均线<select name="ma"><option value="0" selected>MA5 / MA10 / MA20</option><option value="5">仅 MA5</option><option value="10">仅 MA10</option><option value="20">仅 MA20</option></select></label>
+          <label>止损/乖离红线<select name="maxStopPct"><option value="5" selected>≤ 5%（均线或企稳阳低点）</option><option value="8">≤ 8%</option><option value="0">不限</option></select></label>
           <label>5 日主力净流入<select name="flow"><option value="10000000">≥ 1000 万</option><option value="30000000">≥ 3000 万</option><option value="50000000" selected>≥ 5000 万</option><option value="100000000">≥ 1 亿</option></select></label>
           <label>资金条件<select name="mode"><option value="either">主力或机构</option><option value="both">主力且机构</option><option value="board">仅看机构</option><option value="main">仅看主力</option></select></label>
           <div class="risk-controls" aria-label="仓位与止损参数">
@@ -58,7 +60,7 @@
             <label>凯利系数<select name="kellyFactor"><option value="0.25">1/4 凯利</option><option value="0.5" selected>1/2 凯利（半凯利）</option><option value="1">全凯利 (1×)</option></select></label>
             <label>单只上限<select name="maxSinglePct"><option value="20" selected>20%（10%试错+10%加仓）</option><option value="30">30%（高确定性上限）</option><option value="100">不限单只</option></select></label>
             <label>情绪周期闸门<select name="regimeMode"><option value="auto" selected>自动联动大盘情绪</option><option value="normal">手动正常（≤100%）</option><option value="cautious">手动分歧（≤60%）</option><option value="defensive">手动弱势（≤20%）</option></select></label>
-            <label>止损位依据<select name="stopBasis"><option value="auto" selected>自动按信号均线</option><option value="ma5">5 日均线 (MA5)</option><option value="ma10">10 日均线 (MA10)</option><option value="bull">企稳阳线最低点</option></select></label>
+            <label>止损位依据<select name="stopBasis"><option value="auto" selected>自动优选 ≤5% 防守位</option><option value="ma5">5 日均线 (MA5)</option><option value="ma10">10 日均线 (MA10)</option><option value="ma20">20 日均线 (MA20)</option><option value="bull">企稳阳线最低点</option></select></label>
             <label>目标盈亏比<select name="targetMode"><option value="high20" selected>20 日前高测算</option><option value="2">固定 2:1</option><option value="2.5">固定 2.5:1</option><option value="3">固定 3:1</option></select></label>
           </div>
         </form>
@@ -71,9 +73,9 @@
       <details class="method">
         <summary>筛选规则与数据来源</summary>
         <p id="feeds"></p>
-        <p>先取<strong>同花顺小时热榜前 20</strong>（失败切换东方财富），再排除非沪深主板、ST 及退市股，不递补（保留当日涨停股并标注）。按近 20 个交易日涨停次数降序，再按人气排名排序；卡片自动分层标注「★ 核心总龙」（人气前 10 且主线第 1）与「后排跟风」，并统计涨停时间跨度检验人气持续度。</p>
+        <p>先取<strong>同花顺小时热榜前 20</strong>（失败切换东方财富），再排除非沪深主板、ST 及退市股，不递补（保留当日涨停股并标注）。默认近 20 日涨停 ≥ 2 次，按<strong>综合优先度（涨停次数越多 + 人气排名越前 + 长期「持续上榜」加权）</strong>排序；卡片自动分层标注「★ 核心总龙」（人气前 10 且主线第 1）与「后排跟风」，并统计涨停时间跨度检验人气持续度。</p>
         <p>同花顺按涨停原因拆分题材，东方财富全量替补时按行业。取近 5 日涨停至少 3 家次、20 日至少 3 只不同主板股涨停的活跃板块前 8。按成员近 20 日总涨停次数取前 2，同次数依次看最近涨停日期、代码。同股可属多个题材，标签受公开数据覆盖限制。</p>
-        <p>前复权 MA5 &gt; MA10 &gt; MA20，三线均较前一日上行。最低价不高于均线的 101% 且收在线上，昨收在线上标回踩，否则标收复。未触线但连续两日收在线上、今日距线不超过 3% 标站稳。盘中以最新价临时判断。</p>
+        <p>前复权 MA5 &gt; MA10 &gt; MA20，三线均较前一日上行。覆盖 <strong>MA5 / MA10 / MA20</strong> 三条均线回踩、收复与站稳信号（MA5/MA10 最低价 ≤ 均线 101%，MA20 最低价 ≤ 均线 101.5% 且收在线上），并默认启用<strong>止损/乖离红线 ≤ 5%</strong>（距触发均线或企稳阳线最低点 ≤ 5%）。盘中以最新价临时判断。</p>
         <p>主力取同一来源最近 5 个交易日净额合计，新浪按特大单与大单合计。各平台统计方式不同，切换可能影响结果。机构取同期龙虎榜机构席位净买入为正的最大单条披露，含多日榜，不叠加重复记录。未披露不代表没有买入。</p>
         <p>交易系统执行四道风控闸门：① <strong>情绪周期总仓闸门</strong>（联动大盘概览情绪分：≥55 分总仓上限 100%，45–54 分分歧期上限 60% 且仅试错，&lt;45 分弱势期上限 20% 严禁加仓）；② <strong>盈亏比与经典凯利</strong>（默认 10 万元、40% 胜率、1/2 凯利，40% 胜率下盈亏比须 &gt; 1.5:1 否则放弃）；③ <strong>以损定量与单只硬上限</strong>（默认单只最大止损 1% = 1,000 元、单只仓位 ≤ 20%，同主线多只合计 ≤ 40%）；④ <strong>分批建仓纪律</strong>（首笔最高 10% 试错，企稳确认或符合预期后再加仓，并同步把整体止损上移至保本位附近）。</p>
         <p>买点安全区、回调计数与退出纪律：展示同花顺实时热度及热度断档倍数，统计近 5 日回调低吸次数（第 1 次为低吸黄金点，≥ 3 次提示动能衰减/模式外）；区分「低吸安全区」「⚠ 半空尴尬区（+5%～+9% 未封板）」与「确认封板区」。执行铁律：严禁集合竞价买卖、低吸分档挂单（-3% / -7%）、盈利次日早盘冲高必卖、封板破板回落至 +7% 止盈、开盘急杀超 -6% 借反抽先控风险、连续 2 日走弱淘汰。同时推演 T+1 距离主板 10 日 +100% 严重异动线的剩余上涨空间与板数，无达标核心总龙时提示空仓等待。</p>
