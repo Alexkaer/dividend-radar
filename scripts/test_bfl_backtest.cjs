@@ -56,10 +56,16 @@ assert.equal(byDate[0].date, '2026-12-16');
 assert.equal(byDate[1].counts.A, 1);
 assert.equal(byDate[1].counts.B, 1);
 
-// 3. Live quote mark-to-market for open trades
-const liveOpen = bt.applyLiveQuote(sampleTrades[2], {price: 27.0});
-assert.equal(liveOpen.lastPrice, 27.0);
-assert.match(liveOpen.exitReason, /2:1/);
+// 3. Live quote mark-to-market for open trades (including blended return after TP1)
+const liveOpen = bt.applyLiveQuote({...sampleTrades[2], targetPrice: 28.214}, {price: 28.5});
+assert.equal(liveOpen.lastPrice, 28.5);
+assert.match(liveOpen.exitReason, /首目标/);
+const partialOpen = bt.applyLiveQuote({
+  ...sampleTrades[2],
+  entryPrice: 10.0, stopPrice: 9.6, targetPrice: 10.8,
+  exits: [{stage: 'TP1', date: '2026-12-17', price: 11.0, weight: 1 / 3, label: '高开减1/3'}]
+}, {price: 11.3});
+assert.equal(partialOpen.returnPct, 12.0);
 
 // 4. CSV export includes UTF-8 BOM and all rows
 const csv = bt.toCsv(sampleTrades);

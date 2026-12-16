@@ -28,16 +28,23 @@ function applyLiveQuote(trade, quote) {
   const stop = Number(trade.stopPrice);
   const target = Number(trade.targetPrice);
   const risk = entry - stop;
+  const exits = Array.isArray(trade.exits) ? trade.exits : [];
+  const realizedSum = exits.reduce((s, e) => s + Number(e.price) * Number(e.weight), 0);
+  const realizedW = exits.reduce((s, e) => s + Number(e.weight), 0);
+  const remW = Math.max(0, 1 - realizedW);
+  const blended = realizedSum + remW * px;
   let liveNote = trade.exitReason || '持仓跟踪中';
-  if (px < stop) liveNote = '实时价低于止损位（待收盘确认）';
-  else if (px >= target) liveNote = '盘中实时已达 2:1 目标';
+  if (!exits.length) {
+    if (px < stop) liveNote = '实时价低于止损位（待收盘确认）';
+    else if (px >= target) liveNote = '盘中实时已达首目标（可减1/3）';
+  }
   return {
     ...trade,
     livePrice: px,
     lastPrice: px,
     exitReason: liveNote,
-    returnPct: entry > 0 ? Math.round((px - entry) / entry * 10000) / 100 : trade.returnPct,
-    rMultiple: risk > 0 ? Math.round((px - entry) / risk * 100) / 100 : trade.rMultiple
+    returnPct: entry > 0 ? Math.round((blended - entry) / entry * 10000) / 100 : trade.returnPct,
+    rMultiple: risk > 0 ? Math.round((blended - entry) / risk * 100) / 100 : trade.rMultiple
   };
 }
 
@@ -138,16 +145,19 @@ function toCsv(trades) {
     return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
   };
   const header = ['建仓日期', '当日优先排名', '当日候选总数', '优先度分值', '代码', '名称', '24h人气排名', '连续在榜天数', '20日涨停次数', '触发模型', '主模型',
-    '买入收盘价', '止损价', '止损依据', '止损距(%)', '2:1止盈价', '状态', '平仓日期', '卖出/最新价', '平仓原因', '收益率(%)', 'R倍数', '持仓交易日'];
-  const statusMap = {win: '2:1止盈', loss: '触及止损', open: '持仓中'};
+    '买入收盘价', '止损价', '止损依据', '止损距(%)', '首目标价(≥2:1且≥5%)', '状态', '剩余仓位(%)', '平仓日期', '均卖/最新价', '分批卖出轨迹', '收益率(%)', 'R倍数', '持仓交易日'];
+  const statusMap = {win: '盈利平仓', loss: '亏损平仓', open: '持仓中'};
   const lines = [header.join(',')];
   for (const t of (trades || [])) {
+    const trail = Array.isArray(t.exits) && t.exits.length
+      ? t.exits.map(e => `${e.date} ${e.label}@${e.price}`).join(' -> ')
+      : (t.exitReason || '');
     lines.push([
       t.entryDate, t.dailyRank ?? '', t.dailyTotal ?? '', t.priority ?? '', t.code, t.name, t.popRank ?? '', t.popDays ?? 0, t.limitCount20 ?? '',
       (t.models || []).join(' / '), t.primaryModel || '',
       t.entryPrice, t.stopPrice, t.stopSource || '', t.riskPct, t.targetPrice,
-      statusMap[t.status] || t.status, t.exitDate || '', t.exitPrice ?? t.lastPrice ?? '',
-      t.exitReason || '', t.returnPct ?? '', t.rMultiple ?? '', t.holdDays ?? 0
+      statusMap[t.status] || t.status, t.remainingPct ?? (t.status === 'open' ? 100 : 0), t.exitDate || '', t.exitPrice ?? t.lastPrice ?? '',
+      trail, t.returnPct ?? '', t.rMultiple ?? '', t.holdDays ?? 0
     ].map(esc).join(','));
   }
   return '\uFEFF' + lines.join('\r\n');
@@ -315,7 +325,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         return;
       }
 
-      const statusText = {win: '2:1 止盈', loss: '触及止损', open: '持仓中'};
+      const statusText = {win: '盈利平仓', loss: '止损/亏损', open: '持仓中'};
       for (const t of rows) {
         const tr = document.createElement('tr');
         const td = txt => {
@@ -375,15 +385,31 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         stopTd.append(stopSub);
         tr.append(stopTd);
 
-        tr.append(td(fmt(t.targetPrice, 2)));
+        const targetTd = document.createElement('td');
+        targetTd.textContent = fmt(t.targetPrice, 2);
+        const tgSub = document.createElement('span');
+        tgSub.className = 'bt-code';
+        const gainPct = t.targetGainPct ?? (t.entryPrice > 0 ? ((t.targetPrice - t.entryPrice) / t.entryPrice * 100) : null);
+        const rrVal = t.targetRR ?? (t.entryPrice > t.stopPrice ? ((t.targetPrice - t.entryPrice) / (t.entryPrice - t.stopPrice)) : null);
+        tgSub.textContent = `+${fmt(gainPct, 1)}%` + (rrVal != null ? ` (${fmt(rrVal, 1)}:1)` : '');
+        targetTd.append(tgSub);
+        tr.append(targetTd);
 
         const stTd = document.createElement('td');
         const badge = document.createElement('span');
         badge.className = 'bt-status ' + t.status;
-        badge.textContent = statusText[t.status] || t.status;
+        if (t.status === 'open' && Number(t.remainingPct) > 0 && Number(t.remainingPct) < 100) {
+          badge.textContent = `持仓 ${t.remainingPct === 67 ? '2/3' : '1/3'} (动态止盈中)`;
+        } else {
+          badge.textContent = statusText[t.status] || t.status;
+        }
         const reason = document.createElement('span');
         reason.className = 'bt-reason';
-        reason.textContent = (t.exitDate ? `${t.exitDate.slice(5)} · ` : '') + (t.exitReason || '');
+        if (Array.isArray(t.exits) && t.exits.length) {
+          reason.textContent = t.exits.map(e => `${e.date.slice(5)} ${e.label}@${fmt(e.price, 2)}`).join(' → ');
+        } else {
+          reason.textContent = (t.exitDate ? `${t.exitDate.slice(5)} · ` : '') + (t.exitReason || '');
+        }
         stTd.append(badge, reason);
         tr.append(stTd);
 
