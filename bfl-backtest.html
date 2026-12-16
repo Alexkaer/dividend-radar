@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="bfl.css?v=20261216-opt">
   <link rel="stylesheet" href="bfl-backtest.css?v=20261216-capital">
   <script src="live-data.js?v=20261214-live" defer></script>
-  <script src="bfl-backtest.js?v=20261216-top30" defer></script>
+  <script src="bfl-backtest.js?v=20261216-v7" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -116,9 +116,9 @@
           </label>
           <label>24h 人气过滤
             <select name="popFilter">
-              <option value="top30" selected>仅 24h 人气榜前 30 名（默认实盘口径）</option>
-              <option value="top30d3">仅 24h 前 30 且连续≥3天</option>
-              <option value="all">全部历史技术样本（含 12-14 前回填期）</option>
+              <option value="all" selected>默认完整口径（12-14起仅前30 · 更早按技术前5）</option>
+              <option value="top30">仅看已记录 24h 人气榜前 30 名</option>
+              <option value="top30d3">仅看 24h 前 30 且连续≥3天</option>
             </select>
           </label>
           <label>建仓日期

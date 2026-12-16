@@ -2,7 +2,7 @@
 (function(root) {
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
-  const BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop24h-v6';
+  const BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop24h-v7';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
@@ -165,7 +165,6 @@
       if (bars[i].limit === 1) latestLimitIdx = i;
     }
     const pullDays = (bars.length - 1) - latestLimitIdx;
-    if (!(last.change >= -3.0 && last.change <= 6.5)) return null;
 
     const m5 = sum(bars.slice(-5).map(b => b.close)) / 5;
     const m10 = sum(bars.slice(-10).map(b => b.close)) / 10;

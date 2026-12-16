@@ -17,7 +17,7 @@ _INTRADAY_CONTEXT = {}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
-BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop24h-v6'
+BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop24h-v7'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
@@ -413,8 +413,6 @@ def bfl_pullback_match(bars):
         return None
     latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
     pull_days = (len(bars) - 1) - latest_limit_idx
-    if not (-3.0 <= last['change'] <= 6.5):
-        return None
 
     m5 = sum(b['close'] for b in bars[-5:]) / 5
     m10 = sum(b['close'] for b in bars[-10:]) / 10

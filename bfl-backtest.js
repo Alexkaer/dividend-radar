@@ -10,7 +10,7 @@ const MODEL_DEFS = [
 const DEFAULT_BT_FILTERS = {
   model: 'all',
   status: 'all',
-  popFilter: 'top30',
+  popFilter: 'all',
   entryDate: 'all',
   query: ''
 };
@@ -404,7 +404,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       return {
         model: String(fd.get('model') || 'all'),
         status: String(fd.get('status') || 'all'),
-        popFilter: String(fd.get('popFilter') || 'top30'),
+        popFilter: String(fd.get('popFilter') || 'all'),
         entryDate: String(fd.get('entryDate') || 'all'),
         query: String(fd.get('query') || '')
       };
@@ -892,7 +892,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         populateDateSelect(dataset.trades || []);
         $('screen').hidden = false;
         render();
-        $('notice').textContent = `已加载 24h 人气前 30 实盘追踪（自 ${dataset.hotHistorySince || '2026-12-14'} 起每日收盘自动累计，最新 ${dataset.asOf || '—'}）；可在下方「24h 人气过滤」切换查看全部 ${dataset.recordedDays || 0} 日技术回填样本。`;
+        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日、共 ${(dataset.trades || []).length} 笔回测记录（自 ${dataset.hotHistorySince || '2026-12-14'} 起严格仅买 24h 人气前 ${dataset.maxPopRank || 30} 名，更早日期按优先度前 ${dataset.dailyTopN || 5} 只回填 · 最新 ${dataset.asOf || '—'}）。`;
       } catch (err) {
         $('notice').textContent = `暂无法读取回测台账（${err?.message || '网络异常'}），请稍后重试。`;
       }

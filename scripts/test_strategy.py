@@ -275,10 +275,16 @@ class StrategyTests(unittest.TestCase):
         falling_m30[-31]['close'] = 25.0
         self.assertIsNone(bfl_pullback_match(falling_m30))
 
-        # Reject if today is limit-up or change > 6.5%
-        chase = copy.deepcopy(bars)
-        chase[-1].update(change=7.2)
-        self.assertIsNone(bfl_pullback_match(chase))
+        # Allow non-limit-up deep pullback (-4.2%) or strong rebound (+7.2%), still reject same-day limit-up (limit==1)
+        deep_dip = copy.deepcopy(pure_b)
+        deep_dip[-1].update(change=-4.2)
+        self.assertIsNotNone(bfl_pullback_match(deep_dip))
+        rebound = copy.deepcopy(pure_b)
+        rebound[-1].update(change=7.2)
+        self.assertIsNotNone(bfl_pullback_match(rebound))
+        sealed = copy.deepcopy(pure_b)
+        sealed[-1].update(limit=1)
+        self.assertIsNone(bfl_pullback_match(sealed))
 
         # Reject if M5 <= M20 (bearish alignment)
         flat = history()
