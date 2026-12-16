@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="bfl.css?v=20261216-bt">
   <script src="live-data.js?v=20261214-live" defer></script>
   <script src="strategy-live.js?v=20261216-v6" defer></script>
-  <script src="bfl.js?v=20261216-v6" defer></script>
+  <script src="bfl.js?v=20261216-top30" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -39,7 +39,7 @@
       <div>
         <div class="eyebrow">BFL PULLBACK / 05</div>
         <h1>84宝丰隆<span> · </span><em>涨停低吸</em></h1>
-        <p>沪深主板非 ST（非创业板/科创板/北交所）· 近 20 日涨停 ≥ 3 次（越多越优先） · 同花顺 24 小时人气榜前 50 且连续 ≥ 3 天在榜 · 回踩 M5/M10/M20 企稳 · 距均线或企稳阳低点 ≤ 5%。</p>
+        <p>沪深主板非 ST（非创业板/科创板/北交所）· 近 20 日涨停 ≥ 3 次（越多越优先） · 同花顺 24 小时人气榜前 30 且连续 ≥ 3 天在榜 · 回踩 M5/M10/M20 企稳 · 距均线或企稳阳低点 ≤ 5%。</p>
       </div>
       <div class="stamp">
         <small id="phase">收盘快照</small>
@@ -97,9 +97,9 @@
           </label>
           <label>24h 人气榜筛选
             <select name="popFilter">
-              <option value="top50d3" selected>24h前50 且 连续≥3天（默认硬条件）</option>
-              <option value="top50">仅看 24h 人气榜前 50 名</option>
-              <option value="top20">仅看 24h 人气榜前 20 名</option>
+              <option value="top30d3" selected>24h前30 且 连续≥3天（默认硬条件）</option>
+              <option value="top30">仅看 24h 人气榜前 30 名</option>
+              <option value="top50d3">24h前50 且 连续≥3天</option>
               <option value="all">全部展示（人气优先排序）</option>
             </select>
           </label>

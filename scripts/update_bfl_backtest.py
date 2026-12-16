@@ -42,6 +42,7 @@ OUTPUT = ROOT / 'data' / 'bfl-backtest.json'
 HOT_HISTORY = ROOT / 'data' / 'hot-history.json'
 STRATEGIES_PATH = ROOT / 'data' / 'strategies.json'
 DAILY_TOP_N = 5
+MAX_POP_RANK = 30
 
 MODEL_DEFS = [
     ('A', '模型A·回踩M20企稳'),
@@ -78,14 +79,21 @@ def bfl_priority(rec):
     return round(pop_score + hit_score + model_score, 1)
 
 
-def select_daily_top_n(recs, limit=DAILY_TOP_N):
-    """Keep only top-N highest-priority signals per trading day, annotating dailyRank & dailyTotal."""
+def select_daily_top_n(recs, limit=DAILY_TOP_N, max_pop_rank=MAX_POP_RANK, hot_dates=None):
+    """Keep only top-N highest-priority signals per trading day.
+
+    When `hot_dates` contains a trading day (i.e. real 24h popularity snapshot exists for that date),
+    strictly enforce `popRank <= max_pop_rank` (buy ONLY 24h Top 30 popularity stocks).
+    """
     by_day = {}
     for r in recs:
         by_day.setdefault(r['entryDate'], []).append(r)
     selected = []
+    hot_date_set = set(hot_dates or ())
     for day in sorted(by_day):
         day_list = by_day[day]
+        if max_pop_rank and day in hot_date_set:
+            day_list = [r for r in day_list if r.get('popRank') is not None and int(r['popRank']) <= max_pop_rank]
         for r in day_list:
             r['priority'] = bfl_priority(r)
         day_list.sort(key=lambda r: (
@@ -519,9 +527,9 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
                 bars_cache[code] = bar_bundle
             scanned_recs.extend(new_recs)
 
-    # Apply strict Daily Top-5 priority selection to every newly scanned trading day
-    top_scanned = select_daily_top_n(scanned_recs, DAILY_TOP_N)
-    refreshed_days = {r['entryDate'] for r in top_scanned}
+    # Apply strict Daily Top-5 + 24h Top-30 popularity selection on every date covered by hot-history.json
+    top_scanned = select_daily_top_n(scanned_recs, DAILY_TOP_N, MAX_POP_RANK, hot_dates=set(hot_index))
+    refreshed_days = set(scan_dates)
     # On incremental runs, replace only days newly scanned (today or days > existing_as_of), never wiping older history
     for old_id in [k for k, v in existing.items() if v.get('entryDate') in refreshed_days and (is_backfill or v.get('entryDate') == session or (existing_as_of and v.get('entryDate') > existing_as_of))]:
         del existing[old_id]
@@ -564,7 +572,9 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
         generatedAt=now.isoformat(timespec='seconds'),
         ruleVersion=ss.BFL_RULE_VERSION,
         dailyTopN=DAILY_TOP_N,
-        entryRule=f'每日收盘按优先度（24h人气/连续天数 + 20日涨停次数 + 5日均额 + 模型）仅买入前 {DAILY_TOP_N} 只（A股 T+1 次日起考核）',
+        maxPopRank=MAX_POP_RANK,
+        hotHistorySince=min(hot_index) if hot_index else None,
+        entryRule=f'每日收盘仅买 24h 人气榜前 {MAX_POP_RANK} 且按优先度排名前 {DAILY_TOP_N} 只（A股 T+1 次日起考核）',
         exitRule='动态三分批止盈：达 max(2:1, +5%) 减仓 1/3 → 后续收盘破 5 日线再减 1/3 → 收盘破 10 日线清仓；未达首目标前收盘跌破止损位全仓止损',
         dateRange=[all_dates[0], all_dates[-1]] if all_dates else [session, session],
         recordedDays=len(all_dates),

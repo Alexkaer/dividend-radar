@@ -3,7 +3,7 @@
 const DEFAULT_BFL_FILTERS = {
   model: 'all',
   hits: '3',
-  popFilter: 'top50d3',
+  popFilter: 'top30d3',
   maxStopPct: '5',
   query: ''
 };
@@ -158,11 +158,13 @@ function screenBfl(rows, filters = {}) {
     const popDays = Number(row.popDays) || 0;
     const longTerm = Boolean(row.popLongTerm || row.popTag === '持续上榜');
     const okPop = f.popFilter === 'all' ||
-      (f.popFilter === 'top50d3' ? (hasRank && rank <= 50 && (popDays >= 3 || longTerm)) :
-        f.popFilter === 'top50' ? (hasRank && rank <= 50) :
-          f.popFilter === 'top20' ? (hasRank && rank <= 20) :
-            f.popFilter === 'top20long' ? (hasRank && rank <= 20 && (popDays >= 3 || longTerm)) :
-              (hasRank && rank <= 100));
+      (f.popFilter === 'top30d3' ? (hasRank && rank <= 30 && (popDays >= 3 || longTerm)) :
+        f.popFilter === 'top30' ? (hasRank && rank <= 30) :
+          f.popFilter === 'top50d3' ? (hasRank && rank <= 50 && (popDays >= 3 || longTerm)) :
+            f.popFilter === 'top50' ? (hasRank && rank <= 50) :
+              f.popFilter === 'top20' ? (hasRank && rank <= 20) :
+                f.popFilter === 'top20long' ? (hasRank && rank <= 20 && (popDays >= 3 || longTerm)) :
+                  (hasRank && rank <= 100));
     if (!okPop) continue;
     stageCounts[3]++;
 
@@ -387,7 +389,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         filters: {
           model: String(data.get('model') || 'all'),
           hits: String(data.get('hits') || '3'),
-          popFilter: String(data.get('popFilter') || 'top50d3'),
+          popFilter: String(data.get('popFilter') || 'top30d3'),
           maxStopPct: String(data.get('maxStopPct') ?? '5'),
           query: String(data.get('query') || '')
         },
@@ -447,7 +449,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       const cntA = rows.filter(r => hasModel(r, 'A')).length;
       const cntC = rows.filter(r => hasModel(r, 'C')).length;
       const cntBK = rows.filter(r => hasModel(r, 'B') || hasModel(r, 'K')).length;
-      const cntTop50D3 = rows.filter(r => Number(r.popRank) > 0 && Number(r.popRank) <= 50 && ((Number(r.popDays) || 0) >= 3 || r.popLongTerm || r.popTag === '持续上榜')).length;
+      const cntTop30D3 = rows.filter(r => Number(r.popRank) > 0 && Number(r.popRank) <= 30 && ((Number(r.popDays) || 0) >= 3 || r.popLongTerm || r.popTag === '持续上榜')).length;
       $('modelTotal').textContent = `基准 ${asOf} · 共 ${rows.length} 只`;
 
       const statsEl = $('modelStats');
@@ -456,7 +458,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         ['m-a', '模型A · 踩M20', cntA],
         ['m-c', '模型C · 踩M10', cntC],
         ['m-b', '模型B/K · M5/反包', cntBK],
-        ['m-pop', '24h前50·连续≥3天', cntTop50D3]
+        ['m-pop', '24h前30·连续≥3天', cntTop30D3]
       ]) {
         const box = document.createElement('div');
         box.className = 'bfl-model-box ' + cls;
@@ -536,7 +538,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       addSummary('凯利参考', `${(plans[0]?.kellyPosPct * 100 || 0).toFixed(1)}% (${plans[0]?.kellyTag || '半凯利'})`);
 
       // Funnel stages
-      const stageLabels = ['主板≥3板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '24h前50·连续≥3天', '止损距≤上限', '搜索筛选'];
+      const stageLabels = ['主板≥3板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '24h前30·连续≥3天', '止损距≤上限', '搜索筛选'];
       const stEl = $('stages');
       stEl.replaceChildren();
       stageLabels.forEach((lbl, idx) => {

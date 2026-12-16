@@ -10,7 +10,7 @@ const MODEL_DEFS = [
 const DEFAULT_BT_FILTERS = {
   model: 'all',
   status: 'all',
-  popFilter: 'all',
+  popFilter: 'top30',
   entryDate: 'all',
   query: ''
 };
@@ -65,6 +65,8 @@ function filterTrades(trades, filters = {}) {
     if (f.status === 'open' && t.status !== 'open') return false;
     const rk = Number(t.popRank);
     const days = Number(t.popDays) || 0;
+    if (f.popFilter === 'top30' && !(rk >= 1 && rk <= 30)) return false;
+    if (f.popFilter === 'top30d3' && !(rk >= 1 && rk <= 30 && days >= 3)) return false;
     if (f.popFilter === 'top50' && !(rk >= 1 && rk <= 50)) return false;
     if (f.popFilter === 'top50d3' && !(rk >= 1 && rk <= 50 && days >= 3)) return false;
     if (f.entryDate !== 'all' && t.entryDate !== f.entryDate) return false;
@@ -402,7 +404,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       return {
         model: String(fd.get('model') || 'all'),
         status: String(fd.get('status') || 'all'),
-        popFilter: String(fd.get('popFilter') || 'all'),
+        popFilter: String(fd.get('popFilter') || 'top30'),
         entryDate: String(fd.get('entryDate') || 'all'),
         query: String(fd.get('query') || '')
       };
@@ -890,7 +892,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         populateDateSelect(dataset.trades || []);
         $('screen').hidden = false;
         render();
-        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日、共 ${(dataset.trades || []).length} 笔回测记录（每日仅买优先度前 ${dataset.dailyTopN || 5} 只 · 最新收盘 ${dataset.asOf || '—'}）。`;
+        $('notice').textContent = `已加载 24h 人气前 30 实盘追踪（自 ${dataset.hotHistorySince || '2026-12-14'} 起每日收盘自动累计，最新 ${dataset.asOf || '—'}）；可在下方「24h 人气过滤」切换查看全部 ${dataset.recordedDays || 0} 日技术回填样本。`;
       } catch (err) {
         $('notice').textContent = `暂无法读取回测台账（${err?.message || '网络异常'}），请稍后重试。`;
       }

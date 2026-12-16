@@ -32,15 +32,15 @@ const bfl = require('../bfl.js');
 // 2. 筛选排序（默认硬条件：24h人气前50且连续>=3天在榜 + 涨停>=3次 + 止损<=5%，不限高位与回调天数）、MA10 模型与 1:3 分批纪律校验
 {
   const rows = [
-    {code: '000001', name: '连续3天踩M20', close: 15.0, change: 2.0, limitCount20: 3, pullDays: 10, avgAmount5: 5.6, models: ['模型A·回踩M20企稳'], m5: 15.2, m10: 14.9, m20: 14.7, m30: 14.0, barLow: 14.6, stabilizeLow: 14.6, stopPrice: 14.5, gain30: 22, popRank: 32, popDays: 3},
+    {code: '000001', name: '连续3天踩M20', close: 15.0, change: 2.0, limitCount20: 3, pullDays: 10, avgAmount5: 5.6, models: ['模型A·回踩M20企稳'], m5: 15.2, m10: 14.9, m20: 14.7, m30: 14.0, barLow: 14.6, stabilizeLow: 14.6, stopPrice: 14.5, gain30: 22, popRank: 28, popDays: 3},
     {code: '000002', name: '仅上榜2天', close: 25.0, change: 4.0, limitCount20: 6, pullDays: 1, avgAmount5: 18.2, models: ['模型B·破M5重站企稳阳'], m5: 24.5, m10: 23.0, m20: 19.0, m30: 16.0, barLow: 24.0, stabilizeLow: 24.0, stopPrice: 24.0, gain30: 95, popRank: 12, popDays: 2},
     {code: '000003', name: '前10连续4天踩M10', close: 10.2, change: 1.5, limitCount20: 3, pullDays: 3, avgAmount5: 6.1, models: ['模型C·回踩M10企稳'], m5: 10.1, m10: 9.95, m20: 9.6, m30: 9.2, barLow: 9.9, stabilizeLow: 9.9, stopPrice: 9.95, gain30: 18, popRank: 9, popDays: 4, popTag: '持续上榜', popLongTerm: true},
     {code: '000004', name: '止损超5%样本', close: 12.0, change: 3.0, limitCount20: 3, pullDays: 2, avgAmount5: 4.0, models: ['模型B·破M5重站企稳阳'], m5: 11.2, m10: 10.8, m20: 10.2, m30: 9.8, barLow: 11.1, stabilizeLow: 11.1, stopPrice: 11.1, gain30: 20, popRank: 5, popDays: 4},
     {code: '000005', name: '仅2板样本', close: 10.2, change: 1.5, limitCount20: 2, pullDays: 3, avgAmount5: 5.0, models: ['模型C·回踩M10企稳'], m5: 10.1, m10: 9.95, m20: 9.6, m30: 9.2, barLow: 9.9, stabilizeLow: 9.9, stopPrice: 9.95, gain30: 18, popRank: 8, popDays: 3},
-    {code: '000006', name: '人气第55名', close: 15.0, change: 2.0, limitCount20: 4, pullDays: 3, avgAmount5: 5.6, models: ['模型A·回踩M20企稳'], m5: 15.2, m10: 14.9, m20: 14.7, m30: 14.0, barLow: 14.6, stabilizeLow: 14.6, stopPrice: 14.5, gain30: 22, popRank: 55, popDays: 5}
+    {code: '000006', name: '人气第35名', close: 15.0, change: 2.0, limitCount20: 4, pullDays: 3, avgAmount5: 5.6, models: ['模型A·回踩M20企稳'], m5: 15.2, m10: 14.9, m20: 14.7, m30: 14.0, barLow: 14.6, stabilizeLow: 14.6, stopPrice: 14.5, gain30: 22, popRank: 35, popDays: 5}
   ];
 
-  // Default popFilter='top50d3' + hits>=3 + maxStopPct=5 keeps ONLY top-50 with >=3 consecutive days (000003 & 000001)
+  // Default popFilter='top30d3' + hits>=3 + maxStopPct=5 keeps ONLY top-30 with >=3 consecutive days (000003 & 000001)
   const filtered = bfl.screenBfl(rows);
   assert.equal(filtered.selected.length, 2);
   assert.equal(filtered.selected[0].code, '000003');

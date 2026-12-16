@@ -30,11 +30,12 @@ const sampleTrades = [
   }
 ];
 
-// 1. Filtering & model classification
-assert.equal(bt.filterTrades(sampleTrades, {model: 'A'}).length, 2);
-assert.equal(bt.filterTrades(sampleTrades, {model: 'C'}).length, 1);
-assert.equal(bt.filterTrades(sampleTrades, {status: 'closed'}).length, 2);
-assert.equal(bt.filterTrades(sampleTrades, {popFilter: 'top50d3'}).length, 2);
+// 1. Filtering & model classification (default popFilter='top30' keeps only popRank <= 30)
+assert.equal(bt.filterTrades(sampleTrades).length, 2); // 000001 (#9) & 002261 (#9); 000002 (#45) excluded
+assert.equal(bt.filterTrades(sampleTrades, {model: 'A', popFilter: 'all'}).length, 2);
+assert.equal(bt.filterTrades(sampleTrades, {model: 'C', popFilter: 'all'}).length, 1);
+assert.equal(bt.filterTrades(sampleTrades, {status: 'closed', popFilter: 'all'}).length, 2);
+assert.equal(bt.filterTrades(sampleTrades, {popFilter: 'top30d3'}).length, 2);
 assert.equal(bt.filterTrades(sampleTrades, {entryDate: '2026-12-16'}).length, 1);
 
 // 2. Summary, model breakdown & date grouping
