@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="bfl.css?v=20261216-opt">
   <link rel="stylesheet" href="bfl-backtest.css?v=20261216-capital">
   <script src="live-data.js?v=20261214-live" defer></script>
-  <script src="bfl-backtest.js?v=20261216-v8" defer></script>
+  <script src="bfl-backtest.js?v=20261216-v9" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -39,7 +39,7 @@
       <div>
         <div class="eyebrow">BFL BACKTEST / 06</div>
         <h1>84宝丰隆<span> · </span><em>数据回测记录</em></h1>
-        <p><strong>跌停家数 &gt; 10 不开新仓</strong>（实盘看早盘 10 点左右跌停数）；开仓日收盘买 24h 人气前 30 中优先度前 5 只：达 <strong>≥ 2:1 且 ≥ +5%</strong> 减仓 <strong>1/3</strong> 并把剩余仓位<strong>止损上移至成本保本</strong>，后续收盘破 5 日线再减 1/3、破 10 日线清仓；未达首目标前<strong>收盘破止损或盘中破 -5% 硬底线</strong>止损。</p>
+        <p><strong>仅做绿盘回踩低吸（跌幅 &lt; 0%）+ 5 日均额 ≥ 10 亿大容量核心 + 避开一致高潮日</strong>，每日收盘买优先度前 5 只：达 <strong>≥ 2:1 且 ≥ +5%</strong> 减仓 <strong>1/3</strong> 并把剩余仓位<strong>止损上移至成本保本</strong>，后续收盘破 5 日线再减 1/3、破 10 日线清仓；未达首目标前<strong>收盘破止损或盘中破 -5% 硬底线</strong>止损。</p>
       </div>
       <div class="stamp">
         <small id="phase">每日自动累计</small>
@@ -114,10 +114,12 @@
               <option value="open">仅持仓跟踪中</option>
             </select>
           </label>
-          <label>跌停情绪闸门
+          <label>情绪闸门筛选
             <select name="gateFilter">
-              <option value="dn10" selected>跌停 ≤ 10 家才开新仓（默认风控）</option>
-              <option value="all">关闭跌停闸门（对比无风控）</option>
+              <option value="noEuphoria" selected>过滤一致高潮日（涨停≥85且跌停≤1 · 推荐）</option>
+              <option value="dn10">跌停 ≤ 10 家才开新仓</option>
+              <option value="both">同时过滤高潮日与跌停 &gt; 10</option>
+              <option value="all">关闭情绪闸门（全样本对比）</option>
             </select>
           </label>
           <label>24h 人气过滤

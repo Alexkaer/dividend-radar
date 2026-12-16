@@ -10,7 +10,7 @@ const MODEL_DEFS = [
 const DEFAULT_BT_FILTERS = {
   model: 'all',
   status: 'all',
-  gateFilter: 'dn10',
+  gateFilter: 'noEuphoria',
   popFilter: 'all',
   entryDate: 'all',
   query: ''
@@ -64,7 +64,11 @@ function filterTrades(trades, filters = {}) {
     if (f.status === 'win' && t.status !== 'win') return false;
     if (f.status === 'loss' && t.status !== 'loss') return false;
     if (f.status === 'open' && t.status !== 'open') return false;
-    if (f.gateFilter === 'dn10' && (t.gateBlocked || Number(t.dayLimitDown) > 10)) return false;
+    const isDnBlocked = Boolean(t.gateBlocked || Number(t.dayLimitDown) > 10);
+    const isEuphoria = Boolean(t.euphoriaBlocked || (Number(t.dayLimitUp) >= 85 && Number(t.dayLimitDown) <= 1));
+    if (f.gateFilter === 'noEuphoria' && isEuphoria) return false;
+    if (f.gateFilter === 'dn10' && isDnBlocked) return false;
+    if (f.gateFilter === 'both' && (isEuphoria || isDnBlocked)) return false;
     const rk = Number(t.popRank);
     const days = Number(t.popDays) || 0;
     if (f.popFilter === 'top30' && !(rk >= 1 && rk <= 30)) return false;
@@ -406,7 +410,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       return {
         model: String(fd.get('model') || 'all'),
         status: String(fd.get('status') || 'all'),
-        gateFilter: String(fd.get('gateFilter') || 'dn10'),
+        gateFilter: String(fd.get('gateFilter') || 'noEuphoria'),
         popFilter: String(fd.get('popFilter') || 'all'),
         entryDate: String(fd.get('entryDate') || 'all'),
         query: String(fd.get('query') || '')
@@ -895,7 +899,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         populateDateSelect(dataset.trades || []);
         $('screen').hidden = false;
         render();
-        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日台账（默认开启「跌停≤10家开仓 + TP1保本 + -5%硬底线」；自 ${dataset.hotHistorySince || '2026-12-14'} 起严格仅买 24h 前 ${dataset.maxPopRank || 30} · 最新 ${dataset.asOf || '—'}）。`;
+        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日台账（绿盘回踩 + 均额≥10亿 + 过滤高潮日 + TP1保本 + -5%硬底线 · 最新 ${dataset.asOf || '—'}）。`;
       } catch (err) {
         $('notice').textContent = `暂无法读取回测台账（${err?.message || '网络异常'}），请稍后重试。`;
       }

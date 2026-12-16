@@ -116,30 +116,38 @@ function makeHistory() {
   assert.equal(merged.groupStats.pullback.mode, 'close');
 }
 
-// 5. bflPullback (84宝丰隆: >=2 limits, MA5/10/20 pullback, <=5% stop, THS popularity CSP) matches Python logic
+// 5. bflPullback (84宝丰隆: >=3 limits, green pullback, avgAmount5>=10e8, MA5/10/20 pullback, <=5% stop, THS popularity CSP) matches Python logic
 {
   const bars = makeHistory();
   bars.forEach((b, idx) => {
     const px = Number((10.0 + (idx + 1) * 0.08).toFixed(2));
-    Object.assign(b, {open: px - 0.05, high: px + 0.15, low: px - 0.12, close: px, change: 0.8, limit: 0, amount: 3e8});
+    Object.assign(b, {open: px - 0.05, high: px + 0.15, low: px - 0.12, close: px, change: 0.8, limit: 0, amount: 12e8});
   });
-  Object.assign(bars[34], {limit: 1, close: 12.4, high: 12.4, open: 11.4, low: 11.4, change: 10.0, amount: 3.5e8});
-  Object.assign(bars[35], {limit: 1, close: 13.5, high: 13.5, open: 12.4, low: 12.4, change: 10.0, amount: 3.5e8});
-  Object.assign(bars[36], {limit: 1, close: 14.85, high: 14.85, open: 13.6, low: 13.5, change: 10.0, amount: 3.5e8});
-  Object.assign(bars[37], {open: 14.6, high: 14.7, low: 13.3, close: 13.5, change: -9.09, limit: 0, amount: 3e8});
-  Object.assign(bars[38], {open: 13.6, high: 13.7, low: 13.3, close: 13.35, change: -1.1, limit: 0, amount: 3e8});
-  Object.assign(bars[39], {open: 13.55, high: 14.1, low: 13.45, close: 14.0, change: 4.87, limit: 0, amount: 3e8});
+  Object.assign(bars[34], {limit: 1, close: 12.4, high: 12.4, open: 11.4, low: 11.4, change: 10.0, amount: 13.5e8});
+  Object.assign(bars[35], {limit: 1, close: 13.5, high: 13.5, open: 12.4, low: 12.4, change: 10.0, amount: 13.5e8});
+  Object.assign(bars[36], {limit: 1, close: 14.85, high: 14.85, open: 13.6, low: 13.5, change: 10.0, amount: 13.5e8});
+  Object.assign(bars[37], {open: 14.6, high: 14.7, low: 13.3, close: 13.5, change: -9.09, limit: 0, amount: 12e8});
+  Object.assign(bars[38], {open: 13.6, high: 13.7, low: 13.3, close: 13.35, change: -1.1, limit: 0, amount: 12e8});
+  Object.assign(bars[39], {open: 13.55, high: 14.1, low: 13.45, close: 14.0, change: -1.5, limit: 0, amount: 12e8});
   const item = live.evaluate(bars).bflPullback;
   assert.ok(item);
   assert.equal(item.limitCount20, 3);
   assert.equal(item.pullDays, 3);
-  assert.equal(item.avgAmount5, 3.2);
+  assert.equal(item.avgAmount5, 12.6);
   assert.ok(item.models.includes('模型B·破M5重站企稳阳'));
   assert.ok(item.m10 > 0);
   assert.equal(item.stopPrice, 13.45);
   assert.ok(item.riskPct <= 5.0);
   assert.ok(item.rewardRisk >= 2.0);
   assert.equal(item.ruleVersion, live.BFL_RULE_VERSION);
+
+  // Reject red/flat days (change >= 0)
+  const redDay = bars.map(b => ({...b}));
+  redDay[39].change = 1.5;
+  assert.equal(live.bflPullbackMatch(redDay), null);
+  const flatDay = bars.map(b => ({...b}));
+  flatDay[39].change = 0;
+  assert.equal(live.bflPullbackMatch(flatDay), null);
 
   // Reject <3 limits (2 limits rejected), and do not cap pullback days (pullDays=10 with 3 limits passes)
   const twoLim = bars.map(b => ({...b}));
@@ -160,10 +168,10 @@ function makeHistory() {
   // Reject if all stop candidates (MA5/10/20 & stabilizing bullish low) are > 5% below close
   const tooFar = bars.map(b => ({...b}));
   Object.assign(tooFar[38], {open: 13.6, high: 13.7, low: 13.3, close: 13.35});
-  Object.assign(tooFar[39], {open: 14.0, high: 15.0, low: 13.2, close: 14.8, change: 6.2});
+  Object.assign(tooFar[39], {open: 14.0, high: 15.0, low: 13.2, close: 14.8, change: -1.0});
   assert.equal(live.bflPullbackMatch(tooFar), null);
 
-  const lowAmt = bars.map(b => ({...b, amount: 1.8e8}));
+  const lowAmt = bars.map(b => ({...b, amount: 8.0e8}));
   assert.equal(live.bflPullbackMatch(lowAmt), null);
   const fallM30 = bars.map(b => ({...b}));
   fallM30[9].close = 25.0;

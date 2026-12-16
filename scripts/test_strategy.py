@@ -212,24 +212,24 @@ class StrategyTests(unittest.TestCase):
         self.assertEqual(bars_from_tables([bad],'000001'),[])
 
     def test_bfl_pullback_models_and_parity(self):
-        # Construct 40 bars with M5 > M20 > M30, M20 rising, M30 rising, close > M30, avgAmount5 > 2e8, >=2 limits in last 20d, <=5% stop
+        # Construct 40 bars with M5 > M20 > M30, M20 rising, M30 rising, close > M30, avgAmount5 >= 10e8, >=3 limits in last 20d, green pullback (change < 0), <=5% stop
         bars = history()
         for i, b in enumerate(bars, 1):
             px = round(10.0 + i * 0.08, 2)
-            b.update(open=px - 0.05, high=px + 0.15, low=px - 0.12, close=px, change=0.8, limit=0, amount=3e8)
-        bars[-6].update(limit=1, close=12.4, high=12.4, open=11.4, low=11.4, change=10.0, amount=3.5e8)
-        bars[-5].update(limit=1, close=13.5, high=13.5, open=12.4, low=12.4, change=10.0, amount=3.5e8)
-        bars[-4].update(limit=1, close=14.85, high=14.85, open=13.6, low=13.5, change=10.0, amount=3.5e8)
-        # Pullback 3 days: Case 1 (touches M20 & M10 -> Model A + Model C + Model B, <=5% stop)
-        bars[-3].update(open=14.6, high=14.7, low=13.3, close=13.5, change=-9.09, limit=0, amount=3e8)
-        bars[-2].update(open=13.4, high=13.5, low=12.8, close=13.0, change=-3.7, limit=0, amount=3e8)
-        bars[-1].update(open=13.25, high=13.9, low=13.2, close=13.85, change=6.5, limit=0, amount=3e8)
+            b.update(open=px - 0.05, high=px + 0.15, low=px - 0.12, close=px, change=0.8, limit=0, amount=12e8)
+        bars[-6].update(limit=1, close=12.4, high=12.4, open=11.4, low=11.4, change=10.0, amount=13.5e8)
+        bars[-5].update(limit=1, close=13.5, high=13.5, open=12.4, low=12.4, change=10.0, amount=13.5e8)
+        bars[-4].update(limit=1, close=14.85, high=14.85, open=13.6, low=13.5, change=10.0, amount=13.5e8)
+        # Pullback 3 days: Case 1 (green-day pullback touches M20 & M10 -> Model A + Model C + Model B, <=5% stop)
+        bars[-3].update(open=14.6, high=14.7, low=13.3, close=13.5, change=-9.09, limit=0, amount=12e8)
+        bars[-2].update(open=13.4, high=13.5, low=12.8, close=13.0, change=-3.7, limit=0, amount=12e8)
+        bars[-1].update(open=13.25, high=13.9, low=13.2, close=13.85, change=-1.2, limit=0, amount=12e8)
         res = evaluate(bars)
         self.assertIn('bflPullback', res)
         item = res['bflPullback']
         self.assertEqual(item['limitCount20'], 3)
         self.assertEqual(item['pullDays'], 3)
-        self.assertEqual(item['avgAmount5'], 3.2)
+        self.assertEqual(item['avgAmount5'], 12.6)
         self.assertTrue(any('模型A' in m for m in item['models']))
         self.assertTrue(any('模型C' in m for m in item['models']))
         self.assertTrue(any('模型B' in m for m in item['models']))
@@ -237,10 +237,10 @@ class StrategyTests(unittest.TestCase):
         self.assertGreaterEqual(item['rewardRisk'], 2.0)
         self.assertGreater(item['recommendedPosition'], 0)
 
-        # Case 2 (Pure Model B with stabilizing bullish low <=5% -> stopPrice == 13.45)
+        # Case 2 (Pure Model B green-day low-open bullish candle with stabilizing bullish low <=5% -> stopPrice == 13.45)
         pure_b = copy.deepcopy(bars)
         pure_b[-2].update(open=13.6, high=13.7, low=13.3, close=13.35, change=-1.1, limit=0)
-        pure_b[-1].update(open=13.55, high=14.1, low=13.45, close=14.0, change=4.87, limit=0)
+        pure_b[-1].update(open=13.55, high=14.1, low=13.45, close=14.0, change=-1.5, limit=0)
         item_b = evaluate(pure_b)['bflPullback']
         self.assertIn('模型B·破M5重站企稳阳', item_b['models'])
         self.assertEqual(item_b['stopPrice'], 13.45)
@@ -261,13 +261,13 @@ class StrategyTests(unittest.TestCase):
 
         # Reject if all stops (triggered MA & stabilizing bullish low) exceed 5%
         too_far = copy.deepcopy(pure_b)
-        too_far[-1].update(open=14.0, high=15.0, low=13.2, close=14.8, change=6.2)
+        too_far[-1].update(open=14.0, high=15.0, low=13.2, close=14.8, change=-1.0)
         self.assertIsNone(bfl_pullback_match(too_far))
 
-        # Reject if 5-day avg turnover <= 2e8
+        # Reject if 5-day avg turnover < 10e8
         low_amt = copy.deepcopy(pure_b)
         for b in low_amt[-5:]:
-            b['amount'] = 1.8e8
+            b['amount'] = 8.0e8
         self.assertIsNone(bfl_pullback_match(low_amt))
 
         # Reject if M30 is falling (bars[-31] very high)
@@ -275,13 +275,16 @@ class StrategyTests(unittest.TestCase):
         falling_m30[-31]['close'] = 25.0
         self.assertIsNone(bfl_pullback_match(falling_m30))
 
-        # Allow non-limit-up deep pullback (-4.2%) or strong rebound (+7.2%), still reject same-day limit-up (limit==1)
+        # Allow deep green pullback (-4.2%), reject red/flat days (>= 0%) and same-day limit-up (limit==1)
         deep_dip = copy.deepcopy(pure_b)
         deep_dip[-1].update(change=-4.2)
         self.assertIsNotNone(bfl_pullback_match(deep_dip))
-        rebound = copy.deepcopy(pure_b)
-        rebound[-1].update(change=7.2)
-        self.assertIsNotNone(bfl_pullback_match(rebound))
+        red_day = copy.deepcopy(pure_b)
+        red_day[-1].update(change=1.5)
+        self.assertIsNone(bfl_pullback_match(red_day))
+        flat_day = copy.deepcopy(pure_b)
+        flat_day[-1].update(change=0.0)
+        self.assertIsNone(bfl_pullback_match(flat_day))
         sealed = copy.deepcopy(pure_b)
         sealed[-1].update(limit=1)
         self.assertIsNone(bfl_pullback_match(sealed))

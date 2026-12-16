@@ -558,6 +558,7 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
             rec['dayLimitUp'] = dl['up'] if dl else None
             rec['dayLimitDown'] = dl['down'] if dl else None
             rec['gateBlocked'] = bool(dl and dl['down'] > MAX_LIMIT_DOWN)
+            rec['euphoriaBlocked'] = bool(dl and dl['up'] >= 85 and dl['down'] <= 1)
             sim = simulate_trade(d, rec['entryPrice'], rec['stopPrice'], rec['targetPrice'], bars[idx + 1:])
             rec.update(sim)
             new_recs.append(rec)
@@ -620,7 +621,7 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
         hardStopPct=HARD_STOP_PCT,
         maxLimitDown=MAX_LIMIT_DOWN,
         hotHistorySince=min(hot_index) if hot_index else None,
-        entryRule=f'跌停家数 ≤ {MAX_LIMIT_DOWN} 才开新仓；每日收盘仅买 24h 人气榜前 {MAX_POP_RANK} 中优先度前 {DAILY_TOP_N} 只（A股 T+1 次日起考核）',
+        entryRule=f'绿盘回踩(当日跌幅<0%) + 5日均额≥10亿大容量核心；默认过滤一致高潮日(涨停≥85且跌停≤1)；每日买24h前{MAX_POP_RANK}中优先度前{DAILY_TOP_N}只',
         exitRule=f'TP1 达 max(2:1, +5%) 减 1/3 后剩余仓位止损上移至成本保本 → 破 5 日线减 1/3 → 破 10 日线清仓；未达 TP1 前收盘破止损位或盘中触 -{HARD_STOP_PCT:g}% 硬底线止损',
         dateRange=[all_dates[0], all_dates[-1]] if all_dates else [session, session],
         recordedDays=len(all_dates),

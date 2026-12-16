@@ -538,7 +538,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       addSummary('凯利参考', `${(plans[0]?.kellyPosPct * 100 || 0).toFixed(1)}% (${plans[0]?.kellyTag || '半凯利'})`);
 
       // Funnel stages
-      const stageLabels = ['主板≥3板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '24h前30·连续≥3天', '止损距≤上限', '搜索筛选'];
+      const stageLabels = ['主板≥3板·绿盘·均额≥10亿·M20/30↑', '企稳模型', '涨停次数', '24h前30·连续≥3天', '止损距≤上限', '搜索筛选'];
       const stEl = $('stages');
       stEl.replaceChildren();
       stageLabels.forEach((lbl, idx) => {

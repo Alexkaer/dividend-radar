@@ -30,8 +30,17 @@ const sampleTrades = [
   }
 ];
 
-// 1. Filtering & model classification (default gateFilter='dn10' skips dayLimitDown > 10)
-assert.equal(bt.filterTrades(sampleTrades).length, 2); // 002261 blocked by dayLimitDown=25 > 10
+// 1. Filtering & model classification (default gateFilter='noEuphoria' skips dayLimitUp>=85 & dayLimitDown<=1)
+assert.equal(bt.filterTrades(sampleTrades).length, 3);
+assert.equal(bt.filterTrades([
+  ...sampleTrades,
+  {...sampleTrades[0], id: '2026-12-09_000003', entryDate: '2026-12-09', code: '000003', dayLimitUp: 90, dayLimitDown: 0, euphoriaBlocked: true}
+]).length, 3); // euphoria day skipped by default noEuphoria
+assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'dn10'}).length, 2); // 002261 blocked by dayLimitDown=25 > 10
+assert.equal(bt.filterTrades([
+  ...sampleTrades,
+  {...sampleTrades[0], id: '2026-12-09_000003', entryDate: '2026-12-09', code: '000003', dayLimitUp: 90, dayLimitDown: 0, euphoriaBlocked: true}
+], {gateFilter: 'both'}).length, 2); // both euphoria and dn10 skipped
 assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'all'}).length, 3);
 assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'all', popFilter: 'top30'}).length, 2); // 000001 (#9) & 002261 (#9)
 assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'all', model: 'A'}).length, 2);

@@ -17,11 +17,11 @@ _INTRADAY_CONTEXT = {}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
-BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop24h-v7'
+BFL_RULE_VERSION = '2026-12-16-bfl-green-10e-v8'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
-    'bflPullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，最近20个交易日内涨停次数大于等于3次，5日日均成交额大于2亿元',
+    'bflPullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，最近20个交易日内涨停次数大于等于3次，5日日均成交额大于等于10亿元',
     'second': 'A股，非ST，上市天数大于365天，最近30个交易日内连续涨停天数大于等于2天，今日涨跌幅小于5%，今日成交额大于1亿元',
     'triple': 'A股，非ST，上市天数大于365天，最近5个交易日内成交量环比增长率大于等于200%出现次数大于0，最近5个交易日内当日涨幅大于3%出现次数大于0，今日成交额大于1亿元',
 }
@@ -402,14 +402,14 @@ def fetch_ths_hot_list(session=None, max_rank=50):
 
 
 def bfl_pullback_match(bars):
-    """84宝丰隆涨停回调低吸：近20日>=3板 + M5>M20>M30 + M20/M30向上 + 股价>M30 + 5日均成交额>2亿 + 回踩M5/M10/M20/反包企稳 + 止损/乖离<=5%。"""
+    """84宝丰隆涨停回调低吸：近20日>=3板 + 当日绿盘回踩(change<0) + M5>M20>M30 + M20/M30向上 + 股价>M30 + 5日均成交额>=10亿 + 回踩M5/M10/M20/反包企稳 + 止损/乖离<=5%。"""
     if len(bars) < 31 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
         return None
     recent = bars[-20:]
     limit_count = sum(b['limit'] == 1 for b in recent)
     last = bars[-1]
     prev = bars[-2]
-    if limit_count < 3 or last['limit'] == 1:
+    if limit_count < 3 or last['limit'] == 1 or last['change'] >= 0:
         return None
     latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
     pull_days = (len(bars) - 1) - latest_limit_idx
@@ -424,7 +424,7 @@ def bfl_pullback_match(bars):
         return None
 
     avg_amount5 = sum(float(b.get('amount') or 0) for b in bars[-5:]) / 5
-    if not (avg_amount5 > 2e8):
+    if not (avg_amount5 >= 10e8):
         return None
 
     def broke_m5(lookback):
