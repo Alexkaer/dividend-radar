@@ -67,9 +67,23 @@ const partialOpen = bt.applyLiveQuote({
 }, {price: 11.3});
 assert.equal(partialOpen.returnPct, 12.0);
 
-// 4. CSV export includes UTF-8 BOM and all rows
-const csv = bt.toCsv(sampleTrades);
+// 4. 10W capital portfolio simulation (realistic rolling cash pool & independent equal-size)
+const realPort = bt.simulatePortfolio(sampleTrades, {capital: 100000, allocPct: 20, cashMode: 'realistic'});
+assert.equal(realPort.initialCapital, 100000);
+assert.equal(realPort.trades[0].buyAmount, 20000);
+assert.equal(realPort.trades[0].pnlYuan, 1600); // +8% on 20,000
+assert.equal(realPort.trades[1].pnlYuan, -800); // -4% on 20,000
+assert.equal(realPort.totalPnl, 800);
+assert.equal(realPort.finalEquity, 100800);
+assert.ok(realPort.curve.length >= 2);
+
+const indepPort = bt.simulatePortfolio(sampleTrades, {capital: 100000, allocPct: 20, cashMode: 'independent'});
+assert.equal(indepPort.totalPnl, 800);
+
+// 5. CSV export includes UTF-8 BOM, RMB P&L columns, and all rows
+const csv = bt.toCsv(realPort.trades);
 assert.ok(csv.startsWith('\uFEFF'));
+assert.match(csv, /盈亏金额\(元\)/);
 assert.equal(csv.trim().split('\r\n').length, 4);
 
 // 5. Real data/bfl-backtest.json schema & page links check

@@ -15,6 +15,12 @@ const DEFAULT_BT_FILTERS = {
   query: ''
 };
 
+const DEFAULT_CAPITAL = {
+  capital: 100000,
+  allocPct: 20,
+  cashMode: 'realistic'
+};
+
 function getModelKeys(trade) {
   if (Array.isArray(trade.modelKeys) && trade.modelKeys.length) return trade.modelKeys;
   const list = Array.isArray(trade.models) ? trade.models : [];
@@ -70,7 +76,7 @@ function filterTrades(trades, filters = {}) {
 }
 
 function summarizeTrades(trades) {
-  const list = trades || [];
+  const list = (trades || []).filter(t => !t.skipped);
   const wins = list.filter(t => t.status === 'win');
   const losses = list.filter(t => t.status === 'loss');
   const opens = list.filter(t => t.status === 'open');
@@ -95,8 +101,18 @@ function summarizeTrades(trades) {
     const p = winRate / 100;
     impliedKellyPct = round(Math.max(0, p - (1 - p) / realizedRR) * 100, 1);
   }
+
+  const realizedPnl = round(closed.reduce((s, t) => s + (Number(t.pnlYuan) || 0), 0), 2);
+  const unrealizedPnl = round(opens.reduce((s, t) => s + (Number(t.pnlYuan) || 0), 0), 2);
+  const totalPnl = round(realizedPnl + unrealizedPnl, 2);
+  const avgWinYuan = round(avg(wins.map(t => Number(t.pnlYuan) || 0)), 0);
+  const avgLossYuan = round(avg(losses.map(t => Number(t.pnlYuan) || 0)), 0);
+  const skippedCount = (trades || []).filter(t => t.skipped).length;
+
   return {
     total: list.length,
+    rawTotal: (trades || []).length,
+    skippedCount,
     closed: closed.length,
     open: opens.length,
     wins: wins.length,
@@ -109,7 +125,191 @@ function summarizeTrades(trades) {
     realizedRR,
     profitFactor,
     avgHoldDays,
-    impliedKellyPct
+    impliedKellyPct,
+    realizedPnl,
+    unrealizedPnl,
+    totalPnl,
+    avgWinYuan,
+    avgLossYuan
+  };
+}
+
+function simulatePortfolio(trades, options = {}) {
+  const initialCapital = Math.max(10000, Number(options.capital) || DEFAULT_CAPITAL.capital);
+  const allocPct = Math.min(100, Math.max(5, Number(options.allocPct) || DEFAULT_CAPITAL.allocPct)) / 100;
+  const cashMode = options.cashMode || DEFAULT_CAPITAL.cashMode;
+  const list = trades || [];
+
+  if (cashMode === 'independent') {
+    const enriched = list.map(t => {
+      const entry = Number(t.entryPrice) || 0;
+      const budget = initialCapital * allocPct;
+      const shares = entry > 0 ? Math.floor(budget / entry / 100) * 100 : 0;
+      const buyAmount = Math.round(shares * entry * 100) / 100;
+      const pnlYuan = Math.round(buyAmount * ((Number(t.returnPct) || 0) / 100) * 100) / 100;
+      return {...t, shares, buyAmount, pnlYuan, skipped: shares <= 0, skipReason: shares <= 0 ? '单手超单笔预算' : ''};
+    });
+    // Build chronological cumulative P&L curve by exit/last date
+    const pnlByDate = new Map();
+    for (const t of enriched) {
+      const d = t.exitDate || t.lastDate || t.entryDate;
+      pnlByDate.set(d, (pnlByDate.get(d) || 0) + (t.pnlYuan || 0));
+    }
+    const dates = [...pnlByDate.keys()].sort();
+    let cum = 0;
+    let peak = initialCapital;
+    let maxDdYuan = 0;
+    let maxDdPct = 0;
+    const curve = [];
+    for (const d of dates) {
+      cum += pnlByDate.get(d);
+      const eq = Math.round((initialCapital + cum) * 100) / 100;
+      if (eq > peak) peak = eq;
+      const ddY = peak - eq;
+      const ddP = peak > 0 ? (ddY / peak) * 100 : 0;
+      if (ddY > maxDdYuan) { maxDdYuan = ddY; maxDdPct = ddP; }
+      curve.push({date: d, equity: eq, pnl: Math.round(cum * 100) / 100});
+    }
+    const totalPnl = Math.round(enriched.reduce((s, t) => s + (t.pnlYuan || 0), 0) * 100) / 100;
+    const realizedPnl = Math.round(enriched.filter(t => t.status !== 'open').reduce((s, t) => s + (t.pnlYuan || 0), 0) * 100) / 100;
+    const unrealizedPnl = Math.round(enriched.filter(t => t.status === 'open').reduce((s, t) => s + (t.pnlYuan || 0), 0) * 100) / 100;
+    return {
+      initialCapital,
+      cashMode,
+      allocPct: allocPct * 100,
+      trades: enriched,
+      finalEquity: Math.round((initialCapital + totalPnl) * 100) / 100,
+      totalPnl,
+      totalReturnPct: Math.round((totalPnl / initialCapital) * 10000) / 100,
+      realizedPnl,
+      unrealizedPnl,
+      cashLeft: null,
+      openValue: Math.round(enriched.filter(t => t.status === 'open').reduce((s, t) => s + t.buyAmount * ((t.remainingPct ?? 100) / 100), 0) * 100) / 100,
+      maxDrawdownYuan: Math.round(maxDdYuan * 100) / 100,
+      maxDrawdownPct: Math.round(maxDdPct * 100) / 100,
+      curve
+    };
+  }
+
+  // Realistic 10W rolling cash pool simulation: strictly chronological, never exceeds cash
+  const dateSet = new Set();
+  for (const t of list) {
+    if (t.entryDate) dateSet.add(t.entryDate);
+    if (t.exitDate) dateSet.add(t.exitDate);
+    if (t.lastDate) dateSet.add(t.lastDate);
+    for (const e of (t.exits || [])) if (e.date) dateSet.add(e.date);
+  }
+  const allDates = [...dateSet].sort();
+
+  const entriesByDate = new Map();
+  for (const t of list) {
+    if (!entriesByDate.has(t.entryDate)) entriesByDate.set(t.entryDate, []);
+    entriesByDate.get(t.entryDate).push(t);
+  }
+  for (const arr of entriesByDate.values()) {
+    arr.sort((a, b) => (a.dailyRank || 99) - (b.dailyRank || 99) || (b.priority || 0) - (a.priority || 0) || String(a.code).localeCompare(String(b.code)));
+  }
+
+  let cash = initialCapital;
+  const active = new Map(); // id -> {trade, buyAmount, shares, remainingW, realizedProceeds}
+  const resultMap = new Map();
+  let peak = initialCapital;
+  let maxDdYuan = 0;
+  let maxDdPct = 0;
+  const curve = [];
+
+  for (const d of allDates) {
+    // 1. Settle any tranche exits occurring on day d
+    for (const [id, pos] of [...active.entries()]) {
+      const t = pos.trade;
+      const dayExits = (t.exits || []).filter(e => e.date === d);
+      for (const e of dayExits) {
+        const w = Math.min(pos.remainingW, Number(e.weight) || 0);
+        if (w <= 0) continue;
+        const proceeds = pos.buyAmount * w * (Number(e.price) / Number(t.entryPrice));
+        cash += proceeds;
+        pos.realizedProceeds += proceeds;
+        pos.remainingW = Math.max(0, pos.remainingW - w);
+      }
+      if (t.status !== 'open' && t.exitDate === d) {
+        // Close any residual rounding weight cleanly
+        if (pos.remainingW > 1e-6) {
+          const px = Number(t.exitPrice || t.lastPrice || t.entryPrice);
+          const proceeds = pos.buyAmount * pos.remainingW * (px / Number(t.entryPrice));
+          cash += proceeds;
+          pos.realizedProceeds += proceeds;
+          pos.remainingW = 0;
+        }
+        const pnlYuan = Math.round((pos.realizedProceeds - pos.buyAmount) * 100) / 100;
+        resultMap.set(id, {...t, shares: pos.shares, buyAmount: pos.buyAmount, pnlYuan, skipped: false, skipReason: ''});
+        active.delete(id);
+      }
+    }
+
+    // 2. Open new positions on day d in priority order using available cash
+    const todayEntries = entriesByDate.get(d) || [];
+    for (const t of todayEntries) {
+      const entry = Number(t.entryPrice) || 0;
+      const openValNow = [...active.values()].reduce((s, p) => s + p.buyAmount * p.remainingW, 0);
+      const equityNow = cash + openValNow;
+      const targetBudget = Math.min(equityNow * allocPct, cash);
+      const shares = entry > 0 ? Math.floor(targetBudget / entry / 100) * 100 : 0;
+      if (shares < 100) {
+        resultMap.set(t.id, {...t, shares: 0, buyAmount: 0, pnlYuan: 0, skipped: true, skipReason: '现金已满仓'});
+        continue;
+      }
+      const buyAmount = Math.round(shares * entry * 100) / 100;
+      cash -= buyAmount;
+      active.set(t.id, {trade: t, shares, buyAmount, remainingW: 1.0, realizedProceeds: 0});
+    }
+
+    // 3. End-of-day mark-to-market equity
+    let openMtm = 0;
+    for (const pos of active.values()) {
+      const t = pos.trade;
+      const px = d >= (t.lastDate || t.entryDate) ? Number(t.lastPrice || t.entryPrice) : Number(t.entryPrice);
+      openMtm += pos.buyAmount * pos.remainingW * (px / Number(t.entryPrice));
+    }
+    const equity = Math.round((cash + openMtm) * 100) / 100;
+    if (equity > peak) peak = equity;
+    const ddY = peak - equity;
+    const ddP = peak > 0 ? (ddY / peak) * 100 : 0;
+    if (ddY > maxDdYuan) { maxDdYuan = ddY; maxDdPct = ddP; }
+    curve.push({date: d, equity, pnl: Math.round((equity - initialCapital) * 100) / 100});
+  }
+
+  // Finalize still-open positions
+  let openValue = 0;
+  for (const [id, pos] of active.entries()) {
+    const t = pos.trade;
+    const markPx = Number(t.lastPrice || t.entryPrice);
+    const openMark = pos.buyAmount * pos.remainingW * (markPx / Number(t.entryPrice));
+    openValue += openMark;
+    const pnlYuan = Math.round((pos.realizedProceeds + openMark - pos.buyAmount) * 100) / 100;
+    resultMap.set(id, {...t, shares: pos.shares, buyAmount: pos.buyAmount, pnlYuan, skipped: false, skipReason: ''});
+  }
+
+  const enriched = list.map(t => resultMap.get(t.id) || {...t, shares: 0, buyAmount: 0, pnlYuan: 0, skipped: true, skipReason: '未成交'});
+  const finalEquity = Math.round((cash + openValue) * 100) / 100;
+  const totalPnl = Math.round((finalEquity - initialCapital) * 100) / 100;
+  const realizedPnl = Math.round(enriched.filter(t => !t.skipped && t.status !== 'open').reduce((s, t) => s + t.pnlYuan, 0) * 100) / 100;
+  const unrealizedPnl = Math.round(enriched.filter(t => !t.skipped && t.status === 'open').reduce((s, t) => s + t.pnlYuan, 0) * 100) / 100;
+
+  return {
+    initialCapital,
+    cashMode,
+    allocPct: allocPct * 100,
+    trades: enriched,
+    finalEquity,
+    totalPnl,
+    totalReturnPct: Math.round((totalPnl / initialCapital) * 10000) / 100,
+    realizedPnl,
+    unrealizedPnl,
+    cashLeft: Math.round(cash * 100) / 100,
+    openValue: Math.round(openValue * 100) / 100,
+    maxDrawdownYuan: Math.round(maxDdYuan * 100) / 100,
+    maxDrawdownPct: Math.round(maxDdPct * 100) / 100,
+    curve
   };
 }
 
@@ -145,7 +345,7 @@ function toCsv(trades) {
     return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
   };
   const header = ['建仓日期', '当日优先排名', '当日候选总数', '优先度分值', '代码', '名称', '24h人气排名', '连续在榜天数', '20日涨停次数', '触发模型', '主模型',
-    '买入收盘价', '止损价', '止损依据', '止损距(%)', '首目标价(≥2:1且≥5%)', '状态', '剩余仓位(%)', '平仓日期', '均卖/最新价', '分批卖出轨迹', '收益率(%)', 'R倍数', '持仓交易日'];
+    '买入收盘价', '买入股数', '买入金额(元)', '是否成交', '止损价', '止损依据', '止损距(%)', '首目标价(≥2:1且≥5%)', '状态', '剩余仓位(%)', '平仓日期', '均卖/最新价', '分批卖出轨迹', '盈亏金额(元)', '收益率(%)', 'R倍数', '持仓交易日'];
   const statusMap = {win: '盈利平仓', loss: '亏损平仓', open: '持仓中'};
   const lines = [header.join(',')];
   for (const t of (trades || [])) {
@@ -155,9 +355,10 @@ function toCsv(trades) {
     lines.push([
       t.entryDate, t.dailyRank ?? '', t.dailyTotal ?? '', t.priority ?? '', t.code, t.name, t.popRank ?? '', t.popDays ?? 0, t.limitCount20 ?? '',
       (t.models || []).join(' / '), t.primaryModel || '',
-      t.entryPrice, t.stopPrice, t.stopSource || '', t.riskPct, t.targetPrice,
+      t.entryPrice, t.shares ?? '', t.buyAmount ?? '', t.skipped ? (t.skipReason || '满仓跳过') : '已买入',
+      t.stopPrice, t.stopSource || '', t.riskPct, t.targetPrice,
       statusMap[t.status] || t.status, t.remainingPct ?? (t.status === 'open' ? 100 : 0), t.exitDate || '', t.exitPrice ?? t.lastPrice ?? '',
-      trail, t.returnPct ?? '', t.rMultiple ?? '', t.holdDays ?? 0
+      trail, t.pnlYuan ?? '', t.returnPct ?? '', t.rMultiple ?? '', t.holdDays ?? 0
     ].map(esc).join(','));
   }
   return '\uFEFF' + lines.join('\r\n');
@@ -168,11 +369,29 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const $ = id => document.getElementById(id);
     const fmt = (v, d = 2) => Number.isFinite(Number(v)) ? Number(v).toFixed(d) : '—';
     const fmtPct = (v, d = 2) => Number.isFinite(Number(v)) ? `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(d)}%` : '—';
+    const fmtYuan = (v, signed = false) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '—';
+      const abs = Math.round(Math.abs(n)).toLocaleString('zh-CN');
+      if (signed) return `${n > 0 ? '+' : n < 0 ? '-' : ''}¥${abs}`;
+      return `${n < 0 ? '-' : ''}¥${abs}`;
+    };
 
     let dataset = null;
     let quotes = {};
     let activeTab = 'trades';
     let quoteBusy = false;
+
+    function readCapitalOptions() {
+      const form = $('capitalForm');
+      if (!form) return {...DEFAULT_CAPITAL};
+      const fd = new FormData(form);
+      return {
+        capital: Math.max(10000, Number(fd.get('capital')) || DEFAULT_CAPITAL.capital),
+        allocPct: Number(fd.get('allocPct')) || DEFAULT_CAPITAL.allocPct,
+        cashMode: String(fd.get('cashMode') || DEFAULT_CAPITAL.cashMode)
+      };
+    }
 
     function emUrl(code) {
       return `https://quote.eastmoney.com/${String(code).startsWith('6') ? 'sh' : 'sz'}${code}.html`;
@@ -211,7 +430,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       if ([...sel.options].some(o => o.value === current)) sel.value = current;
     }
 
-    function renderKpis(stats) {
+    function renderKpis(stats, port) {
       const grid = $('kpiGrid');
       grid.replaceChildren();
       const add = (label, val, sub, cls = '') => {
@@ -228,29 +447,102 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         grid.append(box);
       };
       add(
-        '回测样本总数',
-        `${stats.total} 笔`,
-        `已平仓 ${stats.closed}（胜 ${stats.wins} / 负 ${stats.losses}）· 持仓中 ${stats.open}`,
-        'cyan'
+        `总盈亏 / 总收益率（本金 ${fmtYuan(port.initialCapital)}）`,
+        `${fmtYuan(port.totalPnl, true)} (${fmtPct(port.totalReturnPct, 2)})`,
+        `期末总资产 ${fmtYuan(port.finalEquity)} · 已实现 ${fmtYuan(port.realizedPnl, true)} / 浮盈亏 ${fmtYuan(port.unrealizedPnl, true)}`,
+        port.totalPnl > 0 ? 'up' : port.totalPnl < 0 ? 'down' : ''
       );
       add(
-        '已平仓胜率',
+        '最大回撤 / 资金状态',
+        `-${fmtYuan(port.maxDrawdownYuan)} (-${fmt(port.maxDrawdownPct, 2)}%)`,
+        port.cashLeft != null
+          ? `当前可用现金 ${fmtYuan(port.cashLeft)} · 持仓市值 ${fmtYuan(port.openValue)}`
+          : `等额模式 · 当前持仓本金 ${fmtYuan(port.openValue)}`,
+        port.maxDrawdownPct > 10 ? 'down' : 'cyan'
+      );
+      add(
+        '实际成交与已平仓胜率',
         stats.winRate != null ? `${stats.winRate.toFixed(1)}%` : '—',
-        stats.closed ? `对比 2:1 盈亏平衡线 33.3%（基准 40%）` : '暂无已平仓交易',
+        `成交 ${stats.total} 笔（胜 ${stats.wins} / 负 ${stats.losses} / 持 ${stats.open}` +
+          (stats.skippedCount ? ` · 满仓跳过 ${stats.skippedCount}` : '') + '）',
         stats.winRate != null ? (stats.winRate >= 40 ? 'up' : stats.winRate < 33.3 ? 'down' : '') : ''
       );
       add(
-        '单笔期望 / 实测盈亏比',
-        stats.avgReturnPct != null ? fmtPct(stats.avgReturnPct, 2) : '—',
-        `实测盈亏比 ${stats.realizedRR != null ? stats.realizedRR.toFixed(2) + ':1' : '—'} · 均盈 ${fmtPct(stats.avgWinPct)} / 均亏 ${fmtPct(stats.avgLossPct)}`,
+        '实测盈亏比 / 单笔均盈亏',
+        stats.realizedRR != null ? `${stats.realizedRR.toFixed(2)}:1` : '—',
+        `均盈 ${fmtYuan(stats.avgWinYuan, true)} (${fmtPct(stats.avgWinPct)}) · 均亏 ${fmtYuan(stats.avgLossYuan, true)} (${fmtPct(stats.avgLossPct)})`,
         stats.avgReturnPct != null ? (stats.avgReturnPct >= 0 ? 'up' : 'down') : ''
       );
-      add(
-        '期望 R 倍数 / 半凯利参考',
-        stats.avgR != null ? `${stats.avgR > 0 ? '+' : ''}${stats.avgR.toFixed(2)}R` : '—',
-        `半凯利参考 ${stats.impliedKellyPct != null ? (stats.impliedKellyPct / 2).toFixed(1) + '%' : '—'} · 均持仓 ${stats.avgHoldDays != null ? stats.avgHoldDays + ' 日' : '—'}`,
-        stats.avgR != null ? (stats.avgR >= 0 ? 'up' : 'down') : ''
-      );
+    }
+
+    function renderEquityCurve(port) {
+      const box = $('equityChart');
+      box.replaceChildren();
+      const pts = port.curve || [];
+      $('curveSub').textContent = `初始本金 ${fmtYuan(port.initialCapital)} · ${port.cashMode === 'realistic' ? '真实 10W 现金滚动' : '逐笔等额累加'}（单笔 ${port.allocPct}%）`;
+      $('curveMeta').textContent = pts.length
+        ? `起点 ${pts[0].date} → 最新 ${pts[pts.length - 1].date} · 期末 ${fmtYuan(port.finalEquity)} (${fmtYuan(port.totalPnl, true)})`
+        : '暂无曲线数据';
+      if (pts.length < 2) return;
+
+      const W = 900, H = 170, padL = 62, padR = 16, padT = 16, padB = 26;
+      const vals = [...pts.map(p => p.equity), port.initialCapital];
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = Math.max(1000, maxV - minV);
+      const lo = minV - span * 0.08;
+      const hi = maxV + span * 0.08;
+      const xOf = i => padL + (i / (pts.length - 1)) * (W - padL - padR);
+      const yOf = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const baseY = yOf(port.initialCapital);
+      const baseLine = document.createElementNS(ns, 'line');
+      baseLine.setAttribute('x1', padL);
+      baseLine.setAttribute('x2', W - padR);
+      baseLine.setAttribute('y1', baseY.toFixed(1));
+      baseLine.setAttribute('y2', baseY.toFixed(1));
+      baseLine.setAttribute('stroke', '#334a58');
+      baseLine.setAttribute('stroke-dasharray', '4 4');
+      svg.append(baseLine);
+
+      for (const [val, lbl] of [[hi, fmtYuan(hi)], [port.initialCapital, fmtYuan(port.initialCapital)], [lo, fmtYuan(lo)]]) {
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', padL - 6);
+        txt.setAttribute('y', (yOf(val) + 4).toFixed(1));
+        txt.setAttribute('text-anchor', 'end');
+        txt.setAttribute('fill', '#7f97a6');
+        txt.setAttribute('font-size', '10');
+        txt.textContent = lbl;
+        svg.append(txt);
+      }
+
+      const dStr = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(p.equity).toFixed(1)}`).join(' ');
+      const lineColor = port.totalPnl >= 0 ? '#a8f06c' : '#ff8891';
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', dStr);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', lineColor);
+      path.setAttribute('stroke-width', '2.2');
+      svg.append(path);
+
+      // X-axis first, middle, last date labels
+      const labelIdxs = [...new Set([0, Math.floor((pts.length - 1) / 2), pts.length - 1])];
+      for (const idx of labelIdxs) {
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', xOf(idx).toFixed(1));
+        txt.setAttribute('y', H - 6);
+        txt.setAttribute('text-anchor', idx === 0 ? 'start' : idx === pts.length - 1 ? 'end' : 'middle');
+        txt.setAttribute('fill', '#7f97a6');
+        txt.setAttribute('font-size', '10');
+        txt.textContent = pts[idx].date;
+        svg.append(txt);
+      }
+
+      box.append(svg);
     }
 
     function renderModelCards(baseTrades, activeModel) {
@@ -299,9 +591,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           sp.append(b);
           meta.append(sp);
         };
-        addMeta('均收益', fmtPct(m.avgReturnPct));
+        addMeta('总盈亏', fmtYuan(m.totalPnl, true));
         addMeta('盈亏比', m.realizedRR != null ? `${m.realizedRR.toFixed(2)}:1` : '—');
-        addMeta('期望R', m.avgR != null ? `${m.avgR > 0 ? '+' : ''}${m.avgR.toFixed(2)}R` : '—');
+        addMeta('均收益', fmtPct(m.avgReturnPct));
         addMeta('均持仓', m.avgHoldDays != null ? `${m.avgHoldDays}日` : '—');
 
         btn.append(head, rateRow, bar, meta);
@@ -328,6 +620,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       const statusText = {win: '盈利平仓', loss: '止损/亏损', open: '持仓中'};
       for (const t of rows) {
         const tr = document.createElement('tr');
+        if (t.skipped) tr.className = 'is-skipped';
         const td = txt => {
           const cell = document.createElement('td');
           cell.textContent = txt;
@@ -375,7 +668,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         mTd.append(mWrap);
         tr.append(mTd);
 
-        tr.append(td(fmt(t.entryPrice, 2)));
+        const buyTd = document.createElement('td');
+        buyTd.textContent = fmt(t.entryPrice, 2);
+        const buySub = document.createElement('span');
+        buySub.className = 'bt-code';
+        buySub.textContent = t.skipped ? (t.skipReason || '满仓跳过') : `${fmtYuan(t.buyAmount)} · ${t.shares}股`;
+        buyTd.append(buySub);
+        tr.append(buyTd);
 
         const stopTd = document.createElement('td');
         stopTd.textContent = fmt(t.stopPrice, 2);
@@ -397,8 +696,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
         const stTd = document.createElement('td');
         const badge = document.createElement('span');
-        badge.className = 'bt-status ' + t.status;
-        if (t.status === 'open' && Number(t.remainingPct) > 0 && Number(t.remainingPct) < 100) {
+        badge.className = 'bt-status ' + (t.skipped ? 'skipped' : t.status);
+        if (t.skipped) {
+          badge.textContent = t.skipReason || '满仓跳过';
+        } else if (t.status === 'open' && Number(t.remainingPct) > 0 && Number(t.remainingPct) < 100) {
           badge.textContent = `持仓 ${t.remainingPct === 67 ? '2/3' : '1/3'} (动态止盈中)`;
         } else {
           badge.textContent = statusText[t.status] || t.status;
@@ -425,13 +726,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         tr.append(pxTd);
 
         const retTd = document.createElement('td');
+        const pnlVal = Number(t.pnlYuan);
         const retVal = Number(t.returnPct);
         const retSpan = document.createElement('span');
-        retSpan.className = 'bt-ret ' + (retVal > 0 ? 'up' : retVal < 0 ? 'down' : 'flat');
-        retSpan.textContent = fmtPct(retVal, 2);
+        retSpan.className = 'bt-ret ' + (t.skipped ? 'flat' : pnlVal > 0 ? 'up' : pnlVal < 0 ? 'down' : 'flat');
+        retSpan.textContent = t.skipped ? '¥0' : fmtYuan(pnlVal, true);
         const rSub = document.createElement('span');
         rSub.className = 'bt-code';
-        rSub.textContent = Number.isFinite(Number(t.rMultiple)) ? `${Number(t.rMultiple) > 0 ? '+' : ''}${Number(t.rMultiple).toFixed(2)}R` : '—';
+        rSub.textContent = `${fmtPct(retVal, 2)}` + (Number.isFinite(Number(t.rMultiple)) ? ` · ${Number(t.rMultiple) > 0 ? '+' : ''}${Number(t.rMultiple).toFixed(2)}R` : '');
         retTd.append(retSpan, rSub);
         tr.append(retTd);
 
@@ -469,7 +771,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           String(d.losses),
           String(d.open),
           d.winRate != null ? `${d.winRate.toFixed(1)}%` : '—',
-          fmtPct(d.avgReturnPct, 2)
+          `${fmtYuan(d.totalPnl, true)} (${fmtPct(d.avgReturnPct, 2)})`
         ]) {
           const cell = document.createElement('td');
           cell.textContent = val;
@@ -492,11 +794,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     function render() {
       if (!dataset) return;
+      const capOpts = readCapitalOptions();
       const all = liveTrades();
       const filters = readFilters();
-      // Model cards reflect popFilter/status/entryDate/query without model self-filtering
-      const modelBase = filterTrades(all, {...filters, model: 'all'});
-      const filtered = filterTrades(all, filters);
+      // Filter first, then run 10W capital simulation on the active strategy slice!
+      const filteredRaw = filterTrades(all, filters);
+      const port = simulatePortfolio(filteredRaw, capOpts);
+      const filtered = port.trades;
+      const modelBasePort = simulatePortfolio(filterTrades(all, {...filters, model: 'all'}), capOpts);
       const stats = summarizeTrades(filtered);
 
       $('date').textContent = dataset.asOf || '—';
@@ -504,11 +809,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         ? `区间 ${dataset.dateRange?.[0] || '—'} ~ ${dataset.dateRange?.[1] || '—'} · 共 ${dataset.recordedDays || 0} 个交易日`
         : '本地回测快照';
       $('ruleLine').textContent = `${dataset.entryRule || ''}；${dataset.exitRule || ''}（规则版本：${dataset.ruleVersion || '—'}）`;
-      $('count').textContent = `当前筛选 ${filtered.length} / 总计 ${all.length} 笔`;
+      $('count').textContent = `当前筛选 ${filtered.length} 笔（实际成交 ${stats.total} 笔） / 总计 ${all.length} 笔`;
       $('tabTradesCnt').textContent = String(filtered.length);
 
-      renderKpis(stats);
-      renderModelCards(modelBase, filters.model);
+      renderKpis(stats, port);
+      renderEquityCurve(port);
+      renderModelCards(modelBasePort.trades, filters.model);
       renderTradesTable(filtered);
       renderDailyTable(filtered);
     }
@@ -565,8 +871,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     function exportCsv() {
       if (!dataset) return;
-      const filtered = filterTrades(liveTrades(), readFilters());
-      const csv = toCsv(filtered);
+      const port = simulatePortfolio(filterTrades(liveTrades(), readFilters()), readCapitalOptions());
+      const csv = toCsv(port.trades);
       const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -592,8 +898,11 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     $('filters').addEventListener('input', render);
     $('filters').addEventListener('change', render);
+    $('capitalForm')?.addEventListener('input', render);
+    $('capitalForm')?.addEventListener('change', render);
     $('reset').addEventListener('click', () => {
       $('filters').reset();
+      $('capitalForm')?.reset();
       render();
     });
     $('tabTrades').addEventListener('click', () => setTab('trades'));
@@ -608,10 +917,12 @@ if (typeof module === 'object' && module.exports) {
   module.exports = {
     MODEL_DEFS,
     DEFAULT_BT_FILTERS,
+    DEFAULT_CAPITAL,
     getModelKeys,
     applyLiveQuote,
     filterTrades,
     summarizeTrades,
+    simulatePortfolio,
     groupByModel,
     groupByDate,
     toCsv
