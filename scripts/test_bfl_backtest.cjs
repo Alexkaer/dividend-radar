@@ -1,0 +1,79 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const bt = require('../bfl-backtest.js');
+
+const sampleTrades = [
+  {
+    id: '2026-12-10_000001', entryDate: '2026-12-10', code: '000001', name: '样本A',
+    entryPrice: 10.0, stopPrice: 9.6, targetPrice: 10.8, stopSource: 'M20黄线', riskPct: 4.0,
+    models: ['模型A·回踩M20企稳', '模型C·回踩M10企稳'], modelKeys: ['A', 'C'], primaryModel: 'A',
+    limitCount20: 4, popRank: 9, popDays: 3,
+    status: 'win', exitDate: '2026-12-12', exitPrice: 10.8, exitReason: '止盈·达2:1目标',
+    lastDate: '2026-12-12', lastPrice: 10.8, holdDays: 2, returnPct: 8.0, rMultiple: 2.0
+  },
+  {
+    id: '2026-12-10_000002', entryDate: '2026-12-10', code: '000002', name: '样本B',
+    entryPrice: 20.0, stopPrice: 19.2, targetPrice: 21.6, stopSource: 'M5均线', riskPct: 4.0,
+    models: ['模型B·破M5重站企稳阳'], modelKeys: ['B'], primaryModel: 'B',
+    limitCount20: 3, popRank: 45, popDays: 1,
+    status: 'loss', exitDate: '2026-12-11', exitPrice: 19.2, exitReason: '止损·盘中破位',
+    lastDate: '2026-12-11', lastPrice: 19.2, holdDays: 1, returnPct: -4.0, rMultiple: -1.0
+  },
+  {
+    id: '2026-12-16_002261', entryDate: '2026-12-16', code: '002261', name: '拓维信息',
+    entryPrice: 26.87, stopPrice: 26.835, targetPrice: 26.94, stopSource: 'M20黄线', riskPct: 0.13,
+    models: ['模型A·回踩M20企稳'], modelKeys: ['A'], primaryModel: 'A',
+    limitCount20: 5, popRank: 9, popDays: 3,
+    status: 'open', exitDate: null, exitPrice: null, exitReason: '今日收盘建仓',
+    lastDate: '2026-12-16', lastPrice: 26.87, holdDays: 0, returnPct: 0.0, rMultiple: 0.0
+  }
+];
+
+// 1. Filtering & model classification
+assert.equal(bt.filterTrades(sampleTrades, {model: 'A'}).length, 2);
+assert.equal(bt.filterTrades(sampleTrades, {model: 'C'}).length, 1);
+assert.equal(bt.filterTrades(sampleTrades, {status: 'closed'}).length, 2);
+assert.equal(bt.filterTrades(sampleTrades, {popFilter: 'top50d3'}).length, 2);
+assert.equal(bt.filterTrades(sampleTrades, {entryDate: '2026-12-16'}).length, 1);
+
+// 2. Summary, model breakdown & date grouping
+const sum = bt.summarizeTrades(sampleTrades);
+assert.equal(sum.total, 3);
+assert.equal(sum.closed, 2);
+assert.equal(sum.winRate, 50.0);
+assert.equal(sum.realizedRR, 2.0);
+assert.equal(sum.impliedKellyPct, 25.0);
+
+const byModel = bt.groupByModel(sampleTrades);
+assert.equal(byModel.find(m => m.key === 'A').total, 2);
+assert.equal(byModel.find(m => m.key === 'A').winRate, 100.0);
+assert.equal(byModel.find(m => m.key === 'B').winRate, 0.0);
+
+const byDate = bt.groupByDate(sampleTrades);
+assert.equal(byDate.length, 2);
+assert.equal(byDate[0].date, '2026-12-16');
+assert.equal(byDate[1].counts.A, 1);
+assert.equal(byDate[1].counts.B, 1);
+
+// 3. Live quote mark-to-market for open trades
+const liveOpen = bt.applyLiveQuote(sampleTrades[2], {price: 27.0});
+assert.equal(liveOpen.lastPrice, 27.0);
+assert.match(liveOpen.exitReason, /2:1/);
+
+// 4. CSV export includes UTF-8 BOM and all rows
+const csv = bt.toCsv(sampleTrades);
+assert.ok(csv.startsWith('\uFEFF'));
+assert.equal(csv.trim().split('\r\n').length, 4);
+
+// 5. Real data/bfl-backtest.json schema & page links check
+const root = path.join(__dirname, '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'data', 'bfl-backtest.json'), 'utf8'));
+assert.ok(Array.isArray(data.trades) && data.trades.length > 0, 'data/bfl-backtest.json should contain trades');
+assert.ok(data.byModel?.A && data.byModel?.C && data.byModel?.B && data.byModel?.K);
+for (const file of ['index.html', 'market.html', 'strategy.html', 'leaders.html', 'hardware.html', 'bfl.html', 'bfl-backtest.html']) {
+  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  assert.match(html, /href="bfl-backtest\.html"/, `${file} missing bfl-backtest.html link`);
+}
+
+console.log('BFL backtest page tests passed');

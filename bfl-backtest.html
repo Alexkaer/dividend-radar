@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d12">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://push2.eastmoney.com https://push2delay.eastmoney.com https://qt.gtimg.cn; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>84宝丰隆 · 策略数据回测 · 息壤 DIVIDEND RADAR</title>
+  <link rel="stylesheet" href="style.css?v=20261104-visitors">
+  <link rel="stylesheet" href="leaders.css?v=20261214-v2">
+  <link rel="stylesheet" href="bfl.css?v=20261216-opt">
+  <link rel="stylesheet" href="bfl-backtest.css?v=20261216-v1">
+  <script src="live-data.js?v=20261214-live" defer></script>
+  <script src="bfl-backtest.js?v=20261216-v1" defer></script>
+</head>
+<body><div class="shell">
+  <aside>
+    <a class="logo" href="./"><b>息</b><span>息壤<small>DIVIDEND RADAR</small></span></a>
+    <div class="side-label">WORKSPACE / 工作台</div>
+    <a class="nav" href="./">◈　红利雷达 <span>01</span></a>
+    <a class="nav" href="market.html">◎　大盘概览 <span>02</span></a>
+    <a class="nav" href="strategy.html">⌁　策略工作台 <span>03</span></a>
+    <a class="nav" href="leaders.html">↗　超短人气 <span>04</span></a>
+    <a class="nav" href="bfl.html">◇　84宝丰隆低吸 <span>05</span></a>
+    <a class="nav active" href="bfl-backtest.html" aria-current="page">▤　策略数据回测 <span>06</span></a>
+    <div class="side-bottom"><div class="orbit">▤</div><p>每日收盘建仓，<br>2:1 止盈 / 破位止损。</p><small>BFL BACKTEST<br>MODEL A / C / B / K</small></div>
+  </aside>
+  <main>
+    <header>
+      <span><i class="dot"></i> BFL BACKTEST / 每日策略回测台账</span>
+      <div class="bfl-actions">
+        <a class="bt-link-btn" href="bfl.html">← 返回 84宝丰隆低吸</a>
+        <button id="refreshQuotes" type="button">↻ 刷新持仓实时行情</button>
+        <button id="exportCsv" type="button">⬇ 导出 CSV</button>
+      </div>
+    </header>
+    <section class="intro">
+      <div>
+        <div class="eyebrow">BFL BACKTEST / 06</div>
+        <h1>84宝丰隆<span> · </span><em>数据回测记录</em></h1>
+        <p>每日收盘价买入全部符合条件标的（A股 T+1 次日起考核），触及 <strong>2:1 盈亏比止盈价卖出</strong> 或 <strong>跌破止损位止损</strong>，按模型 A / C / B / K 分类统计与每日自动累计。</p>
+      </div>
+      <div class="stamp">
+        <small id="phase">每日自动累计</small>
+        <strong id="date">—</strong>
+        <span id="stamp">正在读取回测台账…</span>
+      </div>
+    </section>
+
+    <div id="notice" role="status">正在读取每日回测数据…</div>
+
+    <div id="screen" hidden>
+      <section class="bt-kpi-grid" id="kpiGrid" aria-label="回测核心绩效指标"></section>
+
+      <section class="bt-section" aria-labelledby="modelPerfTitle">
+        <div class="heading">
+          <h2 id="modelPerfTitle">分模型回测统计 <small>点击卡片可按模型筛选明细</small></h2>
+          <span id="modelHint" class="bt-sub">同一标的若同时触发多个模型，各模型卡片分别计入，总计不重复统计</span>
+        </div>
+        <div class="bt-model-cards" id="modelCards"></div>
+      </section>
+
+      <section class="results" aria-labelledby="ledgerTitle">
+        <div class="heading">
+          <h2 id="ledgerTitle">回测记录筛选与明细 <span id="count" aria-live="polite"></span></h2>
+          <button id="reset" type="button">重置条件</button>
+        </div>
+        <form id="filters" class="bt-filters">
+          <label>模型分类
+            <select name="model">
+              <option value="all" selected>全部模型 (A/C/B/K)</option>
+              <option value="A">模型 A（回踩 M20 黄线）</option>
+              <option value="C">模型 C（回踩 M10 均线）</option>
+              <option value="B">模型 B（破 M5 重站企稳阳）</option>
+              <option value="K">模型 K（阳线反包企稳）</option>
+            </select>
+          </label>
+          <label>交易状态
+            <select name="status">
+              <option value="all" selected>全部（含持仓中）</option>
+              <option value="closed">仅已平仓（止盈+止损）</option>
+              <option value="win">仅 2:1 止盈</option>
+              <option value="loss">仅触及止损</option>
+              <option value="open">仅持仓跟踪中</option>
+            </select>
+          </label>
+          <label>24h 人气过滤
+            <select name="popFilter">
+              <option value="all" selected>全部符合技术条件标的</option>
+              <option value="top50">仅 24h 人气榜前 50</option>
+              <option value="top50d3">仅 24h 前 50 且连续≥3天</option>
+            </select>
+          </label>
+          <label>建仓日期
+            <select name="entryDate" id="dateSelect">
+              <option value="all" selected>全部交易日</option>
+            </select>
+          </label>
+          <label>搜索标的
+            <input type="search" name="query" placeholder="名称 / 代码" autocomplete="off">
+          </label>
+        </form>
+
+        <div class="bt-tabs" role="tablist" aria-label="视图切换">
+          <button type="button" role="tab" id="tabTrades" aria-selected="true" class="active">逐笔交易明细 <b id="tabTradesCnt">0</b></button>
+          <button type="button" role="tab" id="tabDaily" aria-selected="false">每日信号汇总 <b id="tabDailyCnt">0</b></button>
+        </div>
+
+        <div id="tradesPanel" class="bt-table-wrap">
+          <table class="bt-table">
+            <thead>
+              <tr>
+                <th>建仓日</th>
+                <th>标的 / 人气</th>
+                <th>模型分类</th>
+                <th>买入收盘价</th>
+                <th>止损价 / 距</th>
+                <th>2:1 止盈价</th>
+                <th>状态 / 平仓原因</th>
+                <th>卖出 / 最新价</th>
+                <th>收益% / R倍</th>
+                <th>持仓</th>
+              </tr>
+            </thead>
+            <tbody id="tradesBody"></tbody>
+          </table>
+        </div>
+
+        <div id="dailyPanel" class="bt-table-wrap" hidden>
+          <table class="bt-table">
+            <thead>
+              <tr>
+                <th>交易日</th>
+                <th>总信号数</th>
+                <th>模型 A</th>
+                <th>模型 C</th>
+                <th>模型 B</th>
+                <th>模型 K</th>
+                <th>2:1 止盈</th>
+                <th>触及止损</th>
+                <th>持仓中</th>
+                <th>已平仓胜率</th>
+                <th>已平仓均收益</th>
+              </tr>
+            </thead>
+            <tbody id="dailyBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="method">
+        <summary>回测口径、撮合假设与每日自动记录机制说明</summary>
+        <p id="ruleLine"></p>
+        <p><strong>买入价口径</strong>：每个交易日收盘后扫描全市场符合 84宝丰隆策略（主板非 ST、近 20 日涨停 ≥ 3 次、5 日均额 &gt; 2 亿、多头排列 M5&gt;M20&gt;M30 且 M20/M30 向上、回踩 M5/M10/M20 或反包企稳、止损距 ≤ 5%）的全部标的，以当日<strong>前复权收盘价</strong>记录买入。</p>
+        <p><strong>卖出与止损撮合口径（严格遵守 A 股 T+1）</strong>：自建仓次日（T+1）起逐日核验真实 OHLC 日线。若当日<strong>低开 ≤ 止损价</strong>，按真实开盘价止损；若<strong>高开 ≥ 2:1 止盈价</strong>，按真实开盘价止盈；若盘中同时触及止损价与止盈价，为避免夸大胜率<strong>保守按止损价平仓</strong>；单边触及则按止损价或 2:1 止盈价结算。未触及双方价位的标的保持「持仓中」，并在每个交易日收盘自动结算或更新浮盈亏。</p>
+        <p><strong>数据来源与前瞻累计</strong>：历史回填样本基于公开涨停池与腾讯前复权日K逐日复演（不构成未来收益保证；24h 人气榜连续天数自 2026-12-14 起开始有真实逐日记录，更早历史日期显示为技术全样本）；此后每个交易日收盘由 GitHub Actions 自动追加当日新信号并结算历史持仓。</p>
+      </details>
+    </div>
+
+    <footer>
+      <span>息壤 / BFL BACKTEST</span>
+      <a href="bfl.html">返回 84宝丰隆低吸 ↗</a>
+      <a href="market.html">查看大盘概览 ↗</a>
+    </footer>
+  </main>
+</div></body>
+</html>

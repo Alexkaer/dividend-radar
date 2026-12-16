@@ -1,4 +1,6 @@
-.bfl-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bfl-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bfl-actions .bfl-backtest-link{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid var(--cyan);color:var(--cyan);background:#10232b;text-decoration:none;font-size:12px;font-weight:600}
+.bfl-actions .bfl-backtest-link:hover{background:#16313d;color:#e8f8fa}
 .bfl-actions #refreshQuotes{border-color:#86c96c;color:#b1f378;background:#192c1d}
 .bfl-ratio-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 18px;margin:14px 0 10px;font-variant-numeric:tabular-nums}
 .bfl-ratio-row .up-num{font-size:32px;font-weight:700;color:#ff8891}

@@ -38,6 +38,7 @@ jobs:
           python scripts/test_fundamentals.py
           python scripts/test_market.py
           python scripts/test_leaders.py
+          python scripts/test_bfl_backtest.py
           node scripts/test_leaders.cjs
       - name: Validate browser scripts
         run: |
@@ -57,9 +58,11 @@ jobs:
           node --check strategy-live.js
           node --check strategy-ranking.js
           node --check bfl.js
+          node --check bfl-backtest.js
           node scripts/test_strategy_ranking.cjs
           node scripts/test_strategy_live.cjs
           node scripts/test_bfl.cjs
+          node scripts/test_bfl_backtest.cjs
           python scripts/test_strategy.py
           node scripts/test_strategy_crypto.cjs
       - name: Refresh complete market data
@@ -121,12 +124,23 @@ jobs:
         run: |
           echo '::warning::Retaining the last verified leader snapshot.'
           test -f data/leaders.json
+      - name: Update daily BFL strategy backtest ledger
+        if: (github.event_name == 'schedule' && github.event.schedule == '30 9 * * 1-5') || github.event_name == 'workflow_dispatch'
+        id: bfl_backtest
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/update_bfl_backtest.py
+      - name: Preserve BFL backtest ledger on failure
+        if: steps.bfl_backtest.outcome == 'failure'
+        run: |
+          echo '::warning::Retaining the last verified BFL backtest ledger.'
+          test -f data/bfl-backtest.json
       - name: Commit successful snapshots
-        if: steps.leaders.outcome == 'success' || steps.refresh.outcome == 'success' || steps.market_refresh.outcome == 'success' || steps.hardware_refresh.outcome == 'success'
+        if: steps.leaders.outcome == 'success' || steps.refresh.outcome == 'success' || steps.market_refresh.outcome == 'success' || steps.hardware_refresh.outcome == 'success' || steps.bfl_backtest.outcome == 'success'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/dividend-base.json data/stocks.json data/market.json data/hardware.json data/leaders.json data/hot-history.json
+          git add data/dividend-base.json data/stocks.json data/market.json data/hardware.json data/leaders.json data/hot-history.json data/bfl-backtest.json
           git diff --cached --quiet || git commit -m 'data: refresh dividend snapshot'
           git pull --rebase origin main
           git push
@@ -137,8 +151,8 @@ jobs:
           cp data/industry-codes.json data/dividend-base.json _site/data/
           cp index.html style.css app.js share.js live-data.js market.html market.css market.js hardware.html hardware.css hardware.js hardware-metrics.js visitor-count.js dialog-dismiss.js _site/
           cp leaders.html leaders.css leaders.js _site/
-          cp bfl.html bfl.css bfl.js _site/
-          cp data/leaders.json data/hot-history.json _site/data/
+          cp bfl.html bfl.css bfl.js bfl-backtest.html bfl-backtest.css bfl-backtest.js _site/
+          cp data/leaders.json data/hot-history.json data/bfl-backtest.json _site/data/
           cp strategy.html strategy.css strategy.js strategy-live.js strategy-ranking.js _site/
           cp data/stocks.json data/market.json data/hardware.json data/hardware-universe.json _site/data/
           if [ -f data/strategies.json ]; then cp data/strategies.json _site/data/; fi
