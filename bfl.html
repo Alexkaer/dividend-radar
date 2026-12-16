@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="leaders.css?v=20261214-v2">
   <link rel="stylesheet" href="bfl.css?v=20261216-opt">
   <script src="live-data.js?v=20261214-live" defer></script>
-  <script src="strategy-live.js?v=20261216-opt" defer></script>
-  <script src="bfl.js?v=20261216-opt" defer></script>
+  <script src="strategy-live.js?v=20261216-v4" defer></script>
+  <script src="bfl.js?v=20261216-v4" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -109,20 +109,6 @@
               <option value="0">不限止损距</option>
             </select>
           </label>
-          <label>回调天数
-            <select name="pullDays">
-              <option value="all" selected>2–8 日（全部）</option>
-              <option value="2-3">2–3 日（望二观三）</option>
-              <option value="4-8">4–8 日（充分回踩）</option>
-            </select>
-          </label>
-          <label>高位 A 杀防护
-            <select name="highGuard">
-              <option value="hide65" selected>过滤高位（隐藏30日涨幅≥65%）</option>
-              <option value="hide45">严格低位（仅看30日涨幅&lt;45%）</option>
-              <option value="showAll">全部展示（含高位警惕）</option>
-            </select>
-          </label>
           <label>搜索标的
             <input type="search" name="query" placeholder="名称 / 代码" autocomplete="off">
           </label>
@@ -182,11 +168,11 @@
       <details class="method">
         <summary>84宝丰隆 247 视频复盘口径、K线三线实证与近半年回测红线</summary>
         <p id="sourceLine"></p>
-        <p><strong>选股硬条件与优先级</strong>：仅沪深主板 10cm（非 ST、非创业板、非科创板、非北交所）；近 20 个交易日涨停次数 <strong>≥ 2 次（次数越多优先级越高）</strong>；实时联动<strong>同花顺人气榜前 20 名与「持续上榜」标的置顶排序（人气越高优先级越高）</strong>；回调 2–8 日且当日非涨停（涨跌幅 -3%～+6.5%）；5 日日均成交额 <strong>&gt; 2 亿</strong>；多头排列 <strong>M5 &gt; M20 &gt; M30</strong> 且 M20↑、M30↑、股价 &gt; M30；并硬性要求距触发均线（M5/M10/M20）或企稳阳线最低点的<strong>乖离率 / 止损距离 ≤ 5%</strong>。</p>
+        <p><strong>选股硬条件与优先级</strong>：仅沪深主板 10cm（非 ST、非创业板、非科创板、非北交所）；近 20 个交易日涨停次数 <strong>≥ 2 次（次数越多优先级越高）</strong>；实时联动<strong>同花顺人气榜前 20 名与「持续上榜」标的置顶排序（人气越高优先级越高）</strong>；当日非涨停（涨跌幅 -3%～+6.5%）；5 日日均成交额 <strong>&gt; 2 亿</strong>；多头排列 <strong>M5 &gt; M20 &gt; M30</strong> 且 M20↑、M30↑、股价 &gt; M30；并硬性要求距触发均线（M5/M10/M20）或企稳阳线最低点的<strong>乖离率 / 止损距离 ≤ 5%</strong>（不限回调天数与 30 日涨幅）。</p>
         <p><strong>四大企稳模型</strong>：① <strong>模型 A（回踩 M20 黄线企稳）</strong>：近 4 日曾破 M5，近 2 日最低价贴近 M20（≤103%）且收盘守住 M20（≥99%）；② <strong>模型 C（回踩 M10 均线企稳）</strong>：近 4 日曾破 M5，近 2 日最低价贴近 M10（≤102%）且收盘守住 M10（≥99%）；③ <strong>模型 B（破 M5 重站企稳阳）</strong>：近 3 日曾破 M5，今日收阳重站 M5；④ <strong>模型 K（阳线反包企稳）</strong>：昨收阴、今日不破昨低且阳线覆盖昨开盘价。</p>
         <p><strong>买点双窗口与 1:3 建仓纪律</strong>：全天仅在 <strong>9:15–9:25 竞价 / 9:30–9:45（早盘水下低开试错）</strong> 与 <strong>14:30–14:45（尾盘企稳确认）</strong> 两个时段操作，盘中不盯盘；遵循「企稳确认仓位 = 低吸试错仓位 × 3」（水下试错 1/4 + 尾盘企稳 3/4），绝不在下跌中越跌越补、熊市早盘高开一律视为诱多不追。</p>
         <p><strong>卖点与止损纪律</strong>：① 破企稳阳最低点或收盘有效跌破 M5/M20 坚决砍；② 次日集合竞价不及预期直接跑；③ 进场前设好 2:1 条件单止盈，炸板/冲板失败不犹豫直接走，连板新高越强越减留底仓。</p>
-        <p><strong>近半年主板回测红线提示（2026-06-15 至 2026-12-14）</strong>：全量 3,053 只主板实测表明，在下跌熊市无风控机械执行会遭遇高位妖股 A 杀；<strong>模型 A（回踩 M20）回撤显著小于模型 B</strong>，且 30 日涨幅 ≥ 65% 的高位连板股回撤极大，默认已开启「高位 A 杀防护」。当早盘 9:40–10:30 跌停 ≥ 10 家或涨停 &lt; 50 家且有跌停时，优先空仓等待主升反弹月。</p>
+        <p><strong>仓位与情绪风控</strong>：严格按「以损定量（单只最大止损 1%）∩ 1/2 凯利仓位」控仓，不再额外设置 30 日涨幅高位过滤。当早盘 9:40–10:30 跌停 ≥ 10 家或涨停 &lt; 50 家且有跌停时，优先空仓等待主升反弹期。</p>
       </details>
     </div>
     <footer>

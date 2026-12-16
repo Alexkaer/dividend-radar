@@ -17,7 +17,7 @@ _INTRADAY_CONTEXT = {}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
-BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop-v3'
+BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop-v4'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
@@ -383,8 +383,6 @@ def bfl_pullback_match(bars):
         return None
     latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
     pull_days = (len(bars) - 1) - latest_limit_idx
-    if not (2 <= pull_days <= 8):
-        return None
     if not (-3.0 <= last['change'] <= 6.5):
         return None
 
@@ -485,15 +483,13 @@ def bfl_pullback_match(bars):
 
     low30 = min(b['low'] for b in bars[-30:])
     gain30 = ((last['close'] / low30) - 1) * 100 if low30 > 0 else 0.0
-    high_pos = gain30 >= 65.0
-    if risk_pct > 5.0 + 1e-9 or high_pos:
-        pos = 5 if not high_pos else 0
-        status = f"{models[0]} · 高位警惕仅观察" if high_pos else f"{models[0]} · 止损偏宽仅观察"
-        action = '高位观察' if high_pos else '轻仓观察'
+    if risk_pct > 5.0 + 1e-9:
+        pos = 5
+        status = f"{models[0]} · 止损偏宽仅观察"
+        action = '轻仓观察'
     else:
         # 以损定量(单笔最大止损1%) 结合半凯利/企稳上限10%
-        sizing = int(round(min(10.0, max(3.0, 100.0 / max(risk_pct, 1.0)))))
-        pos = min(sizing, 5) if gain30 >= 45.0 else sizing
+        pos = int(round(min(10.0, max(3.0, 100.0 / max(risk_pct, 1.0)))))
         status = f"{models[0]} · 待尾盘/低开确认"
         action = '企稳确认仓' if pos >= 8 else '半凯利试错仓'
 

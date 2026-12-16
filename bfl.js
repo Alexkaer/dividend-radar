@@ -5,8 +5,6 @@ const DEFAULT_BFL_FILTERS = {
   hits: '2',
   popFilter: 'all',
   maxStopPct: '5',
-  pullDays: 'all',
-  highGuard: 'hide65',
   query: ''
 };
 
@@ -169,14 +167,6 @@ function screenBfl(rows, filters = {}) {
     if (!okStop) continue;
     stageCounts[4]++;
 
-    const pd = Number(row.pullDays) || 0;
-    const okDays = f.pullDays === 'all' || (f.pullDays === '2-3' ? (pd >= 2 && pd <= 3) : (pd >= 4 && pd <= 8));
-    if (!okDays) continue;
-
-    const g30 = Number.isFinite(Number(row.gain30)) ? Number(row.gain30) : 0;
-    const okGuard = f.highGuard === 'showAll' || (f.highGuard === 'hide65' ? g30 < 65 : g30 < 45);
-    if (!okGuard) continue;
-
     if (q && !String(row.code || '').toLowerCase().includes(q) && !String(row.name || '').toLowerCase().includes(q)) {
       continue;
     }
@@ -184,11 +174,8 @@ function screenBfl(rows, filters = {}) {
     out.push({...row, stopCheck, priority: bflPriority(row)});
   }
 
-  // Sort: non-high-position first, then priority (Top-20 sustained popularity + higher 20d limit-ups), then model/gain30
+  // Sort: priority (Top-20 sustained popularity + higher 20d limit-ups), then limitCount20, code
   out.sort((a, b) => {
-    const aHigh = (a.gain30 ?? 0) >= 65 ? 1 : 0;
-    const bHigh = (b.gain30 ?? 0) >= 65 ? 1 : 0;
-    if (aHigh !== bHigh) return aHigh - bHigh;
     if (b.priority !== a.priority) return b.priority - a.priority;
     if ((b.limitCount20 || 0) !== (a.limitCount20 || 0)) return (b.limitCount20 || 0) - (a.limitCount20 || 0);
     return (a.gain30 || 0) - (b.gain30 || 0) || String(a.code).localeCompare(String(b.code));
@@ -287,7 +274,7 @@ function bflPositionPlan(row, options = {}) {
       valid: false, price, stop, stopLabel, stopPct: null, target: null, rewardRisk: targetRR,
       kellyFullPct, kellyPosPct, kellyTag, riskPosPct: 0, shares: 0, amount: 0, positionPct: 0, actualLoss: 0,
       ...splitOneToThree(0, 0, capital, allowAdd),
-      constraint: '最新价已跌破所选止损位，按纪律放弃/观望', warning: null, isHighPos: gain30 >= 65
+      constraint: '最新价已跌破所选止损位，按纪律放弃/观望', warning: null
     };
   }
 
@@ -303,14 +290,11 @@ function bflPositionPlan(row, options = {}) {
   let actualLoss = 0;
   let constraint = '';
   let warning = null;
-  const isHighPos = gain30 >= 65;
 
   if (maxTotalPct <= 0) {
     constraint = '涨跌停对比触发空仓闸门 · 严禁开新仓';
   } else if (kellyFullPct <= 0) {
     constraint = `盈亏比 ${targetRR}:1 未达胜率 ${winRatePct}% 盈亏平衡线 (${breakEvenRR.toFixed(2)}:1)`;
-  } else if (isHighPos) {
-    constraint = `近30日已涨 ${gain30.toFixed(1)}% 属高位警惕区间 · 仅观察防A杀`;
   } else {
     const rawCap = Math.min(riskPosPct, kellyPosPct, singleCap, maxTotalPct);
     shares = Math.floor((capital * rawCap) / price / 100) * 100;
@@ -338,7 +322,7 @@ function bflPositionPlan(row, options = {}) {
     kellyFullPct, kellyPosPct, kellyTag, riskPosPct,
     shares, lots: shares / 100, amount, positionPct, actualLoss,
     ...splitOneToThree(shares, price, capital, allowAdd),
-    constraint, warning, isHighPos, scaled: false
+    constraint, warning, scaled: false
   };
 }
 
@@ -400,8 +384,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           hits: String(data.get('hits') || '2'),
           popFilter: String(data.get('popFilter') || 'all'),
           maxStopPct: String(data.get('maxStopPct') ?? '5'),
-          pullDays: String(data.get('pullDays') || 'all'),
-          highGuard: String(data.get('highGuard') || 'hide65'),
           query: String(data.get('query') || '')
         },
         risk: {
@@ -549,7 +531,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       addSummary('凯利参考', `${(plans[0]?.kellyPosPct * 100 || 0).toFixed(1)}% (${plans[0]?.kellyTag || '半凯利'})`);
 
       // Funnel stages
-      const stageLabels = ['主板≥2板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '人气筛选', '止损距≤上限', '回调/高位防护'];
+      const stageLabels = ['主板≥2板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '人气筛选', '止损距≤上限', '搜索筛选'];
       const stEl = $('stages');
       stEl.replaceChildren();
       stageLabels.forEach((lbl, idx) => {
@@ -568,7 +550,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         const blank = document.createElement('div');
         blank.className = 'blank';
         blank.textContent = rows.length
-          ? '当前筛选条件下无匹配标的（可放宽「企稳模型」或切回「全部展示」查看高位股）。'
+          ? '当前筛选条件下无匹配标的（可放宽「企稳模型」「人气榜筛选」或「止损/乖离上限」）。'
           : '今日收盘无符合 84宝丰隆 涨停回调多头企稳条件的标的，按纪律空仓等待。';
         cardsEl.append(blank);
         return;
@@ -583,7 +565,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         const g30 = Number(row.gain30 ?? 0);
 
         const card = document.createElement('article');
-        card.className = 'pick ' + (g30 >= 65 ? 'bfl-high' : isA ? 'bfl-model-a' : 'bfl-model-b');
+        card.className = 'pick ' + (isA ? 'bfl-model-a' : 'bfl-model-b');
 
         // Heading
         const h = document.createElement('div');
@@ -646,8 +628,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           tags.append(amtTag);
         }
         const gainTag = document.createElement('span');
-        gainTag.className = g30 >= 65 ? 'badge-high' : g30 >= 45 ? 'badge-mid' : 'badge-low';
-        gainTag.textContent = g30 >= 65 ? `⚠ 30日已涨 +${g30.toFixed(1)}%` : `30日涨幅 +${g30.toFixed(1)}%`;
+        gainTag.textContent = `30日涨幅 +${g30.toFixed(1)}%`;
         tags.append(gainTag);
         card.append(tags);
 
@@ -724,12 +705,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           pBox.append(stage);
         }
 
-        if (plan.warning || plan.isHighPos) {
+        if (plan.warning) {
           const al = document.createElement('div');
-          al.className = 'position-alert' + (plan.isHighPos ? ' danger' : '');
-          al.textContent = plan.isHighPos
-            ? `回测高危红线：近30日涨幅已达 +${g30.toFixed(1)}%，近半年主板回测显示高位连板回调 A 杀风险极高，已自动压至 0 仓。`
-            : plan.warning;
+          al.className = 'position-alert';
+          al.textContent = plan.warning;
           pBox.append(al);
         }
 

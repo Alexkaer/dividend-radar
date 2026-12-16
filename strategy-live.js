@@ -2,7 +2,7 @@
 (function(root) {
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
-  const BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop-v3';
+  const BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop-v4';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
@@ -165,7 +165,6 @@
       if (bars[i].limit === 1) latestLimitIdx = i;
     }
     const pullDays = (bars.length - 1) - latestLimitIdx;
-    if (pullDays < 2 || pullDays > 8) return null;
     if (!(last.change >= -3.0 && last.change <= 6.5)) return null;
 
     const m5 = sum(bars.slice(-5).map(b => b.close)) / 5;
@@ -254,15 +253,13 @@
 
     const low30 = Math.min(...bars.slice(-30).map(b => b.low));
     const gain30 = low30 > 0 ? ((last.close / low30) - 1) * 100 : 0;
-    const highPos = gain30 >= 65.0;
     let pos, status, action;
-    if (riskPct > 5.0 + 1e-9 || highPos) {
-      pos = highPos ? 0 : 5;
-      status = highPos ? `${models[0]} · 高位警惕仅观察` : `${models[0]} · 止损偏宽仅观察`;
-      action = highPos ? '高位观察' : '轻仓观察';
+    if (riskPct > 5.0 + 1e-9) {
+      pos = 5;
+      status = `${models[0]} · 止损偏宽仅观察`;
+      action = '轻仓观察';
     } else {
-      const sizing = Math.round(Math.min(10, Math.max(3, 100 / Math.max(riskPct, 1))));
-      pos = gain30 >= 45.0 ? Math.min(sizing, 5) : sizing;
+      pos = Math.round(Math.min(10, Math.max(3, 100 / Math.max(riskPct, 1))));
       status = `${models[0]} · 待尾盘/低开确认`;
       action = pos >= 8 ? '企稳确认仓' : '半凯利试错仓';
     }

@@ -247,10 +247,16 @@ class StrategyTests(unittest.TestCase):
         self.assertLessEqual(item_b['riskPct'], 5.0)
         self.assertAlmostEqual(item_b['firstTarget'], 14.0 + 2 * (14.0 - 13.45), places=2)
 
-        # Allow 2 limits (>=2 passes), reject 1 limit (<2)
+        # Allow 2 limits (>=2 passes), reject 1 limit (<2), and allow pullDays outside 2-8 (e.g. pullDays=10)
         two_limits = copy.deepcopy(pure_b)
         two_limits[-6]['limit'] = 0
         self.assertEqual(bfl_pullback_match(two_limits)['limitCount20'], 2)
+        long_pull = copy.deepcopy(pure_b)
+        for idx in (-6, -5, -4):
+            long_pull[idx]['limit'] = 0
+        long_pull[-12]['limit'] = 1
+        long_pull[-11]['limit'] = 1
+        self.assertEqual(bfl_pullback_match(long_pull)['pullDays'], 10)
         one_limit = copy.deepcopy(two_limits)
         one_limit[-5]['limit'] = 0
         self.assertIsNone(bfl_pullback_match(one_limit))

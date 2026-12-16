@@ -141,12 +141,22 @@ function makeHistory() {
   assert.ok(item.rewardRisk >= 2.0);
   assert.equal(item.ruleVersion, live.BFL_RULE_VERSION);
 
-  // Allow 2 limits (>=2 passes), reject 1 limit (<2)
+  // Allow 2 limits (>=2 passes), reject 1 limit (<2), and do not cap pullback days (pullDays=10 passes)
   const twoLim = bars.map(b => ({...b}));
   twoLim[34].limit = 0;
   const twoItem = live.bflPullbackMatch(twoLim);
   assert.ok(twoItem);
   assert.equal(twoItem.limitCount20, 2);
+
+  const longPull = bars.map(b => ({...b}));
+  longPull[34].limit = 0;
+  longPull[35].limit = 0;
+  longPull[36].limit = 0;
+  longPull[28].limit = 1;
+  longPull[29].limit = 1;
+  const longPullItem = live.bflPullbackMatch(longPull);
+  assert.ok(longPullItem);
+  assert.equal(longPullItem.pullDays, 10);
 
   const oneLim = twoLim.map(b => ({...b}));
   oneLim[35].limit = 0;
