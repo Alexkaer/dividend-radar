@@ -100,6 +100,16 @@ class LeaderTests(unittest.TestCase):
                 strategy.publish({'asOf': '2026-12-11'}, path)
             self.assertEqual(json.loads(path.read_text())['asOf'], '2026-12-14')
 
+    def test_hot_streak_counts_consecutive_top50_days(self):
+        days = [
+            dict(date='2026-12-14', ranks={'002261': 9, '000001': 12, '000002': 55}),
+            dict(date='2026-12-15', ranks={'002261': 17, '000002': 20}),
+            dict(date='2026-12-16', ranks={'002261': 9, '000001': 10, '000002': 25}),
+        ]
+        self.assertEqual(strategy.hot_streak('002261', days, 50)[0], 3)
+        self.assertEqual(strategy.hot_streak('000001', days, 50)[0], 1)
+        self.assertEqual(strategy.hot_streak('000002', days, 50)[0], 2)
+
 
 if __name__ == '__main__':
     unittest.main()

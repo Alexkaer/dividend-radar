@@ -3,7 +3,7 @@
 const DEFAULT_BFL_FILTERS = {
   model: 'all',
   hits: '3',
-  popFilter: 'all',
+  popFilter: 'top50d3',
   maxStopPct: '5',
   query: ''
 };
@@ -121,13 +121,14 @@ function bflStopMetrics(row, priceOverride = null) {
 function bflPriority(row) {
   const hits = Number(row.limitCount20) || 0;
   const rank = Number(row.popRank);
+  const popDays = Number(row.popDays) || 0;
   const longTerm = Boolean(row.popLongTerm || row.popTag === '持续上榜');
   let popScore = 0;
   if (Number.isFinite(rank) && rank > 0) {
-    if (rank <= 20) {
-      popScore = 60 + (21 - rank) * 2.5 + (longTerm ? 30 : 0);
+    if (rank <= 50) {
+      popScore = 50 + (51 - rank) * 1.2 + popDays * 10 + (longTerm ? 20 : 0);
     } else if (rank <= 100) {
-      popScore = 15 + Math.max(0, (101 - rank) * 0.25) + (longTerm ? 10 : 0);
+      popScore = 10 + Math.max(0, (101 - rank) * 0.2) + popDays * 5 + (longTerm ? 10 : 0);
     }
   }
   const hitScore = hits * 20;
@@ -154,11 +155,14 @@ function screenBfl(rows, filters = {}) {
 
     const rank = Number(row.popRank);
     const hasRank = Number.isFinite(rank) && rank > 0;
+    const popDays = Number(row.popDays) || 0;
     const longTerm = Boolean(row.popLongTerm || row.popTag === '持续上榜');
     const okPop = f.popFilter === 'all' ||
-      (f.popFilter === 'top20' ? (hasRank && rank <= 20) :
-        f.popFilter === 'top20long' ? (hasRank && rank <= 20 && longTerm) :
-          (hasRank && rank <= 100));
+      (f.popFilter === 'top50d3' ? (hasRank && rank <= 50 && (popDays >= 3 || longTerm)) :
+        f.popFilter === 'top50' ? (hasRank && rank <= 50) :
+          f.popFilter === 'top20' ? (hasRank && rank <= 20) :
+            f.popFilter === 'top20long' ? (hasRank && rank <= 20 && (popDays >= 3 || longTerm)) :
+              (hasRank && rank <= 100));
     if (!okPop) continue;
     stageCounts[3]++;
 
@@ -366,6 +370,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     let report = null;
     let market = null;
+    let hotHistory = null;
     let hotMap = {};
     let quotes = {};
     let busy = false;
@@ -382,7 +387,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         filters: {
           model: String(data.get('model') || 'all'),
           hits: String(data.get('hits') || '3'),
-          popFilter: String(data.get('popFilter') || 'all'),
+          popFilter: String(data.get('popFilter') || 'top50d3'),
           maxStopPct: String(data.get('maxStopPct') ?? '5'),
           query: String(data.get('query') || '')
         },
@@ -442,7 +447,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       const cntA = rows.filter(r => hasModel(r, 'A')).length;
       const cntC = rows.filter(r => hasModel(r, 'C')).length;
       const cntBK = rows.filter(r => hasModel(r, 'B') || hasModel(r, 'K')).length;
-      const cntTop20 = rows.filter(r => Number(r.popRank) > 0 && Number(r.popRank) <= 20).length;
+      const cntTop50D3 = rows.filter(r => Number(r.popRank) > 0 && Number(r.popRank) <= 50 && ((Number(r.popDays) || 0) >= 3 || r.popLongTerm || r.popTag === '持续上榜')).length;
       $('modelTotal').textContent = `基准 ${asOf} · 共 ${rows.length} 只`;
 
       const statsEl = $('modelStats');
@@ -451,7 +456,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         ['m-a', '模型A · 踩M20', cntA],
         ['m-c', '模型C · 踩M10', cntC],
         ['m-b', '模型B/K · M5/反包', cntBK],
-        ['m-pop', '人气榜前20', cntTop20]
+        ['m-pop', '24h前50·连续≥3天', cntTop50D3]
       ]) {
         const box = document.createElement('div');
         box.className = 'bfl-model-box ' + cls;
@@ -531,7 +536,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       addSummary('凯利参考', `${(plans[0]?.kellyPosPct * 100 || 0).toFixed(1)}% (${plans[0]?.kellyTag || '半凯利'})`);
 
       // Funnel stages
-      const stageLabels = ['主板≥3板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '人气筛选', '止损距≤上限', '搜索筛选'];
+      const stageLabels = ['主板≥3板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '24h前50·连续≥3天', '止损距≤上限', '搜索筛选'];
       const stEl = $('stages');
       stEl.replaceChildren();
       stageLabels.forEach((lbl, idx) => {
@@ -601,8 +606,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         tags.className = 'tags';
         if (Number(row.popRank) > 0) {
           const popTag = document.createElement('strong');
-          popTag.className = Number(row.popRank) <= 20 ? 'badge-pop-top' : 'badge-pop';
-          popTag.textContent = `🔥 人气 #${row.popRank}` + (row.popLongTerm || row.popTag === '持续上榜' ? ' · 持续上榜' : '');
+          const days = Number(row.popDays) || 0;
+          const isQual = Number(row.popRank) <= 50 && (days >= 3 || row.popLongTerm || row.popTag === '持续上榜');
+          popTag.className = isQual ? 'badge-pop-top' : 'badge-pop';
+          const streakText = days > 0 ? ` · 连续${days}天在榜` : (row.popLongTerm || row.popTag === '持续上榜' ? ' · 持续上榜' : '');
+          popTag.textContent = `🔥 24h人气 #${row.popRank}${streakText}`;
+          if (Array.isArray(row.popTrail) && row.popTrail.length) {
+            popTag.title = '连续在榜轨迹：' + row.popTrail.map(t => `${t.date.slice(5)} #${t.rank}`).join(' → ');
+          }
           tags.append(popTag);
         }
         for (const m of (row.models || [])) {
@@ -729,6 +740,11 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         const p2 = document.createElement('p');
         p2.textContent = row.confirmation || '';
         det.append(sum, p1, p2);
+        if (Array.isArray(row.popTrail) && row.popTrail.length) {
+          const p3 = document.createElement('p');
+          p3.textContent = '24h 人气连续在榜轨迹：' + row.popTrail.map(t => `${t.date} 第${t.rank}名`).join(' → ');
+          det.append(p3);
+        }
         card.append(det);
 
         cardsEl.append(card);
@@ -800,7 +816,11 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     async function ensureHotList(force = false) {
       if (!window.StrategyLive?.fetchHotList) return;
       try {
-        const next = await window.StrategyLive.fetchHotList(force);
+        const liveHot = await window.StrategyLive.fetchHotList(force);
+        const session = report?.groupAsOf?.bflPullback || report?.asOf || hotHistory?.asOf || null;
+        const next = window.StrategyLive.computeHotStreaks
+          ? window.StrategyLive.computeHotStreaks(hotHistory, liveHot, session, 50)
+          : liveHot;
         if (next && Object.keys(next).length) {
           hotMap = next;
           if (report) render();
@@ -861,15 +881,22 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       const pick = (a, b) => window.StrategyLive?.pickFresherMarket ? window.StrategyLive.pickFresherMarket(a, b) : (b || a);
       market = pick(window.RadarLive?.cache?.get('market'), window.RadarLive?.cache?.get('market-pulse'));
 
-      const [stratRes, mktRes] = await Promise.allSettled([
+      const [stratRes, mktRes, histRes] = await Promise.allSettled([
         fetch(new URL('data/strategies.json', location.href), {cache: 'no-store', credentials: 'omit'}).then(r => r.ok ? r.json() : null),
-        fetch(new URL('data/market.json', location.href), {cache: 'no-store', credentials: 'omit'}).then(r => r.ok ? r.json() : null)
+        fetch(new URL('data/market.json', location.href), {cache: 'no-store', credentials: 'omit'}).then(r => r.ok ? r.json() : null),
+        fetch(new URL('data/hot-history.json', location.href), {cache: 'no-store', credentials: 'omit'}).then(r => r.ok ? r.json() : null)
       ]);
       if (stratRes.status === 'fulfilled' && stratRes.value?.groups) {
         report = window.StrategyLive ? window.StrategyLive.mergeReports(report, stratRes.value) : stratRes.value;
       }
       if (mktRes.status === 'fulfilled' && mktRes.value) {
         market = pick(market, mktRes.value);
+      }
+      if (histRes.status === 'fulfilled' && histRes.value?.days) {
+        hotHistory = histRes.value;
+        if (window.StrategyLive?.computeHotStreaks) {
+          hotMap = window.StrategyLive.computeHotStreaks(hotHistory, {}, hotHistory.asOf, 50);
+        }
       }
 
       if (report) {

@@ -1,6 +1,6 @@
 'use strict';
 
-const stages = ['人气榜', '主板可选', '涨停达标', '板块龙头', '多头趋势', '均线信号', '止损≤5%', '资金确认'];
+const stages = ['24h人气前50', '连续≥3天/主板', '涨停达标', '板块龙头', '多头趋势', '均线信号', '止损≤5%', '资金确认'];
 
 function stopMetrics(row, signals) {
   const price = Number(row.price);
@@ -31,15 +31,16 @@ function stopMetrics(row, signals) {
 
 function leaderPriority(row) {
   const hits = (row.hits || []).length;
-  const rank = Number(row.rank) || 21;
+  const rank = Number(row.rank) || 51;
+  const popDays = Number(row.popDays) || 0;
   const longTerm = row.popularityTag === '持续上榜';
   const hitDates = Array.isArray(row.hits) ? row.hits.filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort() : [];
   const spanDays = hitDates.length >= 2
     ? Math.round((Date.parse(hitDates[hitDates.length - 1] + 'T00:00:00Z') - Date.parse(hitDates[0] + 'T00:00:00Z')) / 86400000)
     : 0;
-  // Rule 1 & 2: more 20d limit-ups -> higher priority; higher popularity & sustained presence -> higher priority
+  // Rule 1 & 2: more 20d limit-ups -> higher priority; higher 24h popularity & consecutive days -> higher priority
   const hitScore = hits * 30;
-  const popScore = Math.max(0, 21 - rank) * 1.5 + (longTerm ? 15 : 0) + (spanDays >= 5 ? 5 : 0);
+  const popScore = Math.max(0, 51 - rank) * 0.8 + popDays * 6 + (longTerm ? 15 : 0) + (spanDays >= 5 ? 5 : 0);
   return Math.round((hitScore + popScore) * 10) / 10;
 }
 
@@ -47,6 +48,7 @@ function screenLeaders(rows, options) {
   const counts = stages.map(() => 0);
   const selected = [], checks = [];
   const maxStopPct = Number(options.maxStopPct) || 0;
+  const minPopDays = Number(options.minPopDays) || 0;
   const requireLongPop = Boolean(options.longPop);
   for (const row of rows) {
     if (row.rank > options.rank) continue;
@@ -55,12 +57,14 @@ function screenLeaders(rows, options) {
     const stopCheck = stopMetrics(row, signals);
     const stopOk = !maxStopPct || !Number.isFinite(row.price) ||
       stopCheck.candidates.some(c => c.pct <= maxStopPct + 1e-9);
-    const popOk = !requireLongPop || row.popularityTag === '持续上榜';
+    const popDays = Number(row.popDays) || 0;
+    const popOk = (!minPopDays || popDays >= minPopDays || row.popularityTag === '持续上榜') &&
+      (!requireLongPop || row.popularityTag === '持续上榜');
     const main = Number.isFinite(row.flow) && row.flow >= options.flow;
     const board = row.institution?.net > 0;
     const funding = {either: main || board, both: main && board, main, board}[options.mode];
     const reasons = [
-      row.excluded ? '范围外' : row.missing ? '日线不足' : !popOk ? '非持续上榜' : '',
+      row.excluded ? '范围外' : row.missing ? '日线不足' : !popOk ? (minPopDays ? `连续在榜不足 ${minPopDays} 天（${popDays}天）` : '非持续上榜') : '',
       row.hits.length < options.hits && '涨停次数不足',
       !leaders.length && '未进热门板块指定名次',
       !row.trend && '均线未多头向上',
@@ -558,7 +562,7 @@ function init() {
         <div><a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a> <small>${esc(r.code)}</small></div>
         <div class="price">${r.price.toFixed(2)} <span class="${direction}">${r.change > 0 ? '+' : ''}${r.change.toFixed(2)}%</span></div>
       </div>
-      <div class="tags"><strong class="tier-badge tier-${disc.tier.code}">${esc(disc.tier.label)}</strong><strong>人气 #${r.rank}</strong>${disc.heatInfo ? `<span class="${disc.heatInfo.runaway ? 'heat-runaway' : 'heat-tag'}">${esc(disc.heatInfo.label)}</span>` : ''}${r.popularityTag ? `<strong class="heat-tag">${esc(r.popularityTag)}</strong>` : ''}<strong>20 日 ${r.hits.length} 次涨停</strong><span>优先度 ${(r.priority ?? leaderPriority(r)).toFixed(0)}分</span>${r.stopCheck?.best ? `<span class="${r.stopCheck.best.pct <= 5 ? '' : 'warn-tag'}">最近止损 -${r.stopCheck.best.pct.toFixed(1)}% (${esc(r.stopCheck.best.label)})</span>` : ''}<span class="zone-badge zone-${disc.entryZone.code}">${esc(disc.entryZone.label)}</span>${disc.dipStatus ? `<span class="dip-badge dip-${disc.dipStatus.code}">${esc(disc.dipStatus.label)}</span>` : ''}${disc.persistence ? `<span class="${disc.persistence.sustained ? '' : 'warn-tag'}">${esc(disc.persistence.label)}</span>` : ''}${r.sealed ? '<strong>当日涨停</strong>' : ''}
+      <div class="tags"><strong class="tier-badge tier-${disc.tier.code}">${esc(disc.tier.label)}</strong><strong>24h人气 #${r.rank}</strong>${r.popDays ? `<strong class="heat-tag">连续 ${r.popDays} 天在榜</strong>` : ''}${disc.heatInfo ? `<span class="${disc.heatInfo.runaway ? 'heat-runaway' : 'heat-tag'}">${esc(disc.heatInfo.label)}</span>` : ''}${r.popularityTag ? `<strong class="heat-tag">${esc(r.popularityTag)}</strong>` : ''}<strong>20 日 ${r.hits.length} 次涨停</strong><span>优先度 ${(r.priority ?? leaderPriority(r)).toFixed(0)}分</span>${r.stopCheck?.best ? `<span class="${r.stopCheck.best.pct <= 5 ? '' : 'warn-tag'}">最近止损 -${r.stopCheck.best.pct.toFixed(1)}% (${esc(r.stopCheck.best.label)})</span>` : ''}<span class="zone-badge zone-${disc.entryZone.code}">${esc(disc.entryZone.label)}</span>${disc.dipStatus ? `<span class="dip-badge dip-${disc.dipStatus.code}">${esc(disc.dipStatus.label)}</span>` : ''}${disc.persistence ? `<span class="${disc.persistence.sustained ? '' : 'warn-tag'}">${esc(disc.persistence.label)}</span>` : ''}${r.sealed ? '<strong>当日涨停</strong>' : ''}
         ${r.leaders.map(t => `<span>${esc(t.name)} · 第 ${t.rank}</span>`).join('')}</div>
       <div class="signals">${r.signals.map(s => `<b>${s.kind} MA${s.ma} <small>+${s.gap.toFixed(2)}%</small></b>`).join('')}</div>
       <div class="ma">${r.averages.map((v, i) => `<span>MA${[5,10,20][i]} <b>${v.toFixed(3)}</b></span>`).join('')}</div>
@@ -594,6 +598,7 @@ function init() {
       <details><summary>核对涨停日期与信号</summary>
         <p>${esc(r.source)}日线 · 当日最低 ${r.low.toFixed(2)}${r.recentHigh ? ' · 20 日高点 ' + r.recentHigh.toFixed(2) : ''} · 三条均线均上行。百分比为价格高于均线的幅度。</p>
         <p>涨停日　${esc(r.hits.map(md).join('、'))}</p>
+        ${Array.isArray(r.popTrail) && r.popTrail.length ? `<p>24h 人气连续在榜　${esc(r.popTrail.map(t => `${md(t.date)} #${t.rank}`).join(' → '))}</p>` : ''}
         ${r.leaders.map(t => `<p>${esc(t.name)}　近 5 日 ${t.count} 家次涨停，20 日 ${t.size} 只涨停股参与排名。</p>`).join('')}
       </details>
     </article>`;
@@ -608,6 +613,7 @@ function init() {
       leader: Number(raw.leader),
       ma: Number(raw.ma),
       maxStopPct: Number(raw.maxStopPct) || 0,
+      minPopDays: Number(raw.minPopDays) || 0,
       longPop: raw.longPop === '1',
       flow: Number(raw.flow),
       mode: raw.mode,

@@ -13,6 +13,7 @@ from leader_sources import (CN, THS, daily, institutions, limit_pool, main_flow,
                             popularity, require)
 
 OUTPUT = Path(__file__).resolve().parents[1] / 'data' / 'leaders.json'
+HOT_HISTORY = Path(__file__).resolve().parents[1] / 'data' / 'hot-history.json'
 
 
 def eligible(code, name):
@@ -131,10 +132,52 @@ def get_pool(day, current):
     return rows, source
 
 
+def load_hot_history(path=HOT_HISTORY):
+    if not path.exists():
+        return []
+    try:
+        raw = json.loads(path.read_text(encoding='utf-8'))
+        days = raw.get('days') or []
+        return [d for d in days if isinstance(d, dict) and d.get('date') and isinstance(d.get('ranks'), dict)]
+    except (ValueError, OSError, TypeError):
+        return []
+
+
+def update_hot_history(session, hot, now, path=HOT_HISTORY, limit=50):
+    by_date = {d['date']: d for d in load_hot_history(path)}
+    ranks = {item[1]: int(item[0]) for item in hot[:limit] if int(item[0]) <= limit}
+    by_date[session] = dict(date=session, scope=f'top{limit}', ranks=ranks)
+    days = [by_date[k] for k in sorted(by_date)[-30:]]
+    payload = dict(
+        version=1,
+        source='同花顺24小时人气榜前50',
+        asOf=days[-1]['date'],
+        updatedAt=now.isoformat(timespec='minutes'),
+        days=days,
+    )
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    tmp.replace(path)
+    return days
+
+
+def hot_streak(code, days, max_rank=50):
+    trail = []
+    for entry in reversed(days):
+        rk = (entry.get('ranks') or {}).get(code)
+        if rk is not None and int(rk) <= max_rank:
+            trail.append(dict(date=entry['date'], rank=int(rk)))
+        else:
+            break
+    trail.reverse()
+    return len(trail), trail
+
+
 def build(now):
     dates, calendar = daily(today=now.date())
     days = dates[-5:]
-    hot, ranking = popularity()
+    hot, ranking = popularity(50)
+    hot_days = update_hot_history(days[-1], hot, now)
     with ThreadPoolExecutor(max_workers=4) as workers:
         pools = dict(zip(dates[1:], workers.map(lambda day: get_pool(day, dates[-1]), dates[1:])))
     if os.getenv('LEADER_POOL_CACHE'):
@@ -166,7 +209,9 @@ def build(now):
                 heat_ratio = round(heat / second_heat, 2)
             elif rank > 1 and top_heat and top_heat > 0:
                 heat_ratio = round(heat / top_heat, 2)
+        pop_days, pop_trail = hot_streak(code, hot_days, 50)
         row = dict(rank=rank, code=code, heat=heat, heatRatio=heat_ratio, popularityTag=pop_tag or None,
+                   popDays=pop_days, popTrail=pop_trail,
                    hits=hits.get(code, []), leaders=leaders.get(code, []),
                    institution=buys.get(code), flow=None, flowSource=None)
         if not eligible(code, 'A'):
@@ -188,7 +233,7 @@ def build(now):
                 pass
         return row
 
-    with ThreadPoolExecutor(max_workers=4) as workers:
+    with ThreadPoolExecutor(max_workers=6) as workers:
         rows = list(workers.map(inspect, hot))
     missing = sum(bool(r.get('missing')) for r in rows)
     require(any('price' in r for r in rows), '无有效日线')

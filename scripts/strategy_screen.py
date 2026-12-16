@@ -17,7 +17,7 @@ _INTRADAY_CONTEXT = {}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
-BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop-v5'
+BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop24h-v6'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
@@ -343,17 +343,17 @@ def ma_pullback_plan(bars):
     )
 
 
-def fetch_ths_hot_list():
-    """Fetch Tonghuashun real-time popularity ranking (best-effort)."""
+def fetch_ths_hot_list(session=None, max_rank=50):
+    """Fetch Tonghuashun 24h popularity ranking and compute consecutive days from data/hot-history.json."""
+    out = {}
     try:
         req = urllib.request.Request(
-            'https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/hour/data.txt',
+            'https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/day/data.txt',
             headers={'User-Agent': 'Mozilla/5.0', 'Referer': 'https://eq.10jqka.com.cn/'}
         )
         with urllib.request.urlopen(req, timeout=8) as resp:
             payload = json.load(resp)
         items = (payload.get('data') or {}).get('stock_list') or []
-        out = {}
         for idx, item in enumerate(items, 1):
             code = str(item.get('code') or '').zfill(6)
             if len(code) != 6 or not code.isdigit():
@@ -366,9 +366,39 @@ def fetch_ths_hot_list():
                 popTag=tag,
                 popLongTerm=(tag == '持续上榜'),
             )
-        return out
     except Exception:
-        return {}
+        out = {}
+
+    hist_path = ROOT / 'data' / 'hot-history.json'
+    by_date = {}
+    if hist_path.exists():
+        try:
+            raw = json.loads(hist_path.read_text(encoding='utf-8'))
+            for entry in (raw.get('days') or []):
+                if entry.get('date') and isinstance(entry.get('ranks'), dict):
+                    by_date[entry['date']] = {k: int(v) for k, v in entry['ranks'].items()}
+        except Exception:
+            pass
+    live_top = {c: info['popRank'] for c, info in out.items() if info['popRank'] <= max_rank}
+    if live_top:
+        active_date = session or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
+        by_date[active_date] = live_top
+    dates = sorted(by_date)
+    if dates:
+        all_codes = set(out) | set(by_date[dates[-1]])
+        for code in all_codes:
+            trail = []
+            for d in reversed(dates):
+                rk = by_date[d].get(code)
+                if rk is not None and rk <= max_rank:
+                    trail.append(dict(date=d, rank=rk))
+                else:
+                    break
+            trail.reverse()
+            info = out.setdefault(code, dict(popRank=trail[-1]['rank'] if trail else None, popHeat=0.0, popTag='', popLongTerm=False))
+            info['popDays'] = len(trail)
+            info['popTrail'] = trail
+    return out
 
 
 def bfl_pullback_match(bars):
@@ -839,7 +869,7 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
     report=dict(previous)
     report.setdefault('failures',[])
     updated=False
-    hot_map = fetch_ths_hot_list() if 'bflPullback' in selected else {}
+    hot_map = fetch_ths_hot_list(session) if 'bflPullback' in selected else {}
     for kind in selected:
         if previous.get('groupAsOf',{}).get(kind,'')>session:
             continue
@@ -1059,7 +1089,7 @@ def main():
             if code in ma_contexts and args.cutoff and not bars[-1].get('partial'):
                 ma_missing_cutoff.add(code)
         print('K-line progress:',min(start+5,len(codes)),'/',len(codes),flush=True)
-    hot_map = fetch_ths_hot_list() if 'bflPullback' in selected else {}
+    hot_map = fetch_ths_hot_list(session) if 'bflPullback' in selected else {}
     for kind in selected:
         if kind == 'bflPullback':
             for m in groups[kind]:

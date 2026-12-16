@@ -195,6 +195,24 @@ function makeHistory() {
 
   assert.equal(live.pickFresherMarket(yest, todayClose).asOf, '2026-12-15');
   assert.equal(live.pickFresherMarket(todayClose, todayIntraday).session, '实时收盘核验');
+
+  // 8. 24h Top-50 consecutive days streak computation
+  const hist = {
+    asOf: '2026-12-15',
+    days: [
+      {date: '2026-12-14', ranks: {'002261': 9, '000001': 30, '000002': 55}},
+      {date: '2026-12-15', ranks: {'002261': 17, '000002': 20}}
+    ]
+  };
+  const liveHot = {
+    '002261': {popRank: 9, popHeat: 3323903, popTag: '', popLongTerm: false},
+    '000001': {popRank: 12, popHeat: 100000, popTag: '', popLongTerm: false},
+    '000002': {popRank: 25, popHeat: 90000, popTag: '', popLongTerm: false}
+  };
+  const streaks = live.computeHotStreaks(hist, liveHot, '2026-12-16', 50);
+  assert.equal(streaks['002261'].popDays, 3);
+  assert.equal(streaks['000001'].popDays, 1); // missed 12-15 -> streak resets to 1
+  assert.equal(streaks['000002'].popDays, 2); // 12-14 rank 55 > 50 -> only 12-15 & 12-16 count
 }
 
 console.log('Strategy live tests passed');

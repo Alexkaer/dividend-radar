@@ -53,12 +53,12 @@ def secid(code):
     return ('1.' if code.startswith('6') else '0.') + code
 
 
-def popularity():
+def popularity(limit=50):
     def validate(rows):
         ranked = sorted(rows, key=lambda r: r[0])
-        top = ranked[:20]
-        require([r[0] for r in top] == list(range(1, 21)) and
-                len({r[1] for r in top}) == 20 and
+        top = ranked[:limit]
+        require([r[0] for r in top] == list(range(1, limit + 1)) and
+                len({r[1] for r in top}) == limit and
                 all(re.fullmatch(r'\d{6}', r[1]) for r in top), '人气榜不完整')
         return top
 
@@ -69,7 +69,7 @@ def popularity():
         return validate((int(r['rk']), r['sc'][-6:], None, '') for r in result['data'])
 
     def ths():
-        result = request('https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/hour/data.txt')
+        result = request('https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/day/data.txt')
         rows = []
         for r in result['data']['stock_list']:
             try:
@@ -77,7 +77,7 @@ def popularity():
             except (TypeError, ValueError):
                 heat = None
             tag = (r.get('tag') or {}).get('popularity_tag') or ''
-            rows.append((int(r['order']), r['code'], heat, str(tag)))
+            rows.append((int(r['order']), str(r['code']).zfill(6), heat, str(tag)))
         return validate(rows)
 
     return first('人气', (THS, ths), (EM, east))

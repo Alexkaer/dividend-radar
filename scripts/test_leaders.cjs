@@ -155,7 +155,8 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   // Rule 1-3 upgrades: >=2 hits, sustained top-20 priority, MA20 signal, <=5% stop distance
   const ma20Row = {
     ...base,
-    rank: 3,
+    rank: 35,
+    popDays: 3,
     popularityTag: '持续上榜',
     hits: ['2026-12-01', '2026-12-10'],
     price: 10.4,
@@ -166,9 +167,16 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
     stabilizeLow: 9.95,
     recentHigh: 12.0
   };
+  const shortPopRow = {
+    ...ma20Row,
+    rank: 5,
+    popDays: 2,
+    popularityTag: ''
+  };
   const farRow = {
     ...base,
     rank: 2,
+    popDays: 4,
     hits: ['2026-12-01', '2026-12-10'],
     price: 12.0,
     low: 11.2,
@@ -177,11 +185,11 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
     signals: [{ma: 20, kind: '回踩', gap: 20.0}],
     stabilizeLow: 11.1
   };
-  const optRes = screenLeaders([farRow, ma20Row], {rank: 20, hits: 2, leader: 2, ma: 20, maxStopPct: 5, longPop: true, flow: 5e7, mode: 'either'});
+  const optRes = screenLeaders([farRow, shortPopRow, ma20Row], {rank: 50, hits: 2, leader: 2, ma: 20, maxStopPct: 5, minPopDays: 3, flow: 5e7, mode: 'either'});
   assert.equal(optRes.selected.length, 1);
-  assert.equal(optRes.selected[0].rank, 3);
+  assert.equal(optRes.selected[0].rank, 35);
   assert.ok(optRes.selected[0].stopCheck.best.pct <= 5);
-  assert.ok(leaderPriority(ma20Row) > leaderPriority({...ma20Row, popularityTag: '', rank: 10}));
+  assert.ok(leaderPriority(ma20Row) > leaderPriority({...ma20Row, popularityTag: '', popDays: 1, rank: 45}));
 
   const ma20Plan = positionPlan(ma20Row, {...DEFAULT_RISK, stopBasis: 'ma20', targetMode: '2'});
   assert.equal(ma20Plan.stopKey, 'ma20');
@@ -190,8 +198,8 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
 }
 
 const data = require('../data/leaders.json');
-assert.equal(data.rows.length, 20);
+assert.equal(data.rows.length, 50);
 assert.equal(data.history.at(-1).day, data.asOf);
 assert.equal(Object.values(data.pools).reduce((a, b) => a + b), 20);
-assert.equal(run({}, data.rows).counts.at(-1), run({}, data.rows).selected.length);
+assert.equal(run({rank: 50}, data.rows).counts.at(-1), run({rank: 50}, data.rows).selected.length);
 console.log('Leader screening passed');

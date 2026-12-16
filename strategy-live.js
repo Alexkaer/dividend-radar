@@ -2,11 +2,11 @@
 (function(root) {
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
-  const BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop-v5';
+  const BFL_RULE_VERSION = '2026-12-16-bfl-ma5-10-20-pop24h-v6';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
-  const HOT_CACHE_KEY = 'radar-live-ths-hot-v1';
+  const HOT_CACHE_KEY = 'radar-live-ths-hot24-v2';
 
   const iso = s => s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
   const cnDate = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv-SE', {timeZone: 'Asia/Shanghai'});
@@ -790,7 +790,19 @@
       failures: seed?.failures || []
     };
 
-    const hotMap = selected.includes('bflPullback') ? await fetchHotList().catch(() => ({})) : {};
+    let hotMap = {};
+    if (selected.includes('bflPullback')) {
+      const [liveHot, histData] = await Promise.all([
+        fetchHotList().catch(() => ({})),
+        options.hotHistory
+          ? Promise.resolve(options.hotHistory)
+          : (typeof location !== 'undefined'
+            ? fetch(new URL('data/hot-history.json', location.href), {cache: 'no-store', credentials: 'omit'})
+              .then(r => r.ok ? r.json() : null).catch(() => null)
+            : Promise.resolve(null))
+      ]);
+      hotMap = computeHotStreaks(histData, liveHot, session, 50);
+    }
     const sourceLabel = `浏览器实时筛选 · 涨停池 ${availableDays.length}/${dates.length} 日 · 腾讯前复权日K`;
     for (const kind of selected) {
       const matches = checked.map(r => r.items[kind]).filter(Boolean);
@@ -799,12 +811,10 @@
           if (hotMap[item.code]) Object.assign(item, hotMap[item.code]);
         }
         matches.sort((a, b) => {
-          const aTop = (a.popRank || 999) <= 20 ? 0 : 1;
-          const bTop = (b.popRank || 999) <= 20 ? 0 : 1;
-          if (aTop !== bTop) return aTop - bTop;
-          const aLong = a.popLongTerm ? 0 : 1;
-          const bLong = b.popLongTerm ? 0 : 1;
-          if (aLong !== bLong) return aLong - bLong;
+          const aQual = (a.popRank || 999) <= 50 && ((a.popDays || 0) >= 3 || a.popLongTerm) ? 0 : 1;
+          const bQual = (b.popRank || 999) <= 50 && ((b.popDays || 0) >= 3 || b.popLongTerm) ? 0 : 1;
+          if (aQual !== bQual) return aQual - bQual;
+          if ((b.popDays || 0) !== (a.popDays || 0)) return (b.popDays || 0) - (a.popDays || 0);
           return (a.popRank || 999) - (b.popRank || 999) || (b.limitCount20 || 0) - (a.limitCount20 || 0) || (b.rewardRisk || 0) - (a.rewardRisk || 0) || a.code.localeCompare(b.code);
         });
       } else {
@@ -958,7 +968,7 @@
         }
       } catch {}
     }
-    const payload = await fetchData('https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/hour/data.txt', {}, false, 7000);
+    const payload = await fetchData('https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/day/data.txt', {}, false, 7000);
     const list = payload?.data?.stock_list || [];
     const map = {};
     list.forEach((item, idx) => {
@@ -977,6 +987,48 @@
       try { localStorage.setItem(HOT_CACHE_KEY, JSON.stringify({ts: Date.now(), map})); } catch {}
     }
     return map;
+  }
+
+  function computeHotStreaks(history, liveMap = {}, session = null, maxRank = 50) {
+    const byDate = new Map();
+    for (const entry of (history?.days || [])) {
+      if (entry?.date && entry?.ranks && typeof entry.ranks === 'object') {
+        byDate.set(entry.date, {...entry.ranks});
+      }
+    }
+    const liveTop = {};
+    for (const [code, info] of Object.entries(liveMap || {})) {
+      const rk = Number(info?.popRank);
+      if (rk >= 1 && rk <= maxRank) liveTop[code] = rk;
+    }
+    const activeDate = session || history?.asOf || cnDate();
+    if (Object.keys(liveTop).length) {
+      byDate.set(activeDate, liveTop);
+    }
+    const dates = [...byDate.keys()].sort();
+    const out = {};
+    const allCodes = new Set([...Object.keys(liveMap || {}), ...Object.keys(byDate.get(dates[dates.length - 1]) || {})]);
+    for (const code of allCodes) {
+      const base = liveMap?.[code] ? {...liveMap[code]} : {};
+      const trail = [];
+      for (let i = dates.length - 1; i >= 0; i--) {
+        const rk = Number(byDate.get(dates[i])?.[code]);
+        if (rk >= 1 && rk <= maxRank) {
+          trail.push({date: dates[i], rank: rk});
+        } else {
+          break;
+        }
+      }
+      trail.reverse();
+      const latestRank = base.popRank ?? (trail.length ? trail[trail.length - 1].rank : null);
+      out[code] = {
+        ...base,
+        popRank: latestRank,
+        popDays: trail.length,
+        popTrail: trail
+      };
+    }
+    return out;
   }
 
   const api = {
@@ -998,6 +1050,7 @@
     pickFresherMarket,
     fetchLivePulse,
     fetchHotList,
+    computeHotStreaks,
     mergeReports,
     refresh
   };
