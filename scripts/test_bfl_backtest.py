@@ -4,11 +4,11 @@ import update_bfl_backtest as bt
 
 
 class BflBacktestTests(unittest.TestCase):
-    def test_intraday_2_to_1_win(self):
-        # Entry 10.0, stop 9.6 (4% risk), 2:1 target 10.8
+    def test_intraday_wick_below_stop_does_not_stop_if_close_holds(self):
+        # Entry 10.0, stop 9.6, 2:1 target 10.8; Day 1 dips to 9.4 intraday but closes 9.7 (>=9.6) -> stays open, Day 2 hits 10.8 -> win!
         bars = [
-            dict(date='2026-12-10', open=10.0, high=10.5, low=9.7, close=10.3),
-            dict(date='2026-12-11', open=10.4, high=10.9, low=10.2, close=10.7),
+            dict(date='2026-12-10', open=9.8, high=10.1, low=9.4, close=9.7),
+            dict(date='2026-12-11', open=9.9, high=10.9, low=9.8, close=10.7),
         ]
         res = bt.simulate_trade('2026-12-09', 10.0, 9.6, 10.8, bars)
         self.assertEqual(res['status'], 'win')
@@ -18,21 +18,14 @@ class BflBacktestTests(unittest.TestCase):
         self.assertEqual(res['returnPct'], 8.0)
         self.assertEqual(res['rMultiple'], 2.0)
 
-    def test_intraday_stop_loss(self):
-        bars = [dict(date='2026-12-10', open=9.9, high=10.1, low=9.55, close=9.8)]
+    def test_close_below_stop_fills_at_close(self):
+        bars = [dict(date='2026-12-10', open=9.9, high=10.1, low=9.4, close=9.48)]
         res = bt.simulate_trade('2026-12-09', 10.0, 9.6, 10.8, bars)
         self.assertEqual(res['status'], 'loss')
-        self.assertEqual(res['exitPrice'], 9.6)
-        self.assertEqual(res['returnPct'], -4.0)
-        self.assertEqual(res['rMultiple'], -1.0)
-
-    def test_gap_down_fills_at_open(self):
-        bars = [dict(date='2026-12-10', open=9.3, high=9.7, low=9.2, close=9.5)]
-        res = bt.simulate_trade('2026-12-09', 10.0, 9.6, 10.8, bars)
-        self.assertEqual(res['status'], 'loss')
-        self.assertEqual(res['exitPrice'], 9.3)
-        self.assertEqual(res['returnPct'], -7.0)
-        self.assertIn('低开', res['exitReason'])
+        self.assertEqual(res['exitPrice'], 9.48)
+        self.assertEqual(res['returnPct'], -5.2)
+        self.assertEqual(res['rMultiple'], -1.3)
+        self.assertIn('收盘跌破', res['exitReason'])
 
     def test_gap_up_fills_at_open(self):
         bars = [dict(date='2026-12-10', open=11.0, high=11.1, low=10.5, close=10.9)]
@@ -41,13 +34,6 @@ class BflBacktestTests(unittest.TestCase):
         self.assertEqual(res['exitPrice'], 11.0)
         self.assertEqual(res['returnPct'], 10.0)
         self.assertIn('高开', res['exitReason'])
-
-    def test_same_day_double_touch_is_conservative_loss(self):
-        bars = [dict(date='2026-12-10', open=10.1, high=11.0, low=9.5, close=10.9)]
-        res = bt.simulate_trade('2026-12-09', 10.0, 9.6, 10.8, bars)
-        self.assertEqual(res['status'], 'loss')
-        self.assertEqual(res['exitPrice'], 9.6)
-        self.assertIn('保守', res['exitReason'])
 
     def test_open_trade_mark_to_market(self):
         bars = [dict(date='2026-12-10', open=10.0, high=10.5, low=9.8, close=10.4)]

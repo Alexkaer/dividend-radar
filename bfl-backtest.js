@@ -29,7 +29,7 @@ function applyLiveQuote(trade, quote) {
   const target = Number(trade.targetPrice);
   const risk = entry - stop;
   let liveNote = trade.exitReason || '持仓跟踪中';
-  if (px <= stop) liveNote = '盘中实时已破止损位';
+  if (px < stop) liveNote = '实时价低于止损位（待收盘确认）';
   else if (px >= target) liveNote = '盘中实时已达 2:1 目标';
   return {
     ...trade,

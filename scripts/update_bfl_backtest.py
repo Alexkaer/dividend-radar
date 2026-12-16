@@ -5,11 +5,9 @@ Rules:
   (24h popularity rank & streak + 20d limit-up count + 5d turnover + model tier) and buy ONLY the Top 5
   at T's closing price (if fewer than 5 qualify, buy all qualifying stocks without padding).
 - Exit (from T+1 onward, respecting A-share T+1):
-  - Gap down (`open <= stopPrice`): stop-loss at `open`.
   - Gap up (`open >= targetPrice`): take-profit (2:1) at `open`.
-  - Intraday both hit (`low <= stopPrice and high >= targetPrice`): conservatively settle as stop-loss at `stopPrice`.
-  - Intraday stop (`low <= stopPrice`): stop-loss at `stopPrice`.
   - Intraday target (`high >= targetPrice`): take-profit at `targetPrice`.
+  - Close below stop (`close < stopPrice`): stop-loss at actual `close` (intraday wicks that recover by close do not trigger stop).
   - Otherwise remain `open` and mark-to-market at latest close.
 - Every purchased trade is classified across all triggered models (A/C/B/K).
 - Existing ledger entries are preserved incrementally; open positions are settled as new trading days arrive.
@@ -118,21 +116,8 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
     for idx, bar in enumerate(future_bars, 1):
         o = float(bar['open'])
         h = float(bar['high'])
-        l = float(bar['low'])
+        c = float(bar['close'])
         d = bar['date']
-        if o <= stop:
-            px = o
-            return dict(
-                status='loss',
-                exitDate=d,
-                exitPrice=round(px, 3),
-                exitReason='止损·低开破位',
-                lastDate=d,
-                lastPrice=round(px, 3),
-                holdDays=idx,
-                returnPct=round((px - entry) / entry * 100, 2),
-                rMultiple=round((px - entry) / risk, 2),
-            )
         if o >= target:
             px = o
             return dict(
@@ -146,32 +131,6 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
                 returnPct=round((px - entry) / entry * 100, 2),
                 rMultiple=round((px - entry) / risk, 2),
             )
-        if l <= stop and h >= target:
-            px = stop
-            return dict(
-                status='loss',
-                exitDate=d,
-                exitPrice=round(px, 3),
-                exitReason='止损·同日双触保守止损',
-                lastDate=d,
-                lastPrice=round(px, 3),
-                holdDays=idx,
-                returnPct=round((px - entry) / entry * 100, 2),
-                rMultiple=round((px - entry) / risk, 2),
-            )
-        if l <= stop:
-            px = stop
-            return dict(
-                status='loss',
-                exitDate=d,
-                exitPrice=round(px, 3),
-                exitReason='止损·盘中破位',
-                lastDate=d,
-                lastPrice=round(px, 3),
-                holdDays=idx,
-                returnPct=round((px - entry) / entry * 100, 2),
-                rMultiple=round((px - entry) / risk, 2),
-            )
         if h >= target:
             px = target
             return dict(
@@ -179,6 +138,19 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
                 exitDate=d,
                 exitPrice=round(px, 3),
                 exitReason='止盈·达2:1目标',
+                lastDate=d,
+                lastPrice=round(px, 3),
+                holdDays=idx,
+                returnPct=round((px - entry) / entry * 100, 2),
+                rMultiple=round((px - entry) / risk, 2),
+            )
+        if c < stop:
+            px = c
+            return dict(
+                status='loss',
+                exitDate=d,
+                exitPrice=round(px, 3),
+                exitReason='止损·收盘跌破',
                 lastDate=d,
                 lastPrice=round(px, 3),
                 holdDays=idx,
@@ -513,7 +485,7 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
         ruleVersion=ss.BFL_RULE_VERSION,
         dailyTopN=DAILY_TOP_N,
         entryRule=f'每日收盘按优先度（24h人气/连续天数 + 20日涨停次数 + 5日均额 + 模型）仅买入前 {DAILY_TOP_N} 只（A股 T+1 次日起考核）',
-        exitRule='触及 2:1 止盈价卖出，或跌破止损位止损（低开/高开按开盘价成交；同日双触保守按止损计）',
+        exitRule='触及 2:1 止盈价卖出（高开按开盘价）；收盘跌破止损位才以收盘价止损（盘中虚破收回不扫损）',
         dateRange=[all_dates[0], all_dates[-1]] if all_dates else [session, session],
         recordedDays=len(all_dates),
         summary=summarize_trades(trades),
