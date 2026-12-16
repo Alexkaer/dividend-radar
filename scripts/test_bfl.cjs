@@ -10,9 +10,14 @@ const bfl = require('../bfl.js');
   assert.equal(ice.maxTotalPct, 0);
   assert.equal(ice.allowAdd, false);
 
-  const weakLow = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 28, down: 6}}, '2026-12-14', 'auto');
-  assert.equal(weakLow.level, 'weak');
-  assert.equal(weakLow.maxTotalPct, 0);
+  // down <= 10 still allows opening positions even if up < 50 (e.g. 28:6 -> split 50%)
+  const lowUpOk = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 28, down: 6}}, '2026-12-14', 'auto');
+  assert.equal(lowUpOk.level, 'neutral');
+  assert.equal(lowUpOk.maxTotalPct, 0.5);
+
+  const down11 = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 60, down: 11}}, '2026-12-14', 'auto');
+  assert.equal(down11.level, 'weak');
+  assert.equal(down11.maxTotalPct, 0);
 
   const hot = bfl.bflRegime({asOf: '2026-12-14', limits: {up: 90, down: 0}}, '2026-12-14', 'auto');
   assert.equal(hot.level, 'cautious');

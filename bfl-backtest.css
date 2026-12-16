@@ -44,7 +44,7 @@ tr.is-skipped{opacity:.55}
 .bt-mcard-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;font-size:11px;color:#9eb3c0;font-variant-numeric:tabular-nums}
 .bt-mcard-stats b{color:#dce9ed;font-weight:600}
 
-.bt-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.bt-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .bt-tabs{display:flex;gap:8px;margin:10px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .bt-tabs button{background:#0e1820;border:1px solid var(--line);color:#9eb3c0;padding:7px 14px;cursor:pointer;font-size:13px}
 .bt-tabs button.active{background:#162933;border-color:var(--cyan);color:#e9f6f8;font-weight:600}

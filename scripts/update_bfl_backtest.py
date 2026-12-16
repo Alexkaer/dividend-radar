@@ -7,16 +7,21 @@ Rules:
 - Exit (from T+1 onward, respecting A-share T+1):
   - First take-profit target (`targetPrice = max(entry + 2*(entry - stop), entry * 1.05)`):
     at least 2:1 reward/risk AND at least +5% profit.
+  - Emergency hard stop floor before TP1: `hardStop = entry * 0.95` (-5% intraday cap to prevent -10% crash slippage).
   - Before TP1 is hit:
-    - If `open >= targetPrice`: sell 1/3 at `open` (TP1); remaining 2/3 enters dynamic trailing TP.
-    - Else if `high >= targetPrice`: sell 1/3 at `targetPrice` (TP1); remaining 2/3 enters dynamic trailing TP.
-    - Else if `close < stopPrice`: full stop-loss at `close`.
-  - After TP1 is hit (subsequent trading days, dynamic trailing stop on close):
-    - If holding 2/3 and `close < ma5`:
+    - If `open <= hardStop`: emergency stop at `open`.
+    - Else if `open >= targetPrice`: sell 1/3 at `open` (TP1); remaining 2/3 enters dynamic trailing TP with breakeven stop at `entry`.
+    - Else if `low <= hardStop`: emergency stop at `hardStop` (-5% floor, conservative if same-day double touch).
+    - Else if `high >= targetPrice`: sell 1/3 at `targetPrice` (TP1); remaining 2/3 enters dynamic trailing TP with breakeven stop at `entry`.
+    - Else if `close < stopPrice`: closing-break stop-loss at `close`.
+  - After TP1 is hit (subsequent trading days, breakeven stop at `entry` + dynamic MA5/MA10 trailing):
+    - If `open <= entry`: sell remaining at `open` (breakeven protection).
+    - Else if `low <= entry`: sell remaining at `entry` (breakeven protection).
+    - Else if holding 2/3 and `close < ma5`:
       - If also `close < ma10`: sell remaining 2/3 at `close` (TP2+TP3 clear).
       - Else: sell 1/3 at `close` (TP2), leaving final 1/3.
-    - If holding final 1/3 and `close < ma10`: sell final 1/3 at `close` (TP3 clear).
-  - Returns & R-multiples are weighted across all 3 tranches (plus mark-to-market on any remaining open tranche).
+    - Else if holding final 1/3 and `close < ma10`: sell final 1/3 at `close` (TP3 clear).
+  - Market breadth gate: record daily THS limit-up/limit-down counts; `limitDown > 10` marks `gateBlocked = True` (no new entries).
 - Every purchased trade is classified across all triggered models (A/C/B/K).
 - Existing ledger entries are preserved incrementally; open positions are settled as new trading days arrive.
 """
@@ -43,6 +48,8 @@ HOT_HISTORY = ROOT / 'data' / 'hot-history.json'
 STRATEGIES_PATH = ROOT / 'data' / 'strategies.json'
 DAILY_TOP_N = 5
 MAX_POP_RANK = 30
+HARD_STOP_PCT = 5.0
+MAX_LIMIT_DOWN = 10
 
 MODEL_DEFS = [
     ('A', '模型A·回踩M20企稳'),
@@ -119,12 +126,16 @@ def compute_first_target(entry_price, stop_price, min_rr=2.0, min_gain_pct=5.0):
     return round(max(rr_target, pct_target), 3)
 
 
-def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bars):
-    """Simulate T+1 onward execution with 3-tranche dynamic trailing TP (TP1 -> MA5 -> MA10) & closing stop."""
+def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bars, hard_stop_pct=HARD_STOP_PCT):
+    """Simulate T+1 onward execution:
+    - Before TP1: -5% intraday hard stop floor + closing break below stopPrice; TP1 at max(2:1, +5%) sells 1/3.
+    - After TP1: remaining position moves stop to breakeven (entry_price), plus dynamic MA5 (1/3) & MA10 (clear).
+    """
     entry = float(entry_price)
     stop = float(stop_price)
     target = float(target_price)
     risk = entry - stop
+    hard_stop = round(entry * (1.0 - float(hard_stop_pct) / 100.0), 3) if hard_stop_pct else 0.0
     if risk <= 0 or entry <= 0:
         return dict(
             status='open',
@@ -146,20 +157,47 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
     tp2_hit = False
     exits = []
 
+    def finalize_closed(d, last_close, idx, reason_prefix='动态止盈清仓'):
+        total_w = sum(e['weight'] for e in exits)
+        avg_px = sum(e['price'] * e['weight'] for e in exits) / total_w if total_w > 0 else last_close
+        ret_pct = round((avg_px - entry) / entry * 100, 2)
+        r_mult = round((avg_px - entry) / risk, 2)
+        return dict(
+            status='win' if ret_pct > 0 else 'loss',
+            exitDate=d,
+            exitPrice=round(avg_px, 3),
+            exitReason=reason_prefix + '（' + ' → '.join(e['label'] for e in exits) + '）',
+            lastDate=d,
+            lastPrice=round(last_close, 3),
+            holdDays=idx,
+            remainingPct=0,
+            exits=exits,
+            returnPct=ret_pct,
+            rMultiple=r_mult,
+        )
+
     for idx, bar in enumerate(future_bars, 1):
         o = float(bar['open'])
         h = float(bar['high'])
+        l = float(bar['low'])
         c = float(bar['close'])
         d = bar['date']
         ma5 = bar.get('ma5')
         ma10 = bar.get('ma10')
 
         if not tp1_hit:
+            if hard_stop > 0 and o <= hard_stop:
+                exits.append(dict(stage='HS', date=d, price=round(o, 3), weight=1.0, label='低开破-5%硬止损'))
+                return finalize_closed(d, o, idx, '硬止损')
             if o >= target:
                 exits.append(dict(stage='TP1', date=d, price=round(o, 3), weight=round(w1, 4), label='高开减1/3'))
                 tp1_hit = True
                 remaining = 2.0 / 3.0
                 continue
+            if hard_stop > 0 and l <= hard_stop:
+                lbl = '同日破-5%保守硬止损' if h >= target else '盘中破-5%硬止损'
+                exits.append(dict(stage='HS', date=d, price=round(hard_stop, 3), weight=1.0, label=lbl))
+                return finalize_closed(d, hard_stop, idx, '硬止损')
             if h >= target:
                 exits.append(dict(stage='TP1', date=d, price=round(target, 3), weight=round(w1, 4), label='达标减1/3'))
                 tp1_hit = True
@@ -167,22 +205,18 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
                 continue
             if c < stop:
                 exits.append(dict(stage='SL', date=d, price=round(c, 3), weight=1.0, label='收盘跌破止损'))
-                remaining = 0.0
-                ret_pct = round((c - entry) / entry * 100, 2)
-                return dict(
-                    status='loss',
-                    exitDate=d,
-                    exitPrice=round(c, 3),
-                    exitReason='止损·收盘跌破',
-                    lastDate=d,
-                    lastPrice=round(c, 3),
-                    holdDays=idx,
-                    remainingPct=0,
-                    exits=exits,
-                    returnPct=ret_pct,
-                    rMultiple=round((c - entry) / risk, 2),
-                )
+                return finalize_closed(d, c, idx, '收盘止损')
         else:
+            # Breakeven protection on remaining position after TP1!
+            if o <= entry:
+                exits.append(dict(stage='BE', date=d, price=round(o, 3), weight=round(remaining, 4), label='低开保本清仓'))
+                remaining = 0.0
+                return finalize_closed(d, o, idx, '保本清仓')
+            if l <= entry:
+                exits.append(dict(stage='BE', date=d, price=round(entry, 3), weight=round(remaining, 4), label='回踩成本保本清仓'))
+                remaining = 0.0
+                return finalize_closed(d, entry, idx, '保本清仓')
+
             # Dynamic trailing stop on subsequent days after TP1
             broke_ma5 = ma5 is not None and c < float(ma5)
             broke_ma10 = ma10 is not None and c < float(ma10)
@@ -195,7 +229,6 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
                     tp2_hit = True
                     remaining = 1.0 / 3.0
                 elif broke_ma10:
-                    # Edge case where MA10 > MA5 and close breaks MA10 directly
                     exits.append(dict(stage='TP2+3', date=d, price=round(c, 3), weight=round(remaining, 4), label='破10日线清2/3'))
                     remaining = 0.0
             else:
@@ -204,23 +237,7 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
                     remaining = 0.0
 
             if remaining <= 1e-6:
-                total_w = sum(e['weight'] for e in exits)
-                avg_px = sum(e['price'] * e['weight'] for e in exits) / total_w if total_w > 0 else c
-                ret_pct = round((avg_px - entry) / entry * 100, 2)
-                r_mult = round((avg_px - entry) / risk, 2)
-                return dict(
-                    status='win' if ret_pct > 0 else 'loss',
-                    exitDate=d,
-                    exitPrice=round(avg_px, 3),
-                    exitReason='动态止盈清仓（' + ' → '.join(e['label'] for e in exits) + '）',
-                    lastDate=d,
-                    lastPrice=round(c, 3),
-                    holdDays=idx,
-                    remainingPct=0,
-                    exits=exits,
-                    returnPct=ret_pct,
-                    rMultiple=r_mult,
-                )
+                return finalize_closed(d, c, idx, '动态止盈清仓')
 
     if future_bars:
         last = future_bars[-1]
@@ -231,9 +248,9 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
         blended_px = realized_sum + rem_w * px
         rem_pct = int(round(rem_w * 100))
         if tp2_hit:
-            reason = '已止盈2/3 · 余1/3跟10日线'
+            reason = '已止盈2/3 · 余1/3保本跟10日线'
         elif tp1_hit:
-            reason = '已止盈1/3 · 余2/3跟5日线'
+            reason = '已止盈1/3 · 余2/3保本跟5日线'
         else:
             reason = '持仓跟踪中'
         return dict(
@@ -304,12 +321,32 @@ def summarize_trades(trades):
 
 
 def fetch_limit_pool_day(day):
-    """Fetch official limit-up pool for one YYYY-MM-DD trading day via leader_sources."""
+    """Fetch official limit-up pool + daily limit-up/limit-down counts via THS / leader_sources."""
+    compact = day.replace('-', '')
+    limits = None
+    try:
+        url = (
+            'https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool?'
+            f'page=1&limit=10&field=199112,10&filter=HS,GEM2STAR&order_field=330324&order_type=0&date={compact}'
+        )
+        req = urllib.request.Request(
+            url,
+            headers={'User-Agent': 'Mozilla/5.0', 'Referer': 'https://data.10jqka.com.cn/', 'Accept-Encoding': 'identity'},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.load(resp).get('data') or {}
+        if str(data.get('date')) == compact:
+            up = (data.get('limit_up_count') or {}).get('today', {}).get('num')
+            dn = (data.get('limit_down_count') or {}).get('today', {}).get('num')
+            if isinstance(up, int) and isinstance(dn, int):
+                limits = dict(up=up, down=dn)
+    except Exception:
+        pass
     try:
         rows, _ = ls.limit_pool(day)
-        return {str(code).zfill(6): str(name or code) for code, name, _ in rows}
+        return {str(code).zfill(6): str(name or code) for code, name, _ in rows}, limits
     except Exception:
-        return {}
+        return {}, limits
 
 
 def fetch_bars_for_stock(code, end_date, count, pool_flags):
@@ -467,13 +504,16 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
 
     print(f'BFL backtest: session={session}, scan_dates={scan_dates[0]}..{scan_dates[-1]} ({len(scan_dates)}d), pool_dates={len(pool_dates)}d', flush=True)
 
-    # Fetch ZT pools for candidate discovery & official limit verification
+    # Fetch ZT pools & daily limit-up/down counts for candidate discovery & breadth gate
     pool_flags = {}
     code_names = {}
     pool_hit_counts = {}
+    market_limits = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         results = list(ex.map(fetch_limit_pool_day, pool_dates))
-    for day, day_map in zip(pool_dates, results):
+    for day, (day_map, day_limits) in zip(pool_dates, results):
+        if day_limits is not None:
+            market_limits[day] = day_limits
         for code, name in day_map.items():
             if not ss.pullback_security_allowed(code, name):
                 continue
@@ -514,6 +554,10 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
             hot_info = (hot_index.get(d) or {}).get(code)
             src = 'daily' if (d == session and not is_backfill) or d == session else 'backfill'
             rec = make_trade_record(code, code_names.get(code, code), d, bar['close'], bfl, hot_info, source=src)
+            dl = market_limits.get(d)
+            rec['dayLimitUp'] = dl['up'] if dl else None
+            rec['dayLimitDown'] = dl['down'] if dl else None
+            rec['gateBlocked'] = bool(dl and dl['down'] > MAX_LIMIT_DOWN)
             sim = simulate_trade(d, rec['entryPrice'], rec['stopPrice'], rec['targetPrice'], bars[idx + 1:])
             rec.update(sim)
             new_recs.append(rec)
@@ -573,9 +617,11 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
         ruleVersion=ss.BFL_RULE_VERSION,
         dailyTopN=DAILY_TOP_N,
         maxPopRank=MAX_POP_RANK,
+        hardStopPct=HARD_STOP_PCT,
+        maxLimitDown=MAX_LIMIT_DOWN,
         hotHistorySince=min(hot_index) if hot_index else None,
-        entryRule=f'每日收盘仅买 24h 人气榜前 {MAX_POP_RANK} 且按优先度排名前 {DAILY_TOP_N} 只（A股 T+1 次日起考核）',
-        exitRule='动态三分批止盈：达 max(2:1, +5%) 减仓 1/3 → 后续收盘破 5 日线再减 1/3 → 收盘破 10 日线清仓；未达首目标前收盘跌破止损位全仓止损',
+        entryRule=f'跌停家数 ≤ {MAX_LIMIT_DOWN} 才开新仓；每日收盘仅买 24h 人气榜前 {MAX_POP_RANK} 中优先度前 {DAILY_TOP_N} 只（A股 T+1 次日起考核）',
+        exitRule=f'TP1 达 max(2:1, +5%) 减 1/3 后剩余仓位止损上移至成本保本 → 破 5 日线减 1/3 → 破 10 日线清仓；未达 TP1 前收盘破止损位或盘中触 -{HARD_STOP_PCT:g}% 硬底线止损',
         dateRange=[all_dates[0], all_dates[-1]] if all_dates else [session, session],
         recordedDays=len(all_dates),
         summary=summarize_trades(trades),

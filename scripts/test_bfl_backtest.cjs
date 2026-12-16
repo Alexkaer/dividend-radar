@@ -24,20 +24,21 @@ const sampleTrades = [
     id: '2026-12-16_002261', entryDate: '2026-12-16', code: '002261', name: '拓维信息',
     entryPrice: 26.87, stopPrice: 26.835, targetPrice: 26.94, stopSource: 'M20黄线', riskPct: 0.13,
     models: ['模型A·回踩M20企稳'], modelKeys: ['A'], primaryModel: 'A',
-    limitCount20: 5, popRank: 9, popDays: 3,
+    limitCount20: 5, popRank: 9, popDays: 3, dayLimitDown: 25, gateBlocked: true,
     status: 'open', exitDate: null, exitPrice: null, exitReason: '今日收盘建仓',
     lastDate: '2026-12-16', lastPrice: 26.87, holdDays: 0, returnPct: 0.0, rMultiple: 0.0
   }
 ];
 
-// 1. Filtering & model classification (default popFilter='all' shows full ledger; popFilter='top30' filters to <=30)
-assert.equal(bt.filterTrades(sampleTrades).length, 3);
-assert.equal(bt.filterTrades(sampleTrades, {popFilter: 'top30'}).length, 2); // 000001 (#9) & 002261 (#9); 000002 (#45) excluded
-assert.equal(bt.filterTrades(sampleTrades, {model: 'A'}).length, 2);
+// 1. Filtering & model classification (default gateFilter='dn10' skips dayLimitDown > 10)
+assert.equal(bt.filterTrades(sampleTrades).length, 2); // 002261 blocked by dayLimitDown=25 > 10
+assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'all'}).length, 3);
+assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'all', popFilter: 'top30'}).length, 2); // 000001 (#9) & 002261 (#9)
+assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'all', model: 'A'}).length, 2);
 assert.equal(bt.filterTrades(sampleTrades, {model: 'C'}).length, 1);
 assert.equal(bt.filterTrades(sampleTrades, {status: 'closed'}).length, 2);
-assert.equal(bt.filterTrades(sampleTrades, {popFilter: 'top30d3'}).length, 2);
-assert.equal(bt.filterTrades(sampleTrades, {entryDate: '2026-12-16'}).length, 1);
+assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'all', popFilter: 'top30d3'}).length, 2);
+assert.equal(bt.filterTrades(sampleTrades, {gateFilter: 'all', entryDate: '2026-12-16'}).length, 1);
 
 // 2. Summary, model breakdown & date grouping
 const sum = bt.summarizeTrades(sampleTrades);

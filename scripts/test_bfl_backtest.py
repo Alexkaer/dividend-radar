@@ -11,14 +11,14 @@ class BflBacktestTests(unittest.TestCase):
         self.assertEqual(bt.compute_first_target(10.0, 9.6), 10.8)
 
     def test_three_tranche_dynamic_trailing_tp_and_wick_hold(self):
-        # Entry 10.0, stop 9.6, TP1 = 10.8 (+8%):
-        # Day 1: intraday wick 9.4 (<9.6) closes 9.7 (>=9.6) -> stays open (no stop)
+        # Entry 10.0, stop 9.6, hard stop 9.5 (-5%), TP1 = 10.8 (+8%):
+        # Day 1: intraday wick 9.55 (<9.6 stop, >9.5 hard stop) closes 9.7 (>=9.6) -> stays open (no stop)
         # Day 2: high 10.9 >= 10.8 -> sells 1/3 at 10.8 (TP1)
-        # Day 3: rides above MA5 (close 11.5 >= ma5 11.0) -> holds 2/3
+        # Day 3: rides above MA5 (close 11.5 >= ma5 11.0, low 10.7 > entry 10.0) -> holds 2/3
         # Day 4: close 11.1 < ma5 11.2, >= ma10 10.6 -> sells 1/3 at 11.1 (TP2)
         # Day 5: close 10.5 < ma10 10.7 -> sells final 1/3 at 10.5 (TP3 clear)
         bars = [
-            dict(date='2026-12-10', open=9.8, high=10.1, low=9.4, close=9.7, ma5=9.8, ma10=9.6),
+            dict(date='2026-12-10', open=9.8, high=10.1, low=9.55, close=9.7, ma5=9.8, ma10=9.6),
             dict(date='2026-12-11', open=9.9, high=10.9, low=9.8, close=10.7, ma5=10.1, ma10=9.8),
             dict(date='2026-12-12', open=10.8, high=11.7, low=10.7, close=11.5, ma5=11.0, ma10=10.2),
             dict(date='2026-12-13', open=11.4, high=11.5, low=11.0, close=11.1, ma5=11.2, ma10=10.6),
@@ -34,28 +34,35 @@ class BflBacktestTests(unittest.TestCase):
         self.assertEqual(res['returnPct'], 8.0)
         self.assertEqual(res['holdDays'], 5)
 
-    def test_partial_tp1_stays_open_tracking_ma5(self):
-        # Day 1 gaps up above TP1 (11.0 >= 10.8) -> sells 1/3 at 11.0; Day 2 closes 11.3 >= ma5 11.0 -> stays open with 2/3
+    def test_tp1_moves_remaining_stop_to_breakeven(self):
+        # Day 1 hits TP1 (10.8) -> sells 1/3 at 10.8; Day 2 drops to 9.3 -> breakeven stop exits remaining 2/3 at 10.0!
         bars = [
-            dict(date='2026-12-10', open=11.0, high=11.2, low=10.6, close=11.1, ma5=10.5, ma10=10.0),
-            dict(date='2026-12-11', open=11.2, high=11.6, low=11.1, close=11.3, ma5=11.0, ma10=10.3),
+            dict(date='2026-12-10', open=10.1, high=10.9, low=10.0, close=10.7, ma5=10.2, ma10=9.9),
+            dict(date='2026-12-11', open=10.4, high=10.5, low=9.3, close=9.4, ma5=10.1, ma10=9.8),
         ]
         res = bt.simulate_trade('2026-12-09', 10.0, 9.6, 10.8, bars)
-        self.assertEqual(res['status'], 'open')
-        self.assertEqual(res['remainingPct'], 67)
-        self.assertEqual(len(res['exits']), 1)
-        self.assertEqual(res['exits'][0]['price'], 11.0)
-        # Blended = 1/3*11.0 + 2/3*11.3 = 11.2 -> +12.0%
-        self.assertEqual(res['returnPct'], 12.0)
+        self.assertEqual(res['status'], 'win')
+        self.assertEqual([e['stage'] for e in res['exits']], ['TP1', 'BE'])
+        # Weighted avg = 1/3*10.8 + 2/3*10.0 = 10.267 -> +2.67% (protected net win!)
+        self.assertEqual(res['returnPct'], 2.67)
 
-    def test_close_below_stop_before_tp1_exits_full(self):
-        bars = [dict(date='2026-12-10', open=9.9, high=10.1, low=9.4, close=9.48, ma5=9.8, ma10=9.6)]
+    def test_intraday_hard_stop_caps_crash_at_minus_5_pct(self):
+        # Entry 10.0, stop 9.6, hard stop 9.5 (-5%); plunges to 9.1 close -> capped at 9.5 (-5.0%)!
+        bars = [dict(date='2026-12-10', open=9.9, high=10.0, low=9.1, close=9.1, ma5=9.7, ma10=9.5)]
         res = bt.simulate_trade('2026-12-09', 10.0, 9.6, 10.8, bars)
         self.assertEqual(res['status'], 'loss')
-        self.assertEqual(res['exitPrice'], 9.48)
+        self.assertEqual(res['exitPrice'], 9.5)
+        self.assertEqual(res['returnPct'], -5.0)
+        self.assertEqual(res['exits'][0]['stage'], 'HS')
+
+    def test_close_below_stop_before_tp1_exits_full(self):
+        # Low 9.52 stays above -5% hard stop (9.5), closes 9.55 (<9.6 stop) -> closing break stop at 9.55
+        bars = [dict(date='2026-12-10', open=9.9, high=10.1, low=9.52, close=9.55, ma5=9.8, ma10=9.6)]
+        res = bt.simulate_trade('2026-12-09', 10.0, 9.6, 10.8, bars)
+        self.assertEqual(res['status'], 'loss')
+        self.assertEqual(res['exitPrice'], 9.55)
         self.assertEqual(res['remainingPct'], 0)
-        self.assertEqual(res['returnPct'], -5.2)
-        self.assertEqual(res['rMultiple'], -1.3)
+        self.assertEqual(res['returnPct'], -4.5)
         self.assertIn('收盘跌破', res['exitReason'])
 
     def test_open_trade_mark_to_market(self):

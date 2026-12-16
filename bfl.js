@@ -56,32 +56,32 @@ function bflRegime(market, asOf, mode = 'auto') {
     };
   }
 
-  // Exact rules distilled from 59 breadth videos of 84宝丰隆
-  if (down >= 10 || (up < 50 && down >= 5)) {
+  // Breadth gate: only block new entries when limit-down > 10 (morning ~10:00 reference); allow entries even when limit-up < 50
+  if (down > 10) {
     return {
-      level: 'weak', label: '跌停偏多 · 严禁开新仓', up, down, score: Number.isFinite(score) ? score : null,
+      level: 'weak', label: '跌停 > 10 家 · 严禁开新仓', up, down, score: Number.isFinite(score) ? score : null,
       synced, maxTotalPct: 0, allowAdd: false,
-      guidance: `当前涨跌停对比 ${up} : ${down}（跌停≥10家或涨停不足50且有较多跌停），按博主空仓铁律属于低胜率杀跌盘面：建议直接空仓休息、只卖不买，绝不越跌越补。`
+      guidance: `当前涨跌停对比 ${up} : ${down}（跌停 > 10 家），按早盘 10 点跌停闸门属于杀跌盘面：不开新仓、只卖不买，绝不越跌越补。`
     };
   }
   if (up >= 85 && down <= 1) {
     return {
       level: 'cautious', label: '情绪过热 · 冷静控仓', up, down, score: Number.isFinite(score) ? score : null,
       synced, maxTotalPct: 0.3, allowAdd: false,
-      guidance: `当前涨跌停对比 ${up} : ${down}，盘面一致亢奋（类似11.30的46:0过热日）：优先趁冲高分批减仓兑现，新开仓严格压在 ≤ 30% 轻仓试错。`
+      guidance: `当前涨跌停对比 ${up} : ${down}，盘面一致亢奋：优先趁冲高分批减仓兑现，新开仓严格压在 ≤ 30% 轻仓试错。`
     };
   }
-  if (down >= 5 || up < 45) {
+  if (down >= 6 || up < 45) {
     return {
       level: 'neutral', label: '分歧震荡 · 半凯利低吸', up, down, score: Number.isFinite(score) ? score : null,
       synced, maxTotalPct: 0.5, allowAdd: false,
-      guidance: `当前涨跌停对比 ${up} : ${down}（存在局部跌停或涨停强度不足50家）：总仓位控制在 ≤ 50%，优先以半凯利/1/3凯利小仓试错，模型A回踩M20优先。`
+      guidance: `当前涨跌停对比 ${up} : ${down}（跌停 ≤ 10 家允许开仓，但盘面偏分歧）：总仓位控制在 ≤ 50%，以半凯利/轻仓试错为主，严守 -5% 硬止损底线。`
     };
   }
   return {
     level: 'strong', label: '多头健康 · 可做企稳确认', up, down, score: Number.isFinite(score) ? score : null,
     synced, maxTotalPct: 0.85, allowAdd: true,
-    guidance: `当前涨跌停对比 ${up} : ${down}（跌停≤4家且涨停活跃）：情绪达标，可执行「水下试错 1 份 + 尾盘 14:30 企稳确认 3 份」，总仓建议 ≤ 85% 分散布局 3–4 个方向。`
+    guidance: `当前涨跌停对比 ${up} : ${down}（跌停 ≤ 5 家且涨停活跃）：情绪达标，可执行「水下试错 1 份 + 尾盘企稳确认 3 份」，总仓建议 ≤ 85%。`
   };
 }
 
