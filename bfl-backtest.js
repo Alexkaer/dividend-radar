@@ -137,13 +137,13 @@ function toCsv(trades) {
     const s = v == null ? '' : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
   };
-  const header = ['建仓日期', '代码', '名称', '24h人气排名', '连续在榜天数', '20日涨停次数', '触发模型', '主模型',
+  const header = ['建仓日期', '当日优先排名', '当日候选总数', '优先度分值', '代码', '名称', '24h人气排名', '连续在榜天数', '20日涨停次数', '触发模型', '主模型',
     '买入收盘价', '止损价', '止损依据', '止损距(%)', '2:1止盈价', '状态', '平仓日期', '卖出/最新价', '平仓原因', '收益率(%)', 'R倍数', '持仓交易日'];
   const statusMap = {win: '2:1止盈', loss: '触及止损', open: '持仓中'};
   const lines = [header.join(',')];
   for (const t of (trades || [])) {
     lines.push([
-      t.entryDate, t.code, t.name, t.popRank ?? '', t.popDays ?? 0, t.limitCount20 ?? '',
+      t.entryDate, t.dailyRank ?? '', t.dailyTotal ?? '', t.priority ?? '', t.code, t.name, t.popRank ?? '', t.popDays ?? 0, t.limitCount20 ?? '',
       (t.models || []).join(' / '), t.primaryModel || '',
       t.entryPrice, t.stopPrice, t.stopSource || '', t.riskPct, t.targetPrice,
       statusMap[t.status] || t.status, t.exitDate || '', t.exitPrice ?? t.lastPrice ?? '',
@@ -324,7 +324,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           return cell;
         };
 
-        tr.append(td(t.entryDate));
+        const dayTd = document.createElement('td');
+        dayTd.textContent = t.entryDate;
+        if (t.dailyRank) {
+          const rkSub = document.createElement('span');
+          rkSub.className = 'bt-code';
+          rkSub.textContent = `当日 #${t.dailyRank}` + (t.dailyTotal ? ` / ${t.dailyTotal}` : '') + (t.priority != null ? ` · ${t.priority}分` : '');
+          dayTd.append(rkSub);
+        }
+        tr.append(dayTd);
 
         const stockTd = document.createElement('td');
         const a = document.createElement('a');
@@ -550,7 +558,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         populateDateSelect(dataset.trades || []);
         $('screen').hidden = false;
         render();
-        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日、共 ${(dataset.trades || []).length} 笔 84宝丰隆策略回测记录（最新收盘 ${dataset.asOf || '—'}）。`;
+        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日、共 ${(dataset.trades || []).length} 笔回测记录（每日仅买优先度前 ${dataset.dailyTopN || 5} 只 · 最新收盘 ${dataset.asOf || '—'}）。`;
       } catch (err) {
         $('notice').textContent = `暂无法读取回测台账（${err?.message || '网络异常'}），请稍后重试。`;
       }

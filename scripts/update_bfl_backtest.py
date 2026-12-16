@@ -1,7 +1,9 @@
 """Daily backtest & forward-tracking ledger for the 84宝丰隆 (BFL) pullback strategy.
 
 Rules:
-- Entry: every mainboard stock passing `bfl_pullback_match` on trading day T is bought at T's closing price.
+- Entry: each trading day T, rank all mainboard stocks passing `bfl_pullback_match` by priority
+  (24h popularity rank & streak + 20d limit-up count + 5d turnover + model tier) and buy ONLY the Top 5
+  at T's closing price (if fewer than 5 qualify, buy all qualifying stocks without padding).
 - Exit (from T+1 onward, respecting A-share T+1):
   - Gap down (`open <= stopPrice`): stop-loss at `open`.
   - Gap up (`open >= targetPrice`): take-profit (2:1) at `open`.
@@ -9,7 +11,7 @@ Rules:
   - Intraday stop (`low <= stopPrice`): stop-loss at `stopPrice`.
   - Intraday target (`high >= targetPrice`): take-profit at `targetPrice`.
   - Otherwise remain `open` and mark-to-market at latest close.
-- Every qualifying stock is recorded and classified across all triggered models (A/C/B/K).
+- Every purchased trade is classified across all triggered models (A/C/B/K).
 - Existing ledger entries are preserved incrementally; open positions are settled as new trading days arrive.
 """
 import argparse
@@ -33,6 +35,7 @@ CN = dt.timezone(dt.timedelta(hours=8))
 OUTPUT = ROOT / 'data' / 'bfl-backtest.json'
 HOT_HISTORY = ROOT / 'data' / 'hot-history.json'
 STRATEGIES_PATH = ROOT / 'data' / 'strategies.json'
+DAILY_TOP_N = 5
 
 MODEL_DEFS = [
     ('A', '模型A·回踩M20企稳'),
@@ -49,6 +52,48 @@ def extract_model_keys(models):
         if any(f'模型{key}' in m for m in text_list):
             keys.append(key)
     return keys
+
+
+def bfl_priority(rec):
+    """Priority score matching bfl.js (24h popularity + streak + 20d limit-ups + model tier)."""
+    hits = int(rec.get('limitCount20') or 0)
+    rank = rec.get('popRank')
+    pop_days = int(rec.get('popDays') or 0)
+    pop_score = 0.0
+    if rank is not None and int(rank) > 0:
+        rk = int(rank)
+        if rk <= 50:
+            pop_score = 50.0 + (51 - rk) * 1.2 + pop_days * 10.0
+        elif rk <= 100:
+            pop_score = 10.0 + max(0.0, (101 - rk) * 0.2) + pop_days * 5.0
+    hit_score = hits * 20.0
+    keys = rec.get('modelKeys') or extract_model_keys(rec.get('models'))
+    model_score = 8.0 if 'A' in keys else (6.0 if 'C' in keys else (4.0 if 'B' in keys else 2.0))
+    return round(pop_score + hit_score + model_score, 1)
+
+
+def select_daily_top_n(recs, limit=DAILY_TOP_N):
+    """Keep only top-N highest-priority signals per trading day, annotating dailyRank & dailyTotal."""
+    by_day = {}
+    for r in recs:
+        by_day.setdefault(r['entryDate'], []).append(r)
+    selected = []
+    for day in sorted(by_day):
+        day_list = by_day[day]
+        for r in day_list:
+            r['priority'] = bfl_priority(r)
+        day_list.sort(key=lambda r: (
+            -float(r.get('priority') or 0),
+            -int(r.get('limitCount20') or 0),
+            -float(r.get('avgAmount5') or 0),
+            r['code'],
+        ))
+        total_day = len(day_list)
+        for rank_idx, r in enumerate(day_list[:limit], 1):
+            r['dailyRank'] = rank_idx
+            r['dailyTotal'] = total_day
+            selected.append(r)
+    return selected
 
 
 def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bars):
@@ -415,14 +460,22 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
         return code, new_recs, (bars, bar_idx_by_date)
 
     bars_cache = {}
+    scanned_recs = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
         for code, new_recs, bar_bundle in ex.map(process_code, candidate_codes):
             if bar_bundle:
                 bars_cache[code] = bar_bundle
-            for rec in new_recs:
-                # Preserve older finalized record if already stored from prior run (except same-day session refresh)
-                if rec['id'] not in existing or rec['entryDate'] == session:
-                    existing[rec['id']] = rec
+            scanned_recs.extend(new_recs)
+
+    # Apply strict Daily Top-5 priority selection to every newly scanned trading day
+    top_scanned = select_daily_top_n(scanned_recs, DAILY_TOP_N)
+    refreshed_days = {r['entryDate'] for r in top_scanned}
+    # On incremental runs, replace only days newly scanned (today or days > existing_as_of), never wiping older history
+    for old_id in [k for k, v in existing.items() if v.get('entryDate') in refreshed_days and (is_backfill or v.get('entryDate') == session or (existing_as_of and v.get('entryDate') > existing_as_of))]:
+        del existing[old_id]
+    for rec in top_scanned:
+        if rec['id'] not in existing or rec['entryDate'] == session:
+            existing[rec['id']] = rec
 
     # Settle / mark-to-market all open trades (and refresh hot_index metadata if newly available)
     for rec in existing.values():
@@ -436,17 +489,14 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
             hi = (hot_index.get(rec['entryDate']) or {}).get(rec['code'])
             if hi:
                 rec['popRank'], rec['popDays'] = hi[0], hi[1]
+        if rec.get('priority') is None:
+            rec['priority'] = bfl_priority(rec)
 
-    trades = sorted(existing.values(), key=lambda t: (t['entryDate'], t['primaryModel'], -(t['limitCount20'] or 0), t['code']), reverse=True)
-    # Keep deterministic ascending order within same date:
-    trades.sort(key=lambda t: (t['entryDate'], -(t['popDays'] or 0), (t['popRank'] or 999), -(t['limitCount20'] or 0), t['code']))
-    trades.reverse()
-    # Sort strictly by entryDate DESC, then popDays DESC, popRank ASC, limitCount20 DESC, code ASC
-    trades.sort(key=lambda t: (
+    # Sort strictly by entryDate DESC, dailyRank ASC, priority DESC, code ASC
+    trades = sorted(existing.values(), key=lambda t: (
         -int(t['entryDate'].replace('-', '')),
-        -(t.get('popDays') or 0),
-        (t.get('popRank') or 999),
-        -(t.get('limitCount20') or 0),
+        int(t.get('dailyRank') or 99),
+        -float(t.get('priority') or 0),
         t['code'],
     ))
 
@@ -461,7 +511,8 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
         asOf=session,
         generatedAt=now.isoformat(timespec='seconds'),
         ruleVersion=ss.BFL_RULE_VERSION,
-        entryRule='信号日收盘价买入（A股 T+1 次日起考核）',
+        dailyTopN=DAILY_TOP_N,
+        entryRule=f'每日收盘按优先度（24h人气/连续天数 + 20日涨停次数 + 5日均额 + 模型）仅买入前 {DAILY_TOP_N} 只（A股 T+1 次日起考核）',
         exitRule='触及 2:1 止盈价卖出，或跌破止损位止损（低开/高开按开盘价成交；同日双触保守按止损计）',
         dateRange=[all_dates[0], all_dates[-1]] if all_dates else [session, session],
         recordedDays=len(all_dates),

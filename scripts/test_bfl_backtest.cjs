@@ -70,6 +70,12 @@ assert.equal(csv.trim().split('\r\n').length, 4);
 const root = path.join(__dirname, '..');
 const data = JSON.parse(fs.readFileSync(path.join(root, 'data', 'bfl-backtest.json'), 'utf8'));
 assert.ok(Array.isArray(data.trades) && data.trades.length > 0, 'data/bfl-backtest.json should contain trades');
+assert.equal(data.dailyTopN, 5);
+const dayCounts = {};
+for (const t of data.trades) {
+  dayCounts[t.entryDate] = (dayCounts[t.entryDate] || 0) + 1;
+  assert.ok(dayCounts[t.entryDate] <= 5, `${t.entryDate} exceeded daily top-5 cap (${dayCounts[t.entryDate]})`);
+}
 assert.ok(data.byModel?.A && data.byModel?.C && data.byModel?.B && data.byModel?.K);
 for (const file of ['index.html', 'market.html', 'strategy.html', 'leaders.html', 'hardware.html', 'bfl.html', 'bfl-backtest.html']) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');

@@ -75,6 +75,20 @@ class BflBacktestTests(unittest.TestCase):
         self.assertEqual(s['avgReturnPct'], 2.0)
         self.assertEqual(s['impliedKellyPct'], 25.0)
 
+    def test_select_daily_top_n_caps_at_five_by_priority(self):
+        recs = [
+            dict(entryDate='2026-12-16', code=f'00000{i}', limitCount20=3 + (i % 4), avgAmount5=3.0 + i,
+                 modelKeys=['A' if i % 2 == 0 else 'B'], popRank=(10 if i == 7 else None), popDays=(3 if i == 7 else 0))
+            for i in range(1, 9)
+        ]
+        top5 = bt.select_daily_top_n(recs, limit=5)
+        self.assertEqual(len(top5), 5)
+        # Stock 000007 has top-50 popularity + 3d streak -> must be #1
+        self.assertEqual(top5[0]['code'], '000007')
+        self.assertEqual(top5[0]['dailyRank'], 1)
+        self.assertEqual(top5[0]['dailyTotal'], 8)
+        self.assertEqual([r['dailyRank'] for r in top5], [1, 2, 3, 4, 5])
+
 
 if __name__ == '__main__':
     unittest.main()

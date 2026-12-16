@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="bfl.css?v=20261216-opt">
   <link rel="stylesheet" href="bfl-backtest.css?v=20261216-v1">
   <script src="live-data.js?v=20261214-live" defer></script>
-  <script src="bfl-backtest.js?v=20261216-v1" defer></script>
+  <script src="bfl-backtest.js?v=20261216-top5" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -24,7 +24,7 @@
     <a class="nav" href="leaders.html">↗　超短人气 <span>04</span></a>
     <a class="nav" href="bfl.html">◇　84宝丰隆低吸 <span>05</span></a>
     <a class="nav active" href="bfl-backtest.html" aria-current="page">▤　策略数据回测 <span>06</span></a>
-    <div class="side-bottom"><div class="orbit">▤</div><p>每日收盘建仓，<br>2:1 止盈 / 破位止损。</p><small>BFL BACKTEST<br>MODEL A / C / B / K</small></div>
+    <div class="side-bottom"><div class="orbit">▤</div><p>每日精选前 5 只，<br>2:1 止盈 / 破位止损。</p><small>BFL BACKTEST<br>DAILY TOP 5</small></div>
   </aside>
   <main>
     <header>
@@ -39,7 +39,7 @@
       <div>
         <div class="eyebrow">BFL BACKTEST / 06</div>
         <h1>84宝丰隆<span> · </span><em>数据回测记录</em></h1>
-        <p>每日收盘价买入全部符合条件标的（A股 T+1 次日起考核），触及 <strong>2:1 盈亏比止盈价卖出</strong> 或 <strong>跌破止损位止损</strong>，按模型 A / C / B / K 分类统计与每日自动累计。</p>
+        <p>每日收盘按优先度（24h人气与连续天数 + 近 20 日涨停次数 + 5 日均额）<strong>仅买入排名前 5 只</strong>（A股 T+1 次日起考核），触及 <strong>2:1 盈亏比止盈价卖出</strong> 或 <strong>跌破止损位止损</strong>，按模型 A / C / B / K 分类统计。</p>
       </div>
       <div class="stamp">
         <small id="phase">每日自动累计</small>
@@ -111,7 +111,7 @@
           <table class="bt-table">
             <thead>
               <tr>
-                <th>建仓日</th>
+                <th>建仓日 / 排名</th>
                 <th>标的 / 人气</th>
                 <th>模型分类</th>
                 <th>买入收盘价</th>
@@ -132,7 +132,7 @@
             <thead>
               <tr>
                 <th>交易日</th>
-                <th>总信号数</th>
+                <th>当日买入(≤5)</th>
                 <th>模型 A</th>
                 <th>模型 C</th>
                 <th>模型 B</th>
@@ -152,7 +152,7 @@
       <details class="method">
         <summary>回测口径、撮合假设与每日自动记录机制说明</summary>
         <p id="ruleLine"></p>
-        <p><strong>买入价口径</strong>：每个交易日收盘后扫描全市场符合 84宝丰隆策略（主板非 ST、近 20 日涨停 ≥ 3 次、5 日均额 &gt; 2 亿、多头排列 M5&gt;M20&gt;M30 且 M20/M30 向上、回踩 M5/M10/M20 或反包企稳、止损距 ≤ 5%）的全部标的，以当日<strong>前复权收盘价</strong>记录买入。</p>
+        <p><strong>买入价与每日 Top 5 选股口径</strong>：每个交易日收盘后扫描全市场符合 84宝丰隆策略（主板非 ST、近 20 日涨停 ≥ 3 次、5 日均额 &gt; 2 亿、多头排列 M5&gt;M20&gt;M30 且 M20/M30 向上、回踩 M5/M10/M20 或反包企稳、止损距 ≤ 5%）的标的，按<strong>综合优先度（24h 人气排名与连续天数 + 20 日涨停次数 + 模型权重，同分看 5 日均额）</strong>从高到低排序，<strong>每日仅买入排名前 5 只</strong>（不足 5 只按实际数量买入不凑数），以当日<strong>前复权收盘价</strong>记录买入。</p>
         <p><strong>卖出与止损撮合口径（严格遵守 A 股 T+1）</strong>：自建仓次日（T+1）起逐日核验真实 OHLC 日线。若当日<strong>低开 ≤ 止损价</strong>，按真实开盘价止损；若<strong>高开 ≥ 2:1 止盈价</strong>，按真实开盘价止盈；若盘中同时触及止损价与止盈价，为避免夸大胜率<strong>保守按止损价平仓</strong>；单边触及则按止损价或 2:1 止盈价结算。未触及双方价位的标的保持「持仓中」，并在每个交易日收盘自动结算或更新浮盈亏。</p>
         <p><strong>数据来源与前瞻累计</strong>：历史回填样本基于公开涨停池与腾讯前复权日K逐日复演（不构成未来收益保证；24h 人气榜连续天数自 2026-12-14 起开始有真实逐日记录，更早历史日期显示为技术全样本）；此后每个交易日收盘由 GitHub Actions 自动追加当日新信号并结算历史持仓。</p>
       </details>
