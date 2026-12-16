@@ -2,7 +2,7 @@
 
 const DEFAULT_BFL_FILTERS = {
   model: 'all',
-  hits: '2',
+  hits: '3',
   popFilter: 'all',
   maxStopPct: '5',
   query: ''
@@ -148,7 +148,7 @@ function screenBfl(rows, filters = {}) {
     stageCounts[1]++;
 
     const hits = Number(row.limitCount20) || 0;
-    const okHits = f.hits === '3only' ? hits === 3 : f.hits === '2only' ? hits === 2 : hits >= Number(f.hits || 2);
+    const okHits = f.hits === '3only' ? hits === 3 : f.hits === '2only' ? hits === 2 : hits >= Number(f.hits || 3);
     if (!okHits) continue;
     stageCounts[2]++;
 
@@ -381,7 +381,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       return {
         filters: {
           model: String(data.get('model') || 'all'),
-          hits: String(data.get('hits') || '2'),
+          hits: String(data.get('hits') || '3'),
           popFilter: String(data.get('popFilter') || 'all'),
           maxStopPct: String(data.get('maxStopPct') ?? '5'),
           query: String(data.get('query') || '')
@@ -531,7 +531,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       addSummary('凯利参考', `${(plans[0]?.kellyPosPct * 100 || 0).toFixed(1)}% (${plans[0]?.kellyTag || '半凯利'})`);
 
       // Funnel stages
-      const stageLabels = ['主板≥2板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '人气筛选', '止损距≤上限', '搜索筛选'];
+      const stageLabels = ['主板≥3板·均额>2亿·M20/30↑', '企稳模型', '涨停次数', '人气筛选', '止损距≤上限', '搜索筛选'];
       const stEl = $('stages');
       stEl.replaceChildren();
       stageLabels.forEach((lbl, idx) => {
@@ -612,7 +612,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           tags.append(sp);
         }
         const hitTag = document.createElement('strong');
-        hitTag.textContent = `20日 ${row.limitCount20 || 2} 板`;
+        hitTag.textContent = `20日 ${row.limitCount20 || 3} 板`;
         const pullTag = document.createElement('span');
         pullTag.textContent = `回调 ${row.pullDays || '—'} 日`;
         tags.append(hitTag, pullTag);
