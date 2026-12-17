@@ -468,6 +468,7 @@ def make_trade_record(code, name, entry_date, close_px, bfl, hot_info=None, sour
         stopSource=bfl.get('stopSource') or '默认防守位',
         riskPct=round(risk / entry_price * 100, 2) if entry_price > 0 else 0.0,
         models=bfl.get('models') or [],
+        stabilizePatterns=bfl.get('stabilizePatterns') or [],
         modelKeys=keys,
         primaryModel=keys[0] if keys else 'B',
         limitCount20=int(bfl.get('limitCount20') or 3),
@@ -572,6 +573,7 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
             hot_info = (hot_index.get(d) or {}).get(code)
             src = 'daily' if (d == session and not is_backfill) or d == session else 'backfill'
             rec = make_trade_record(code, code_names.get(code, code), d, bar['close'], bfl, hot_info, source=src)
+            rec['entryChange'] = round(float(bar.get('change') or 0), 2)
             dl = market_limits.get(d)
             rec['dayLimitUp'] = dl['up'] if dl else None
             rec['dayLimitDown'] = dl['down'] if dl else None
@@ -639,7 +641,7 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
         hardStopPct=HARD_STOP_PCT,
         maxLimitDown=MAX_LIMIT_DOWN,
         hotHistorySince=min(hot_index) if hot_index else None,
-        entryRule=f'《总结2》v9：绿盘回踩 + 5日均额≥10亿 + 实体换手板≥2 + 全程不收盘破M20 + 聚焦M20/M5企稳阳（剔除纯M10）；过滤高潮日，每日买24h前{MAX_POP_RANK}中优先度前{DAILY_TOP_N}只',
+        entryRule=f'《总结2》v10：不限红绿盘 + 6大止跌企稳形态(企稳小阳/长下影/缩量十字星/不破前低/阳包阴/早晨之星) + 5日均额≥10亿 + 换手板≥2 + 全程不收盘破M20；过滤高潮日，每日买24h前{MAX_POP_RANK}中优先度前{DAILY_TOP_N}只',
         exitRule=f'浮盈达 +5% 立即把止损上移至成本保本；TP1 达 max(2:1, +5%) 减 1/3 → 破 5 日线减 1/3 → 破 10 日线清仓；未达保本前收盘破止损位或盘中触 -{HARD_STOP_PCT:g}% 硬底线止损',
         dateRange=[all_dates[0], all_dates[-1]] if all_dates else [session, session],
         recordedDays=len(all_dates),

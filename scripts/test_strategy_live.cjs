@@ -142,13 +142,15 @@ function makeHistory() {
   assert.ok(item.rewardRisk >= 2.0);
   assert.equal(item.ruleVersion, live.BFL_RULE_VERSION);
 
-  // Reject red/flat days (change >= 0)
-  const redDay = bars.map(b => ({...b}));
-  redDay[39].change = 1.5;
-  assert.equal(live.bflPullbackMatch(redDay), null);
-  const flatDay = bars.map(b => ({...b}));
-  flatDay[39].change = 0;
-  assert.equal(live.bflPullbackMatch(flatDay), null);
+  // Allow red stabilizing small bullish candle (+2.5%), reject non-stabilizing bearish break
+  const redSmall = bars.map(b => ({...b}));
+  Object.assign(redSmall[39], {open: 13.7, high: 14.1, low: 13.65, close: 14.0, change: 2.5});
+  const redItem = live.bflPullbackMatch(redSmall);
+  assert.ok(redItem);
+  assert.ok(redItem.stabilizePatterns.includes('企稳小阳线'));
+  const bearDrop = bars.map(b => ({...b}));
+  Object.assign(bearDrop[39], {open: 14.2, high: 14.25, low: 13.2, close: 13.22, change: -4.5});
+  assert.equal(live.bflPullbackMatch(bearDrop), null);
 
   // Reject pure one-word boards (< 2 turnover limit-ups)
   const oneWord = bars.map(b => ({...b}));

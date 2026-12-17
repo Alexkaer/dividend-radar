@@ -11,6 +11,7 @@ const DEFAULT_BT_FILTERS = {
   model: 'all',
   status: 'all',
   gateFilter: 'noEuphoria',
+  changeFilter: 'all',
   popFilter: 'all',
   entryDate: 'all',
   query: ''
@@ -69,6 +70,9 @@ function filterTrades(trades, filters = {}) {
     if (f.gateFilter === 'noEuphoria' && isEuphoria) return false;
     if (f.gateFilter === 'dn10' && isDnBlocked) return false;
     if (f.gateFilter === 'both' && (isEuphoria || isDnBlocked)) return false;
+    const chg = Number(t.entryChange);
+    if (f.changeFilter === 'green' && Number.isFinite(chg) && !(chg < 0)) return false;
+    if (f.changeFilter === 'le2' && Number.isFinite(chg) && !(chg <= 2.0)) return false;
     const rk = Number(t.popRank);
     const days = Number(t.popDays) || 0;
     if (f.popFilter === 'top30' && !(rk >= 1 && rk <= 30)) return false;
@@ -411,6 +415,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         model: String(fd.get('model') || 'all'),
         status: String(fd.get('status') || 'all'),
         gateFilter: String(fd.get('gateFilter') || 'noEuphoria'),
+        changeFilter: String(fd.get('changeFilter') || 'all'),
         popFilter: String(fd.get('popFilter') || 'all'),
         entryDate: String(fd.get('entryDate') || 'all'),
         query: String(fd.get('query') || '')
@@ -675,6 +680,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           mWrap.append(sp);
         }
         mTd.append(mWrap);
+        if (Array.isArray(t.stabilizePatterns) && t.stabilizePatterns.length) {
+          const pSub = document.createElement('span');
+          pSub.className = 'bt-code';
+          pSub.textContent = t.stabilizePatterns.slice(0, 2).join(' · ') + (Number.isFinite(Number(t.entryChange)) ? ` (${Number(t.entryChange) >= 0 ? '+' : ''}${Number(t.entryChange).toFixed(1)}%)` : '');
+          mTd.append(pSub);
+        }
         tr.append(mTd);
 
         const buyTd = document.createElement('td');
@@ -899,7 +910,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         populateDateSelect(dataset.trades || []);
         $('screen').hidden = false;
         render();
-        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日台账（《总结2》v9：绿盘回踩 + 换手板≥2 + 均额≥10亿 + 全程不破M20 + 聚焦M20/M5 + 浮盈5%即保本 · 最新 ${dataset.asOf || '—'}）。`;
+        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日台账（《总结2》v10：6大止跌企稳形态 + 不限红绿盘 + 换手板≥2 + 均额≥10亿 + 全程不破M20 + 浮盈5%即保本 · 最新 ${dataset.asOf || '—'}）。`;
       } catch (err) {
         $('notice').textContent = `暂无法读取回测台账（${err?.message || '网络异常'}），请稍后重试。`;
       }

@@ -539,7 +539,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       addSummary('凯利参考', `${(plans[0]?.kellyPosPct * 100 || 0).toFixed(1)}% (${plans[0]?.kellyTag || '半凯利'})`);
 
       // Funnel stages
-      const stageLabels = ['主板≥3板(换手≥2)·绿盘·≥10亿·不破M20', '企稳模型(A/B/K)', '涨停次数', '24h前30·连续≥3天', '止损距≤上限', '搜索筛选'];
+      const stageLabels = ['主板≥3板(换手≥2)·6大止跌形态·≥10亿·不破M20', '企稳模型(A/B/K)', '涨停次数', '24h前30·连续≥3天', '止损距≤上限', '搜索筛选'];
       const stEl = $('stages');
       stEl.replaceChildren();
       stageLabels.forEach((lbl, idx) => {
@@ -624,6 +624,12 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           sp.className = m.includes('模型A') ? 'badge-model-a' : m.includes('模型C') ? 'badge-model-c' : m.includes('模型B') ? 'badge-model-b' : 'badge-model-k';
           sp.textContent = (m.includes('模型A') ? '★ ' : '') + m;
           tags.append(sp);
+        }
+        for (const pat of (row.stabilizePatterns || [])) {
+          const ps = document.createElement('span');
+          ps.className = 'badge-model-k';
+          ps.textContent = pat;
+          tags.append(ps);
         }
         const hitTag = document.createElement('strong');
         const turnCnt = Number(row.turnoverLimitCount20);

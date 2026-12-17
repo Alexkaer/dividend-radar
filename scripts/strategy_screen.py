@@ -17,7 +17,7 @@ _INTRADAY_CONTEXT = {}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
-BFL_RULE_VERSION = '2026-12-17-bfl-zongjie2-v9'
+BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
@@ -401,10 +401,50 @@ def fetch_ths_hot_list(session=None, max_rank=50):
     return out
 
 
+def detect_stabilize_patterns(bars):
+    """识别 6 大止跌企稳形态：企稳小阳线、长下影线、缩量十字星、不破前低、阳包阴反包、早晨之星。"""
+    if len(bars) < 3:
+        return []
+    last, prev, prev2 = bars[-1], bars[-2], bars[-3]
+    o, h, l, c = float(last['open']), float(last['high']), float(last['low']), float(last['close'])
+    po, pl, pc = float(prev['open']), float(prev['low']), float(prev['close'])
+    p2o, p2c = float(prev2['open']), float(prev2['close'])
+    rng = max(h - l, 1e-6)
+    body = abs(c - o)
+    body_pct = (body / c * 100) if c > 0 else 0.0
+    lower_shadow = min(o, c) - l
+    vol = float(last.get('volume') or 0)
+    pvol = float(prev.get('volume') or 0)
+    prior_vols = [float(b.get('volume') or 0) for b in bars[-6:-1] if float(b.get('volume') or 0) > 0]
+    avg_vol5 = (sum(prior_vols) / len(prior_vols)) if prior_vols else 0.0
+
+    patterns = []
+    # 1. 企稳小阳线：收阳线、实体温和（<=4.5%）且非大涨追高（涨幅<=5%）
+    if c > o and body_pct <= 4.5 and float(last.get('change') or 0) <= 5.0:
+        patterns.append('企稳小阳线')
+    # 2. 长下影线：下影线 >= max(实体*1.5, 股价*1.5%) 且 占全天振幅 >= 45%
+    if lower_shadow >= max(body * 1.5, c * 0.015) and (lower_shadow / rng) >= 0.45:
+        patterns.append('长下影线')
+    # 3. 缩量十字星：实体 <= 1.2% 且 较昨日或前5日均量缩量
+    if body_pct <= 1.2 and ((pvol > 0 and vol < pvol) or (avg_vol5 > 0 and vol < avg_vol5)):
+        patterns.append('缩量十字星')
+    # 4. 不破前低：今日最低价 >= 昨日最低价，且收阳或收高于昨收
+    if l >= pl and (c >= o or c >= pc):
+        patterns.append('不破前低')
+    # 5. 阳包阴反包：昨阴线、今阳线不破昨低且收盘盖过昨开盘价
+    if pc < po and l >= pl and c > o and c >= po:
+        patterns.append('阳包阴反包')
+    # 6. 早晨之星：前日中大阴(跌幅<=-2%) + 昨日小实体(<=2.5%) + 今日阳线收复前阴中点以上
+    prev_body_pct = (abs(pc - po) / pc * 100) if pc > 0 else 99.0
+    if p2c < p2o and float(prev2.get('change') or 0) <= -2.0 and prev_body_pct <= 2.5 and c > o and c >= (p2o + p2c) / 2:
+        patterns.append('早晨之星')
+    return patterns
+
+
 def bfl_pullback_match(bars):
-    """84宝丰隆涨停回调低吸 v9（《总结2》升级版）：
-    近20日>=3板且实体换手板>=2 + 当日绿盘回踩(change<0) + M5>M20>M30 + M20/M30向上 + 股价>=M20且回调期间从未收盘有效跌破M20
-    + 5日均成交额>=10亿 + 聚焦高性价比回踩M20(模型A)/破M5重站企稳阳(模型B)/阳线反包(模型K)（剔除半山腰纯M10）+ 止损距<=5%。"""
+    """84宝丰隆涨停回调低吸 v10（6大止跌企稳形态版）：
+    近20日>=3板且实体换手板>=2 + 不限红绿盘（不追涨停）+ 命中6大止跌企稳形态（企稳小阳线/长下影线/缩量十字星/不破前低/阳包阴反包/早晨之星）
+    + M5>M20>M30 + M20/M30向上 + 股价>=M20且回调期间从未收盘有效跌破M20 + 5日均额>=10亿 + 回踩M20/破M5企稳/反包早晨之星 + 止损距<=5%。"""
     if len(bars) < 31 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
         return None
     recent = bars[-20:]
@@ -412,7 +452,7 @@ def bfl_pullback_match(bars):
     turnover_limit_count = sum(b['limit'] == 1 and float(b['low']) < float(b['high']) for b in recent)
     last = bars[-1]
     prev = bars[-2]
-    if limit_count < 3 or turnover_limit_count < 2 or last['limit'] == 1 or last['change'] >= 0:
+    if limit_count < 3 or turnover_limit_count < 2 or last['limit'] == 1:
         return None
     latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
     pull_days = (len(bars) - 1) - latest_limit_idx
@@ -437,6 +477,10 @@ def bfl_pullback_match(bars):
     if not (avg_amount5 >= 10e8):
         return None
 
+    stabilize_patterns = detect_stabilize_patterns(bars)
+    if not stabilize_patterns:
+        return None
+
     def broke_m5(lookback):
         start = max(4, len(bars) - lookback)
         for i in range(start, len(bars)):
@@ -446,19 +490,14 @@ def bfl_pullback_match(bars):
         return False
 
     llv2 = min(prev['low'], last['low'])
-    model_a = (
-        broke_m5(4)
-        and llv2 <= m20 * 1.03
-        and last['close'] >= m20
-        and (last['close'] >= last['open'] or last['low'] >= prev['low'])
+    model_a = broke_m5(4) and llv2 <= m20 * 1.03 and last['close'] >= m20
+    model_b = broke_m5(3) and last['close'] >= m5 and (
+        last['close'] > last['open']
+        or '长下影线' in stabilize_patterns
+        or '缩量十字星' in stabilize_patterns
+        or '不破前低' in stabilize_patterns
     )
-    model_b = broke_m5(3) and last['close'] >= m5 and last['close'] > last['open']
-    model_k = (
-        prev['close'] < prev['open']
-        and last['low'] >= prev['low']
-        and last['close'] > last['open']
-        and last['close'] >= prev['open']
-    )
+    model_k = broke_m5(4) and ('阳包阴反包' in stabilize_patterns or '早晨之星' in stabilize_patterns)
     if not (model_a or model_b or model_k):
         return None
 
@@ -468,7 +507,7 @@ def bfl_pullback_match(bars):
     if model_b:
         models.append('模型B·破M5重站企稳阳')
     if model_k:
-        models.append('模型K·阳线反包企稳')
+        models.append('模型K·阳包阴/早晨之星')
 
     stabilize_low = None
     stabilize_date = None
@@ -478,7 +517,7 @@ def bfl_pullback_match(bars):
             stabilize_date = b['date']
             break
 
-    # Stop/bias candidates: triggered MA20/MA5 or stabilizing bullish candle low, requiring <= 5%
+    # Stop/bias candidates: triggered MA20/MA5, stabilizing bullish candle low, or stabilizing pattern candle low (<= 5%)
     stop_candidates = []
     if (model_b or (llv2 <= m5 * 1.015 and last['close'] >= m5)) and m5 < last['close']:
         stop_candidates.append(dict(key='m5', label='M5均线', stop=m5, pct=(last['close'] - m5) / last['close'] * 100))
@@ -486,12 +525,14 @@ def bfl_pullback_match(bars):
         stop_candidates.append(dict(key='m20', label='M20黄线', stop=m20, pct=(last['close'] - m20) / last['close'] * 100))
     if stabilize_low is not None and stabilize_low < last['close']:
         stop_candidates.append(dict(key='bull', label='企稳阳低点', stop=stabilize_low, pct=(last['close'] - stabilize_low) / last['close'] * 100))
+    if float(last['low']) < last['close'] and any(p in stabilize_patterns for p in ('长下影线', '缩量十字星', '早晨之星', '不破前低')):
+        stop_candidates.append(dict(key='pat', label='止跌形态低点', stop=float(last['low']), pct=(last['close'] - float(last['low'])) / last['close'] * 100))
 
     within5 = [c for c in stop_candidates if c['pct'] <= 5.0 + 1e-9]
     if not within5:
         return None
 
-    pref_order = ['m20', 'bull', 'm5'] if model_a else ['bull', 'm5', 'm20']
+    pref_order = ['m20', 'bull', 'pat', 'm5'] if model_a else ['bull', 'pat', 'm5', 'm20']
     chosen = next((c for k in pref_order for c in within5 if c['key'] == k), within5[0])
     stop_price = chosen['stop']
     if stop_price >= last['close']:
@@ -518,7 +559,7 @@ def bfl_pullback_match(bars):
     else:
         # 以损定量(单笔最大止损1%) 结合半凯利/企稳上限10%
         pos = int(round(min(10.0, max(3.0, 100.0 / max(risk_pct, 1.0)))))
-        status = f"{models[0]} · 待尾盘/低开确认"
+        status = f"{models[0]} · {'/'.join(stabilize_patterns[:2])}"
         action = '企稳确认仓' if pos >= 8 else '半凯利试错仓'
 
     return dict(
@@ -527,6 +568,7 @@ def bfl_pullback_match(bars):
         turnoverLimitCount20=turnover_limit_count,
         pullDays=pull_days,
         models=models,
+        stabilizePatterns=stabilize_patterns,
         m5=round(m5, 3),
         m10=round(m10, 3),
         m20=round(m20, 3),
@@ -605,6 +647,7 @@ def evaluate(bars):
             turnoverLimitCount20=bfl['turnoverLimitCount20'],
             pullDays=bfl['pullDays'],
             models=bfl['models'],
+            stabilizePatterns=bfl['stabilizePatterns'],
             m5=bfl['m5'],
             m10=bfl['m10'],
             m20=bfl['m20'],

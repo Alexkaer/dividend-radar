@@ -2,7 +2,7 @@
 (function(root) {
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
-  const BFL_RULE_VERSION = '2026-12-17-bfl-zongjie2-v9';
+  const BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
@@ -153,6 +153,42 @@
     };
   }
 
+  function detectStabilizePatterns(bars) {
+    if (bars.length < 3) return [];
+    const last = bars[bars.length - 1];
+    const prev = bars[bars.length - 2];
+    const prev2 = bars[bars.length - 3];
+    const o = Number(last.open), h = Number(last.high), l = Number(last.low), c = Number(last.close);
+    const po = Number(prev.open), pl = Number(prev.low), pc = Number(prev.close);
+    const p2o = Number(prev2.open), p2c = Number(prev2.close);
+    const rng = Math.max(h - l, 1e-6);
+    const body = Math.abs(c - o);
+    const bodyPct = c > 0 ? (body / c) * 100 : 0;
+    const lowerShadow = Math.min(o, c) - l;
+    const vol = Number(last.volume) || 0;
+    const pvol = Number(prev.volume) || 0;
+    const priorVols = bars.slice(-6, -1).map(b => Number(b.volume) || 0).filter(v => v > 0);
+    const avgVol5 = priorVols.length ? sum(priorVols) / priorVols.length : 0;
+
+    const patterns = [];
+    // 1. 企稳小阳线
+    if (c > o && bodyPct <= 4.5 && (Number(last.change) || 0) <= 5.0) patterns.push('企稳小阳线');
+    // 2. 长下影线
+    if (lowerShadow >= Math.max(body * 1.5, c * 0.015) && (lowerShadow / rng) >= 0.45) patterns.push('长下影线');
+    // 3. 缩量十字星
+    if (bodyPct <= 1.2 && ((pvol > 0 && vol < pvol) || (avgVol5 > 0 && vol < avgVol5))) patterns.push('缩量十字星');
+    // 4. 不破前低
+    if (l >= pl && (c >= o || c >= pc)) patterns.push('不破前低');
+    // 5. 阳包阴反包
+    if (pc < po && l >= pl && c > o && c >= po) patterns.push('阳包阴反包');
+    // 6. 早晨之星
+    const prevBodyPct = pc > 0 ? (Math.abs(pc - po) / pc) * 100 : 99;
+    if (p2c < p2o && (Number(prev2.change) || 0) <= -2.0 && prevBodyPct <= 2.5 && c > o && c >= (p2o + p2c) / 2) {
+      patterns.push('早晨之星');
+    }
+    return patterns;
+  }
+
   function bflPullbackMatch(bars) {
     if (bars.length < 31 || bars.slice(-20).some(b => b.limit !== 0 && b.limit !== 1)) return null;
     const recent = bars.slice(-20);
@@ -160,7 +196,7 @@
     const turnoverLimitCount = recent.filter(b => b.limit === 1 && Number(b.low) < Number(b.high)).length;
     const last = bars[bars.length - 1];
     const prev = bars[bars.length - 2];
-    if (limitCount < 3 || turnoverLimitCount < 2 || last.limit === 1 || last.change >= 0) return null;
+    if (limitCount < 3 || turnoverLimitCount < 2 || last.limit === 1) return null;
     let latestLimitIdx = -1;
     for (let i = bars.length - 20; i < bars.length; i++) {
       if (bars[i].limit === 1) latestLimitIdx = i;
@@ -186,6 +222,9 @@
     const avgAmount5 = sum(bars.slice(-5).map(b => Number(b.amount) || 0)) / 5;
     if (!(avgAmount5 >= 10e8)) return null;
 
+    const stabilizePatterns = detectStabilizePatterns(bars);
+    if (!stabilizePatterns.length) return null;
+
     const brokeM5 = lookback => {
       const start = Math.max(4, bars.length - lookback);
       for (let i = start; i < bars.length; i++) {
@@ -196,17 +235,20 @@
     };
 
     const llv2 = Math.min(prev.low, last.low);
-    const modelA = brokeM5(4) && llv2 <= m20 * 1.03 && last.close >= m20 &&
-      (last.close >= last.open || last.low >= prev.low);
-    const modelB = brokeM5(3) && last.close >= m5 && last.close > last.open;
-    const modelK = prev.close < prev.open && last.low >= prev.low &&
-      last.close > last.open && last.close >= prev.open;
+    const modelA = brokeM5(4) && llv2 <= m20 * 1.03 && last.close >= m20;
+    const modelB = brokeM5(3) && last.close >= m5 && (
+      last.close > last.open ||
+      stabilizePatterns.includes('长下影线') ||
+      stabilizePatterns.includes('缩量十字星') ||
+      stabilizePatterns.includes('不破前低')
+    );
+    const modelK = brokeM5(4) && (stabilizePatterns.includes('阳包阴反包') || stabilizePatterns.includes('早晨之星'));
     if (!(modelA || modelB || modelK)) return null;
 
     const models = [];
     if (modelA) models.push('模型A·回踩M20企稳');
     if (modelB) models.push('模型B·破M5重站企稳阳');
-    if (modelK) models.push('模型K·阳线反包企稳');
+    if (modelK) models.push('模型K·阳包阴/早晨之星');
 
     let stabilizeLow = null;
     let stabilizeDate = null;
@@ -229,11 +271,14 @@
     if (stabilizeLow != null && stabilizeLow < last.close) {
       stopCandidates.push({key: 'bull', label: '企稳阳低点', stop: stabilizeLow, pct: (last.close - stabilizeLow) / last.close * 100});
     }
+    if (Number(last.low) < last.close && stabilizePatterns.some(p => p === '长下影线' || p === '缩量十字星' || p === '早晨之星' || p === '不破前低')) {
+      stopCandidates.push({key: 'pat', label: '止跌形态低点', stop: Number(last.low), pct: (last.close - Number(last.low)) / last.close * 100});
+    }
 
     const within5 = stopCandidates.filter(c => c.pct <= 5.0 + 1e-9);
     if (!within5.length) return null;
 
-    const prefOrder = modelA ? ['m20', 'bull', 'm5'] : ['bull', 'm5', 'm20'];
+    const prefOrder = modelA ? ['m20', 'bull', 'pat', 'm5'] : ['bull', 'pat', 'm5', 'm20'];
     let chosen = within5[0];
     for (const k of prefOrder) {
       const hit = within5.find(c => c.key === k);
@@ -262,7 +307,7 @@
       action = '轻仓观察';
     } else {
       pos = Math.round(Math.min(10, Math.max(3, 100 / Math.max(riskPct, 1))));
-      status = `${models[0]} · 待尾盘/低开确认`;
+      status = `${models[0]} · ${stabilizePatterns.slice(0, 2).join('/')}`;
       action = pos >= 8 ? '企稳确认仓' : '半凯利试错仓';
     }
 
@@ -272,6 +317,7 @@
       turnoverLimitCount20: turnoverLimitCount,
       pullDays,
       models,
+      stabilizePatterns,
       m5: roundTo(m5, 3),
       m10: roundTo(m10, 3),
       m20: roundTo(m20, 3),
@@ -368,6 +414,7 @@
         turnoverLimitCount20: bfl.turnoverLimitCount20,
         pullDays: bfl.pullDays,
         models: bfl.models,
+        stabilizePatterns: bfl.stabilizePatterns,
         m5: bfl.m5,
         m10: bfl.m10,
         m20: bfl.m20,

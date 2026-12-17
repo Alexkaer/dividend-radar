@@ -1,53 +1,53 @@
 {
   "version": 1,
   "asOf": "2026-12-17",
-  "generatedAt": "2026-12-17T16:44:50+08:00",
-  "ruleVersion": "2026-12-17-bfl-zongjie2-v9",
+  "generatedAt": "2026-12-17T22:05:40+08:00",
+  "ruleVersion": "2026-12-17-bfl-stabilize6-v10",
   "dailyTopN": 5,
   "maxPopRank": 30,
   "hardStopPct": 5.0,
   "maxLimitDown": 10,
   "hotHistorySince": "2026-12-14",
-  "entryRule": "《总结2》v9：绿盘回踩 + 5日均额≥10亿 + 实体换手板≥2 + 全程不收盘破M20 + 聚焦M20/M5企稳阳（剔除纯M10）；过滤高潮日，每日买24h前30中优先度前5只",
+  "entryRule": "《总结2》v10：不限红绿盘 + 6大止跌企稳形态(企稳小阳/长下影/缩量十字星/不破前低/阳包阴/早晨之星) + 5日均额≥10亿 + 换手板≥2 + 全程不收盘破M20；过滤高潮日，每日买24h前30中优先度前5只",
   "exitRule": "浮盈达 +5% 立即把止损上移至成本保本；TP1 达 max(2:1, +5%) 减 1/3 → 破 5 日线减 1/3 → 破 10 日线清仓；未达保本前收盘破止损位或盘中触 -5% 硬底线止损",
   "dateRange": [
     "2026-11-12",
     "2026-12-17"
   ],
-  "recordedDays": 16,
+  "recordedDays": 22,
   "summary": {
-    "total": 36,
-    "closed": 30,
-    "open": 6,
-    "wins": 7,
-    "losses": 23,
-    "winRate": 23.3,
-    "avgWinPct": 9.32,
-    "avgLossPct": -4.51,
-    "avgReturnPct": -1.28,
-    "avgR": -0.73,
-    "realizedRR": 2.07,
-    "profitFactor": 0.63,
-    "avgHoldDays": 2.4,
+    "total": 64,
+    "closed": 61,
+    "open": 3,
+    "wins": 18,
+    "losses": 43,
+    "winRate": 29.5,
+    "avgWinPct": 4.46,
+    "avgLossPct": -4.64,
+    "avgReturnPct": -1.96,
+    "avgR": -0.93,
+    "realizedRR": 0.96,
+    "profitFactor": 0.4,
+    "avgHoldDays": 1.9,
     "impliedKellyPct": 0.0
   },
   "byModel": {
     "A": {
       "key": "A",
       "label": "模型A·回踩M20企稳",
-      "total": 24,
-      "closed": 19,
-      "open": 5,
-      "wins": 4,
-      "losses": 15,
-      "winRate": 21.1,
-      "avgWinPct": 5.07,
-      "avgLossPct": -4.34,
-      "avgReturnPct": -2.36,
-      "avgR": -1.02,
-      "realizedRR": 1.17,
-      "profitFactor": 0.31,
-      "avgHoldDays": 2.1,
+      "total": 22,
+      "closed": 20,
+      "open": 2,
+      "wins": 8,
+      "losses": 12,
+      "winRate": 40.0,
+      "avgWinPct": 3.45,
+      "avgLossPct": -4.38,
+      "avgReturnPct": -1.25,
+      "avgR": -0.54,
+      "realizedRR": 0.79,
+      "profitFactor": 0.53,
+      "avgHoldDays": 2.2,
       "impliedKellyPct": 0.0
     },
     "C": {
@@ -71,38 +71,38 @@
     "B": {
       "key": "B",
       "label": "模型B·破M5重站企稳阳",
-      "total": 15,
-      "closed": 14,
+      "total": 51,
+      "closed": 50,
       "open": 1,
-      "wins": 4,
-      "losses": 10,
-      "winRate": 28.6,
-      "avgWinPct": 12.03,
-      "avgLossPct": -4.61,
-      "avgReturnPct": 0.14,
-      "avgR": -0.28,
-      "realizedRR": 2.61,
-      "profitFactor": 1.04,
-      "avgHoldDays": 2.7,
-      "impliedKellyPct": 1.2
+      "wins": 13,
+      "losses": 37,
+      "winRate": 26.0,
+      "avgWinPct": 4.63,
+      "avgLossPct": -4.58,
+      "avgReturnPct": -2.19,
+      "avgR": -1.0,
+      "realizedRR": 1.01,
+      "profitFactor": 0.36,
+      "avgHoldDays": 1.9,
+      "impliedKellyPct": 0.0
     },
     "K": {
       "key": "K",
       "label": "模型K·阳线反包企稳",
-      "total": 0,
-      "closed": 0,
+      "total": 4,
+      "closed": 4,
       "open": 0,
-      "wins": 0,
-      "losses": 0,
-      "winRate": null,
-      "avgWinPct": null,
-      "avgLossPct": null,
-      "avgReturnPct": null,
-      "avgR": null,
-      "realizedRR": null,
-      "profitFactor": null,
-      "avgHoldDays": null,
-      "impliedKellyPct": null
+      "wins": 1,
+      "losses": 3,
+      "winRate": 25.0,
+      "avgWinPct": 1.67,
+      "avgLossPct": -3.01,
+      "avgReturnPct": -1.84,
+      "avgR": -0.88,
+      "realizedRR": 0.55,
+      "profitFactor": 0.19,
+      "avgHoldDays": 1.5,
+      "impliedKellyPct": 0.0
     }
   },
   "trades": [
@@ -121,6 +121,11 @@
       "models": [
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星",
+        "不破前低"
+      ],
       "modelKeys": [
         "B"
       ],
@@ -136,6 +141,7 @@
       "popRank": 3,
       "popDays": 4,
       "source": "daily",
+      "entryChange": -3.15,
       "dayLimitUp": 47,
       "dayLimitDown": 8,
       "gateBlocked": false,
@@ -170,6 +176,9 @@
       "models": [
         "模型A·回踩M20企稳"
       ],
+      "stabilizePatterns": [
+        "缩量十字星"
+      ],
       "modelKeys": [
         "A"
       ],
@@ -185,6 +194,7 @@
       "popRank": 24,
       "popDays": 3,
       "source": "backfill",
+      "entryChange": -9.97,
       "dayLimitUp": 32,
       "dayLimitDown": 25,
       "gateBlocked": true,
@@ -213,6 +223,200 @@
       "dailyTotal": 1
     },
     {
+      "id": "2026-12-15_002086",
+      "entryDate": "2026-12-15",
+      "code": "002086",
+      "name": "东方海洋",
+      "entryPrice": 6.68,
+      "stopPrice": 6.414,
+      "targetPrice": 7.212,
+      "targetGainPct": 7.96,
+      "targetRR": 2.0,
+      "stopSource": "M5均线",
+      "riskPct": 3.98,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "长下影线",
+        "缩量十字星"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 8,
+      "turnoverLimitCount20": 8,
+      "pullDays": 1,
+      "avgAmount5": 42.17,
+      "m5": 6.414,
+      "m10": 5.727,
+      "m20": 4.954,
+      "m30": 4.736,
+      "popRank": 4,
+      "popDays": 2,
+      "source": "backfill",
+      "entryChange": 1.52,
+      "dayLimitUp": 40,
+      "dayLimitDown": 31,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-16",
+      "exitPrice": 6.346,
+      "exitReason": "硬止损（同日破-5%保守硬止损）",
+      "lastDate": "2026-12-16",
+      "lastPrice": 6.346,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-16",
+          "price": 6.346,
+          "weight": 1.0,
+          "label": "同日破-5%保守硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.26,
+      "priority": 314.4,
+      "dailyRank": 1,
+      "dailyTotal": 1
+    },
+    {
+      "id": "2026-12-11_002642",
+      "entryDate": "2026-12-11",
+      "code": "002642",
+      "name": "荣联科技",
+      "entryPrice": 14.22,
+      "stopPrice": 13.78,
+      "targetPrice": 15.1,
+      "targetGainPct": 6.19,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 3.09,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 8,
+      "turnoverLimitCount20": 6,
+      "pullDays": 1,
+      "avgAmount5": 36.86,
+      "m5": 13.344,
+      "m10": 12.503,
+      "m20": 10.041,
+      "m30": 8.958,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 1.5,
+      "dayLimitUp": 57,
+      "dayLimitDown": 6,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-15",
+      "exitPrice": 13.973,
+      "exitReason": "保本清仓（高开减1/3 → 低开保本清仓）",
+      "lastDate": "2026-12-15",
+      "lastPrice": 13.41,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-12-14",
+          "price": 15.1,
+          "weight": 0.3333,
+          "label": "高开减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-12-15",
+          "price": 13.41,
+          "weight": 0.6667,
+          "label": "低开保本清仓"
+        }
+      ],
+      "returnPct": -1.74,
+      "rMultiple": -0.56,
+      "priority": 182.0,
+      "dailyRank": 1,
+      "dailyTotal": 9
+    },
+    {
+      "id": "2026-12-11_002164",
+      "entryDate": "2026-12-11",
+      "code": "002164",
+      "name": "宁波东力",
+      "entryPrice": 27.05,
+      "stopPrice": 25.872,
+      "targetPrice": 29.406,
+      "targetGainPct": 8.71,
+      "targetRR": 2.0,
+      "stopSource": "M5均线",
+      "riskPct": 4.35,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "长下影线"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 7,
+      "turnoverLimitCount20": 6,
+      "pullDays": 2,
+      "avgAmount5": 21.27,
+      "m5": 25.872,
+      "m10": 25.323,
+      "m20": 22.61,
+      "m30": 21.746,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.78,
+      "dayLimitUp": 57,
+      "dayLimitDown": 6,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-14",
+      "exitPrice": 25.697,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-14",
+      "lastPrice": 25.697,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-14",
+          "price": 25.697,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.15,
+      "priority": 162.0,
+      "dailyRank": 2,
+      "dailyTotal": 9
+    },
+    {
       "id": "2026-12-11_600198",
       "entryDate": "2026-12-11",
       "code": "600198",
@@ -226,6 +430,11 @@
       "riskPct": 2.44,
       "models": [
         "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "长下影线",
+        "不破前低"
       ],
       "modelKeys": [
         "B"
@@ -242,6 +451,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -4.59,
       "dayLimitUp": 57,
       "dayLimitDown": 6,
       "gateBlocked": false,
@@ -266,8 +476,69 @@
       "returnPct": -5.0,
       "rMultiple": -2.05,
       "priority": 96.0,
-      "dailyRank": 1,
-      "dailyTotal": 5
+      "dailyRank": 3,
+      "dailyTotal": 9
+    },
+    {
+      "id": "2026-12-11_002226",
+      "entryDate": "2026-12-11",
+      "code": "002226",
+      "name": "江南化工",
+      "entryPrice": 6.07,
+      "stopPrice": 5.872,
+      "targetPrice": 6.466,
+      "targetGainPct": 6.52,
+      "targetRR": 2.0,
+      "stopSource": "M20黄线",
+      "riskPct": 3.26,
+      "models": [
+        "模型A·回踩M20企稳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
+      "modelKeys": [
+        "A"
+      ],
+      "primaryModel": "A",
+      "limitCount20": 4,
+      "turnoverLimitCount20": 2,
+      "pullDays": 5,
+      "avgAmount5": 11.85,
+      "m5": 6.256,
+      "m10": 6.407,
+      "m20": 5.872,
+      "m30": 5.632,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.5,
+      "dayLimitUp": 57,
+      "dayLimitDown": 6,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-15",
+      "exitPrice": 5.766,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-15",
+      "lastPrice": 5.766,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-15",
+          "price": 5.766,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.01,
+      "rMultiple": -1.54,
+      "priority": 94.0,
+      "dailyRank": 4,
+      "dailyTotal": 9
     },
     {
       "id": "2026-12-11_000988",
@@ -284,6 +555,10 @@
       "models": [
         "模型A·回踩M20企稳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星"
+      ],
       "modelKeys": [
         "A"
       ],
@@ -299,6 +574,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -3.13,
       "dayLimitUp": 57,
       "dayLimitDown": 6,
       "gateBlocked": false,
@@ -315,171 +591,8 @@
       "returnPct": 0.99,
       "rMultiple": 0.43,
       "priority": 77.0,
-      "dailyRank": 2,
-      "dailyTotal": 5
-    },
-    {
-      "id": "2026-12-11_002815",
-      "entryDate": "2026-12-11",
-      "code": "002815",
-      "name": "崇达技术",
-      "entryPrice": 15.94,
-      "stopPrice": 15.749,
-      "targetPrice": 16.737,
-      "targetGainPct": 5.0,
-      "targetRR": 4.17,
-      "stopSource": "M20黄线",
-      "riskPct": 1.2,
-      "models": [
-        "模型A·回踩M20企稳"
-      ],
-      "modelKeys": [
-        "A"
-      ],
-      "primaryModel": "A",
-      "limitCount20": 3,
-      "turnoverLimitCount20": 3,
-      "pullDays": 10,
-      "avgAmount5": 12.04,
-      "m5": 16.35,
-      "m10": 17.173,
-      "m20": 15.749,
-      "m30": 15.594,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
-      "dayLimitUp": 57,
-      "dayLimitDown": 6,
-      "gateBlocked": false,
-      "euphoriaBlocked": false,
-      "status": "open",
-      "exitDate": null,
-      "exitPrice": null,
-      "exitReason": "持仓跟踪中",
-      "lastDate": "2026-12-17",
-      "lastPrice": 16.38,
-      "holdDays": 4,
-      "remainingPct": 100,
-      "exits": [],
-      "returnPct": 2.76,
-      "rMultiple": 2.3,
-      "priority": 77.0,
-      "dailyRank": 3,
-      "dailyTotal": 5
-    },
-    {
-      "id": "2026-12-11_000066",
-      "entryDate": "2026-12-11",
-      "code": "000066",
-      "name": "中国长城",
-      "entryPrice": 14.2,
-      "stopPrice": 13.85,
-      "targetPrice": 14.91,
-      "targetGainPct": 5.0,
-      "targetRR": 2.03,
-      "stopSource": "企稳阳低点",
-      "riskPct": 2.46,
-      "models": [
-        "模型B·破M5重站企稳阳"
-      ],
-      "modelKeys": [
-        "B"
-      ],
-      "primaryModel": "B",
-      "limitCount20": 3,
-      "turnoverLimitCount20": 3,
-      "pullDays": 2,
-      "avgAmount5": 61.89,
-      "m5": 14.198,
-      "m10": 13.527,
-      "m20": 12.345,
-      "m30": 12.103,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
-      "dayLimitUp": 57,
-      "dayLimitDown": 6,
-      "gateBlocked": false,
-      "euphoriaBlocked": false,
-      "status": "loss",
-      "exitDate": "2026-12-14",
-      "exitPrice": 13.49,
-      "exitReason": "硬止损（盘中破-5%硬止损）",
-      "lastDate": "2026-12-14",
-      "lastPrice": 13.49,
-      "holdDays": 1,
-      "remainingPct": 0,
-      "exits": [
-        {
-          "stage": "HS",
-          "date": "2026-12-14",
-          "price": 13.49,
-          "weight": 1.0,
-          "label": "盘中破-5%硬止损"
-        }
-      ],
-      "returnPct": -5.0,
-      "rMultiple": -2.03,
-      "priority": 73.0,
-      "dailyRank": 4,
-      "dailyTotal": 5
-    },
-    {
-      "id": "2026-12-11_000700",
-      "entryDate": "2026-12-11",
-      "code": "000700",
-      "name": "模塑科技",
-      "entryPrice": 16.92,
-      "stopPrice": 16.16,
-      "targetPrice": 18.44,
-      "targetGainPct": 8.98,
-      "targetRR": 2.0,
-      "stopSource": "企稳阳低点",
-      "riskPct": 4.49,
-      "models": [
-        "模型B·破M5重站企稳阳"
-      ],
-      "modelKeys": [
-        "B"
-      ],
-      "primaryModel": "B",
-      "limitCount20": 3,
-      "turnoverLimitCount20": 3,
-      "pullDays": 9,
-      "avgAmount5": 13.57,
-      "m5": 16.894,
-      "m10": 16.629,
-      "m20": 15.512,
-      "m30": 15.389,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
-      "dayLimitUp": 57,
-      "dayLimitDown": 6,
-      "gateBlocked": false,
-      "euphoriaBlocked": false,
-      "status": "loss",
-      "exitDate": "2026-12-15",
-      "exitPrice": 16.074,
-      "exitReason": "硬止损（盘中破-5%硬止损）",
-      "lastDate": "2026-12-15",
-      "lastPrice": 16.074,
-      "holdDays": 2,
-      "remainingPct": 0,
-      "exits": [
-        {
-          "stage": "HS",
-          "date": "2026-12-15",
-          "price": 16.074,
-          "weight": 1.0,
-          "label": "盘中破-5%硬止损"
-        }
-      ],
-      "returnPct": -5.0,
-      "rMultiple": -1.11,
-      "priority": 73.0,
       "dailyRank": 5,
-      "dailyTotal": 5
+      "dailyTotal": 9
     },
     {
       "id": "2026-12-10_600467",
@@ -497,6 +610,9 @@
         "模型A·回踩M20企稳",
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
       "modelKeys": [
         "A",
         "B"
@@ -513,6 +629,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -3.88,
       "dayLimitUp": 59,
       "dayLimitDown": 1,
       "gateBlocked": false,
@@ -545,7 +662,130 @@
       "rMultiple": 0.67,
       "priority": 215.0,
       "dailyRank": 1,
-      "dailyTotal": 5
+      "dailyTotal": 10
+    },
+    {
+      "id": "2026-12-10_002197",
+      "entryDate": "2026-12-10",
+      "code": "002197",
+      "name": "证通电子",
+      "entryPrice": 11.15,
+      "stopPrice": 10.904,
+      "targetPrice": 11.708,
+      "targetGainPct": 5.0,
+      "targetRR": 2.27,
+      "stopSource": "M5均线",
+      "riskPct": 2.21,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 7,
+      "turnoverLimitCount20": 4,
+      "pullDays": 6,
+      "avgAmount5": 24.56,
+      "m5": 10.904,
+      "m10": 10.027,
+      "m20": 8.024,
+      "m30": 7.193,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 1.36,
+      "dayLimitUp": 59,
+      "dayLimitDown": 1,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-11",
+      "exitPrice": 10.592,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-11",
+      "lastPrice": 10.592,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-11",
+          "price": 10.592,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -2.27,
+      "priority": 156.0,
+      "dailyRank": 2,
+      "dailyTotal": 10
+    },
+    {
+      "id": "2026-12-10_000158",
+      "entryDate": "2026-12-10",
+      "code": "000158",
+      "name": "常山北明",
+      "entryPrice": 25.4,
+      "stopPrice": 24.712,
+      "targetPrice": 26.776,
+      "targetGainPct": 5.42,
+      "targetRR": 2.0,
+      "stopSource": "M5均线",
+      "riskPct": 2.71,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 7,
+      "turnoverLimitCount20": 3,
+      "pullDays": 5,
+      "avgAmount5": 92.31,
+      "m5": 24.712,
+      "m10": 21.68,
+      "m20": 17.151,
+      "m30": 15.092,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.59,
+      "dayLimitUp": 59,
+      "dayLimitDown": 1,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-11",
+      "exitPrice": 24.13,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-11",
+      "lastPrice": 24.13,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-11",
+          "price": 24.13,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.85,
+      "priority": 153.0,
+      "dailyRank": 3,
+      "dailyTotal": 10
     },
     {
       "id": "2026-12-10_002708",
@@ -562,6 +802,9 @@
       "models": [
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
       "modelKeys": [
         "B"
       ],
@@ -577,6 +820,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -0.31,
       "dayLimitUp": 59,
       "dayLimitDown": 1,
       "gateBlocked": false,
@@ -601,179 +845,70 @@
       "returnPct": -5.0,
       "rMultiple": -1.22,
       "priority": 116.0,
-      "dailyRank": 2,
-      "dailyTotal": 5
+      "dailyRank": 4,
+      "dailyTotal": 10
     },
     {
-      "id": "2026-12-10_002226",
+      "id": "2026-12-10_002272",
       "entryDate": "2026-12-10",
-      "code": "002226",
-      "name": "江南化工",
-      "entryPrice": 6.04,
-      "stopPrice": 5.821,
-      "targetPrice": 6.478,
-      "targetGainPct": 7.25,
+      "code": "002272",
+      "name": "川润股份",
+      "entryPrice": 13.95,
+      "stopPrice": 13.5,
+      "targetPrice": 14.85,
+      "targetGainPct": 6.45,
       "targetRR": 2.0,
-      "stopSource": "M20黄线",
-      "riskPct": 3.63,
+      "stopSource": "企稳阳低点",
+      "riskPct": 3.23,
       "models": [
-        "模型A·回踩M20企稳"
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "长下影线",
+        "缩量十字星"
       ],
       "modelKeys": [
-        "A"
+        "B"
       ],
-      "primaryModel": "A",
+      "primaryModel": "B",
       "limitCount20": 4,
-      "turnoverLimitCount20": 2,
-      "pullDays": 4,
-      "avgAmount5": 13.13,
-      "m5": 6.534,
-      "m10": 6.389,
-      "m20": 5.821,
-      "m30": 5.593,
+      "turnoverLimitCount20": 4,
+      "pullDays": 2,
+      "avgAmount5": 11.45,
+      "m5": 13.614,
+      "m10": 12.802,
+      "m20": 11.793,
+      "m30": 11.733,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
-      "dayLimitUp": 59,
-      "dayLimitDown": 1,
-      "gateBlocked": false,
-      "euphoriaBlocked": false,
-      "status": "loss",
-      "exitDate": "2026-12-15",
-      "exitPrice": 5.738,
-      "exitReason": "硬止损（盘中破-5%硬止损）",
-      "lastDate": "2026-12-15",
-      "lastPrice": 5.738,
-      "holdDays": 3,
-      "remainingPct": 0,
-      "exits": [
-        {
-          "stage": "HS",
-          "date": "2026-12-15",
-          "price": 5.738,
-          "weight": 1.0,
-          "label": "盘中破-5%硬止损"
-        }
-      ],
-      "returnPct": -5.0,
-      "rMultiple": -1.38,
-      "priority": 94.0,
-      "dailyRank": 3,
-      "dailyTotal": 5
-    },
-    {
-      "id": "2026-12-10_002815",
-      "entryDate": "2026-12-10",
-      "code": "002815",
-      "name": "崇达技术",
-      "entryPrice": 16.35,
-      "stopPrice": 15.697,
-      "targetPrice": 17.656,
-      "targetGainPct": 7.99,
-      "targetRR": 2.0,
-      "stopSource": "M20黄线",
-      "riskPct": 3.99,
-      "models": [
-        "模型A·回踩M20企稳"
-      ],
-      "modelKeys": [
-        "A"
-      ],
-      "primaryModel": "A",
-      "limitCount20": 3,
-      "turnoverLimitCount20": 3,
-      "pullDays": 9,
-      "avgAmount5": 15.15,
-      "m5": 16.584,
-      "m10": 17.258,
-      "m20": 15.697,
-      "m30": 15.581,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
+      "entryChange": -3.12,
       "dayLimitUp": 59,
       "dayLimitDown": 1,
       "gateBlocked": false,
       "euphoriaBlocked": false,
       "status": "loss",
       "exitDate": "2026-12-11",
-      "exitPrice": 15.533,
+      "exitPrice": 13.252,
       "exitReason": "硬止损（盘中破-5%硬止损）",
       "lastDate": "2026-12-11",
-      "lastPrice": 15.533,
+      "lastPrice": 13.252,
       "holdDays": 1,
       "remainingPct": 0,
       "exits": [
         {
           "stage": "HS",
           "date": "2026-12-11",
-          "price": 15.533,
+          "price": 13.252,
           "weight": 1.0,
           "label": "盘中破-5%硬止损"
         }
       ],
       "returnPct": -5.0,
-      "rMultiple": -1.25,
-      "priority": 77.0,
-      "dailyRank": 4,
-      "dailyTotal": 5
-    },
-    {
-      "id": "2026-12-10_000066",
-      "entryDate": "2026-12-10",
-      "code": "000066",
-      "name": "中国长城",
-      "entryPrice": 14.35,
-      "stopPrice": 13.86,
-      "targetPrice": 15.33,
-      "targetGainPct": 6.83,
-      "targetRR": 2.0,
-      "stopSource": "企稳阳低点",
-      "riskPct": 3.41,
-      "models": [
-        "模型B·破M5重站企稳阳"
-      ],
-      "modelKeys": [
-        "B"
-      ],
-      "primaryModel": "B",
-      "limitCount20": 3,
-      "turnoverLimitCount20": 3,
-      "pullDays": 1,
-      "avgAmount5": 58.61,
-      "m5": 14.192,
-      "m10": 13.273,
-      "m20": 12.246,
-      "m30": 11.996,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
-      "dayLimitUp": 59,
-      "dayLimitDown": 1,
-      "gateBlocked": false,
-      "euphoriaBlocked": false,
-      "status": "loss",
-      "exitDate": "2026-12-14",
-      "exitPrice": 13.632,
-      "exitReason": "硬止损（盘中破-5%硬止损）",
-      "lastDate": "2026-12-14",
-      "lastPrice": 13.632,
-      "holdDays": 2,
-      "remainingPct": 0,
-      "exits": [
-        {
-          "stage": "HS",
-          "date": "2026-12-14",
-          "price": 13.632,
-          "weight": 1.0,
-          "label": "盘中破-5%硬止损"
-        }
-      ],
-      "returnPct": -5.0,
-      "rMultiple": -1.47,
-      "priority": 73.0,
+      "rMultiple": -1.55,
+      "priority": 96.0,
       "dailyRank": 5,
-      "dailyTotal": 5
+      "dailyTotal": 10
     },
     {
       "id": "2026-12-09_002197",
@@ -790,6 +925,10 @@
       "models": [
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
+      ],
       "modelKeys": [
         "B"
       ],
@@ -805,6 +944,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -3.17,
       "dayLimitUp": 53,
       "dayLimitDown": 7,
       "gateBlocked": false,
@@ -830,7 +970,214 @@
       "rMultiple": -0.82,
       "priority": 156.0,
       "dailyRank": 1,
-      "dailyTotal": 4
+      "dailyTotal": 8
+    },
+    {
+      "id": "2026-12-09_000158",
+      "entryDate": "2026-12-09",
+      "code": "000158",
+      "name": "常山北明",
+      "entryPrice": 25.25,
+      "stopPrice": 24.1,
+      "targetPrice": 27.55,
+      "targetGainPct": 9.11,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 4.55,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "长下影线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 7,
+      "turnoverLimitCount20": 3,
+      "pullDays": 4,
+      "avgAmount5": 83.67,
+      "m5": 24.104,
+      "m10": 20.528,
+      "m20": 16.431,
+      "m30": 14.604,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 1.0,
+      "dayLimitUp": 53,
+      "dayLimitDown": 7,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-10",
+      "exitPrice": 23.987,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-10",
+      "lastPrice": 23.987,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-10",
+          "price": 23.987,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.1,
+      "priority": 153.0,
+      "dailyRank": 2,
+      "dailyTotal": 8
+    },
+    {
+      "id": "2026-12-09_002685",
+      "entryDate": "2026-12-09",
+      "code": "002685",
+      "name": "华东重机",
+      "entryPrice": 8.5,
+      "stopPrice": 8.24,
+      "targetPrice": 9.02,
+      "targetGainPct": 6.12,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 3.06,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 6,
+      "turnoverLimitCount20": 4,
+      "pullDays": 11,
+      "avgAmount5": 21.33,
+      "m5": 8.046,
+      "m10": 7.936,
+      "m20": 7.562,
+      "m30": 6.587,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.59,
+      "dayLimitUp": 53,
+      "dayLimitDown": 7,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-12-16",
+      "exitPrice": 8.98,
+      "exitReason": "保本清仓（高开减1/3 → 破5日线减1/3 → 低开保本清仓）",
+      "lastDate": "2026-12-16",
+      "lastPrice": 8.33,
+      "holdDays": 5,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-12-10",
+          "price": 9.35,
+          "weight": 0.3333,
+          "label": "高开减1/3"
+        },
+        {
+          "stage": "TP2",
+          "date": "2026-12-15",
+          "price": 9.26,
+          "weight": 0.3333,
+          "label": "破5日线减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-12-16",
+          "price": 8.33,
+          "weight": 0.3333,
+          "label": "低开保本清仓"
+        }
+      ],
+      "returnPct": 5.65,
+      "rMultiple": 1.85,
+      "priority": 136.0,
+      "dailyRank": 3,
+      "dailyTotal": 8
+    },
+    {
+      "id": "2026-12-09_603009",
+      "entryDate": "2026-12-09",
+      "code": "603009",
+      "name": "北特科技",
+      "entryPrice": 69.67,
+      "stopPrice": 68.19,
+      "targetPrice": 73.154,
+      "targetGainPct": 5.0,
+      "targetRR": 2.35,
+      "stopSource": "止跌形态低点",
+      "riskPct": 2.12,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 5,
+      "turnoverLimitCount20": 5,
+      "pullDays": 1,
+      "avgAmount5": 14.36,
+      "m5": 62.86,
+      "m10": 56.106,
+      "m20": 51.275,
+      "m30": 51.057,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 2.99,
+      "dayLimitUp": 53,
+      "dayLimitDown": 7,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-12-14",
+      "exitPrice": 70.831,
+      "exitReason": "保本清仓（达标减1/3 → 回踩成本保本清仓）",
+      "lastDate": "2026-12-14",
+      "lastPrice": 69.67,
+      "holdDays": 3,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-12-11",
+          "price": 73.154,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-12-14",
+          "price": 69.67,
+          "weight": 0.6667,
+          "label": "回踩成本保本清仓"
+        }
+      ],
+      "returnPct": 1.67,
+      "rMultiple": 0.78,
+      "priority": 119.0,
+      "dailyRank": 4,
+      "dailyTotal": 8
     },
     {
       "id": "2026-12-09_002708",
@@ -847,6 +1194,11 @@
       "models": [
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星",
+        "不破前低"
+      ],
       "modelKeys": [
         "B"
       ],
@@ -862,6 +1214,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -1.08,
       "dayLimitUp": 53,
       "dayLimitDown": 7,
       "gateBlocked": false,
@@ -886,194 +1239,274 @@
       "returnPct": -5.0,
       "rMultiple": -2.87,
       "priority": 116.0,
-      "dailyRank": 2,
-      "dailyTotal": 4
+      "dailyRank": 5,
+      "dailyTotal": 8
     },
     {
-      "id": "2026-12-09_000628",
-      "entryDate": "2026-12-09",
-      "code": "000628",
-      "name": "高新发展",
-      "entryPrice": 49.93,
-      "stopPrice": 48.182,
-      "targetPrice": 53.426,
-      "targetGainPct": 7.0,
-      "targetRR": 2.0,
-      "stopSource": "M20黄线",
-      "riskPct": 3.5,
-      "models": [
-        "模型A·回踩M20企稳"
-      ],
-      "modelKeys": [
-        "A"
-      ],
-      "primaryModel": "A",
-      "limitCount20": 3,
-      "turnoverLimitCount20": 3,
-      "pullDays": 3,
-      "avgAmount5": 14.09,
-      "m5": 52.196,
-      "m10": 51.687,
-      "m20": 48.182,
-      "m30": 45.568,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
-      "dayLimitUp": 53,
-      "dayLimitDown": 7,
-      "gateBlocked": false,
-      "euphoriaBlocked": false,
-      "status": "loss",
-      "exitDate": "2026-12-11",
-      "exitPrice": 47.433,
-      "exitReason": "硬止损（盘中破-5%硬止损）",
-      "lastDate": "2026-12-11",
-      "lastPrice": 47.433,
-      "holdDays": 2,
-      "remainingPct": 0,
-      "exits": [
-        {
-          "stage": "HS",
-          "date": "2026-12-11",
-          "price": 47.433,
-          "weight": 1.0,
-          "label": "盘中破-5%硬止损"
-        }
-      ],
-      "returnPct": -5.0,
-      "rMultiple": -1.43,
-      "priority": 77.0,
-      "dailyRank": 3,
-      "dailyTotal": 4
-    },
-    {
-      "id": "2026-12-09_603078",
-      "entryDate": "2026-12-09",
-      "code": "603078",
-      "name": "江化微",
-      "entryPrice": 27.58,
-      "stopPrice": 26.893,
-      "targetPrice": 28.959,
-      "targetGainPct": 5.0,
-      "targetRR": 2.01,
-      "stopSource": "M20黄线",
-      "riskPct": 2.49,
-      "models": [
-        "模型A·回踩M20企稳"
-      ],
-      "modelKeys": [
-        "A"
-      ],
-      "primaryModel": "A",
-      "limitCount20": 3,
-      "turnoverLimitCount20": 3,
-      "pullDays": 8,
-      "avgAmount5": 11.94,
-      "m5": 28.242,
-      "m10": 29.039,
-      "m20": 26.893,
-      "m30": 25.503,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
-      "dayLimitUp": 53,
-      "dayLimitDown": 7,
-      "gateBlocked": false,
-      "euphoriaBlocked": false,
-      "status": "loss",
-      "exitDate": "2026-12-11",
-      "exitPrice": 26.201,
-      "exitReason": "硬止损（盘中破-5%硬止损）",
-      "lastDate": "2026-12-11",
-      "lastPrice": 26.201,
-      "holdDays": 2,
-      "remainingPct": 0,
-      "exits": [
-        {
-          "stage": "HS",
-          "date": "2026-12-11",
-          "price": 26.201,
-          "weight": 1.0,
-          "label": "盘中破-5%硬止损"
-        }
-      ],
-      "returnPct": -5.0,
-      "rMultiple": -2.01,
-      "priority": 77.0,
-      "dailyRank": 4,
-      "dailyTotal": 4
-    },
-    {
-      "id": "2026-12-08_002579",
+      "id": "2026-12-08_002242",
       "entryDate": "2026-12-08",
-      "code": "002579",
-      "name": "中京电子",
-      "entryPrice": 16.07,
-      "stopPrice": 15.97,
-      "targetPrice": 16.873,
-      "targetGainPct": 5.0,
-      "targetRR": 8.03,
-      "stopSource": "M20黄线",
-      "riskPct": 0.62,
+      "code": "002242",
+      "name": "九阳股份",
+      "entryPrice": 37.3,
+      "stopPrice": 35.6,
+      "targetPrice": 40.7,
+      "targetGainPct": 9.12,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 4.56,
       "models": [
         "模型A·回踩M20企稳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
       ],
       "modelKeys": [
         "A"
       ],
       "primaryModel": "A",
-      "limitCount20": 5,
-      "turnoverLimitCount20": 4,
-      "pullDays": 9,
-      "avgAmount5": 30.88,
-      "m5": 18.6,
-      "m10": 19.325,
-      "m20": 15.97,
-      "m30": 14.672,
+      "limitCount20": 6,
+      "turnoverLimitCount20": 6,
+      "pullDays": 6,
+      "avgAmount5": 38.23,
+      "m5": 37.458,
+      "m10": 39.8,
+      "m20": 34.681,
+      "m30": 31.098,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": 2.75,
       "dayLimitUp": 108,
       "dayLimitDown": 4,
       "gateBlocked": false,
       "euphoriaBlocked": false,
       "status": "loss",
       "exitDate": "2026-12-09",
-      "exitPrice": 15.266,
+      "exitPrice": 35.435,
       "exitReason": "硬止损（盘中破-5%硬止损）",
       "lastDate": "2026-12-09",
-      "lastPrice": 15.266,
+      "lastPrice": 35.435,
       "holdDays": 1,
       "remainingPct": 0,
       "exits": [
         {
           "stage": "HS",
           "date": "2026-12-09",
-          "price": 15.266,
+          "price": 35.435,
           "weight": 1.0,
           "label": "盘中破-5%硬止损"
         }
       ],
       "returnPct": -5.0,
-      "rMultiple": -8.04,
-      "priority": 120.0,
+      "rMultiple": -1.1,
+      "priority": 146.0,
       "dailyRank": 1,
-      "dailyTotal": 2
+      "dailyTotal": 10
     },
     {
-      "id": "2026-12-08_603118",
+      "id": "2026-12-08_000711",
       "entryDate": "2026-12-08",
-      "code": "603118",
-      "name": "共进股份",
-      "entryPrice": 15.26,
-      "stopPrice": 14.936,
-      "targetPrice": 16.023,
-      "targetGainPct": 5.0,
-      "targetRR": 2.35,
-      "stopSource": "M5均线",
-      "riskPct": 2.12,
+      "code": "000711",
+      "name": "京蓝科技",
+      "entryPrice": 4.49,
+      "stopPrice": 4.32,
+      "targetPrice": 4.83,
+      "targetGainPct": 7.57,
+      "targetRR": 2.0,
+      "stopSource": "止跌形态低点",
+      "riskPct": 3.79,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 5,
+      "turnoverLimitCount20": 5,
+      "pullDays": 1,
+      "avgAmount5": 10.83,
+      "m5": 4.416,
+      "m10": 4.434,
+      "m20": 4.039,
+      "m30": 3.836,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.22,
+      "dayLimitUp": 108,
+      "dayLimitDown": 4,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-10",
+      "exitPrice": 4.49,
+      "exitReason": "保本止损（浮盈5%后回踩保本）",
+      "lastDate": "2026-12-10",
+      "lastPrice": 4.49,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "BE",
+          "date": "2026-12-10",
+          "price": 4.49,
+          "weight": 1.0,
+          "label": "浮盈5%后回踩保本"
+        }
+      ],
+      "returnPct": 0.0,
+      "rMultiple": 0.0,
+      "priority": 119.0,
+      "dailyRank": 2,
+      "dailyTotal": 10
+    },
+    {
+      "id": "2026-12-08_600722",
+      "entryDate": "2026-12-08",
+      "code": "600722",
+      "name": "金牛化工",
+      "entryPrice": 13.36,
+      "stopPrice": 12.713,
+      "targetPrice": 14.654,
+      "targetGainPct": 9.69,
+      "targetRR": 2.0,
+      "stopSource": "M20黄线",
+      "riskPct": 4.84,
       "models": [
         "模型A·回踩M20企稳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
+      "modelKeys": [
+        "A"
+      ],
+      "primaryModel": "A",
+      "limitCount20": 4,
+      "turnoverLimitCount20": 4,
+      "pullDays": 3,
+      "avgAmount5": 15.71,
+      "m5": 14.134,
+      "m10": 14.359,
+      "m20": 12.713,
+      "m30": 12.332,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 3.81,
+      "dayLimitUp": 108,
+      "dayLimitDown": 4,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-09",
+      "exitPrice": 12.692,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-09",
+      "lastPrice": 12.692,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-09",
+          "price": 12.692,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.03,
+      "priority": 100.0,
+      "dailyRank": 3,
+      "dailyTotal": 10
+    },
+    {
+      "id": "2026-12-08_603236",
+      "entryDate": "2026-12-08",
+      "code": "603236",
+      "name": "移远通信",
+      "entryPrice": 87.37,
+      "stopPrice": 83.716,
+      "targetPrice": 94.678,
+      "targetGainPct": 8.36,
+      "targetRR": 2.0,
+      "stopSource": "M20黄线",
+      "riskPct": 4.18,
+      "models": [
+        "模型A·回踩M20企稳",
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
+      "modelKeys": [
+        "A",
+        "B"
+      ],
+      "primaryModel": "A",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 6,
+      "avgAmount5": 28.57,
+      "m5": 87.036,
+      "m10": 86.505,
+      "m20": 83.716,
+      "m30": 79.971,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 3.29,
+      "dayLimitUp": 108,
+      "dayLimitDown": 4,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-09",
+      "exitPrice": 83.002,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-09",
+      "lastPrice": 83.002,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-09",
+          "price": 83.002,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.2,
+      "priority": 77.0,
+      "dailyRank": 4,
+      "dailyTotal": 10
+    },
+    {
+      "id": "2026-12-08_600186",
+      "entryDate": "2026-12-08",
+      "code": "600186",
+      "name": "莲花控股",
+      "entryPrice": 9.8,
+      "stopPrice": 9.428,
+      "targetPrice": 10.544,
+      "targetGainPct": 7.59,
+      "targetRR": 2.0,
+      "stopSource": "M20黄线",
+      "riskPct": 3.8,
+      "models": [
+        "模型A·回踩M20企稳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
       ],
       "modelKeys": [
         "A"
@@ -1081,41 +1514,42 @@
       "primaryModel": "A",
       "limitCount20": 3,
       "turnoverLimitCount20": 3,
-      "pullDays": 1,
-      "avgAmount5": 12.63,
-      "m5": 14.936,
-      "m10": 14.334,
-      "m20": 14.019,
-      "m30": 13.371,
+      "pullDays": 6,
+      "avgAmount5": 27.73,
+      "m5": 10.34,
+      "m10": 10.046,
+      "m20": 9.428,
+      "m30": 9.181,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": 3.81,
       "dayLimitUp": 108,
       "dayLimitDown": 4,
       "gateBlocked": false,
       "euphoriaBlocked": false,
       "status": "loss",
-      "exitDate": "2026-12-11",
-      "exitPrice": 14.31,
-      "exitReason": "硬止损（低开破-5%硬止损）",
-      "lastDate": "2026-12-11",
-      "lastPrice": 14.31,
-      "holdDays": 3,
+      "exitDate": "2026-12-09",
+      "exitPrice": 9.31,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-09",
+      "lastPrice": 9.31,
+      "holdDays": 1,
       "remainingPct": 0,
       "exits": [
         {
           "stage": "HS",
-          "date": "2026-12-11",
-          "price": 14.31,
+          "date": "2026-12-09",
+          "price": 9.31,
           "weight": 1.0,
-          "label": "低开破-5%硬止损"
+          "label": "盘中破-5%硬止损"
         }
       ],
-      "returnPct": -6.23,
-      "rMultiple": -2.93,
+      "returnPct": -5.0,
+      "rMultiple": -1.32,
       "priority": 77.0,
-      "dailyRank": 2,
-      "dailyTotal": 2
+      "dailyRank": 5,
+      "dailyTotal": 10
     },
     {
       "id": "2026-12-07_002164",
@@ -1132,6 +1566,10 @@
       "models": [
         "模型A·回踩M20企稳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星"
+      ],
       "modelKeys": [
         "A"
       ],
@@ -1147,6 +1585,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -3.02,
       "dayLimitUp": 51,
       "dayLimitDown": 42,
       "gateBlocked": true,
@@ -1196,6 +1635,10 @@
       "models": [
         "模型A·回踩M20企稳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星"
+      ],
       "modelKeys": [
         "A"
       ],
@@ -1211,6 +1654,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -1.71,
       "dayLimitUp": 51,
       "dayLimitDown": 42,
       "gateBlocked": true,
@@ -1260,6 +1704,10 @@
       "models": [
         "模型A·回踩M20企稳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星"
+      ],
       "modelKeys": [
         "A"
       ],
@@ -1275,6 +1723,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -0.62,
       "dayLimitUp": 51,
       "dayLimitDown": 42,
       "gateBlocked": true,
@@ -1310,68 +1759,203 @@
       "dailyTotal": 3
     },
     {
-      "id": "2026-12-03_002086",
-      "entryDate": "2026-12-03",
-      "code": "002086",
-      "name": "东方海洋",
-      "entryPrice": 4.46,
-      "stopPrice": 4.353,
-      "targetPrice": 4.683,
-      "targetGainPct": 5.0,
-      "targetRR": 2.08,
-      "stopSource": "M20黄线",
-      "riskPct": 2.4,
+      "id": "2026-12-04_603893",
+      "entryDate": "2026-12-04",
+      "code": "603893",
+      "name": "瑞芯微",
+      "entryPrice": 224.8,
+      "stopPrice": 218.88,
+      "targetPrice": 236.64,
+      "targetGainPct": 5.27,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 2.63,
       "models": [
         "模型A·回踩M20企稳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
       ],
       "modelKeys": [
         "A"
       ],
       "primaryModel": "A",
-      "limitCount20": 8,
-      "turnoverLimitCount20": 8,
-      "pullDays": 1,
-      "avgAmount5": 32.37,
-      "m5": 4.454,
-      "m10": 4.38,
-      "m20": 4.353,
-      "m30": 3.833,
+      "limitCount20": 4,
+      "turnoverLimitCount20": 4,
+      "pullDays": 4,
+      "avgAmount5": 55.2,
+      "m5": 228.356,
+      "m10": 215.003,
+      "m20": 212.688,
+      "m30": 207.403,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
-      "dayLimitUp": 87,
-      "dayLimitDown": 15,
+      "entryChange": 2.18,
+      "dayLimitUp": 37,
+      "dayLimitDown": 57,
       "gateBlocked": true,
       "euphoriaBlocked": false,
-      "status": "open",
-      "exitDate": null,
-      "exitPrice": null,
-      "exitReason": "已止盈2/3 · 余1/3保本跟10日线",
-      "lastDate": "2026-12-17",
-      "lastPrice": 6.76,
-      "holdDays": 10,
-      "remainingPct": 33,
+      "status": "win",
+      "exitDate": "2026-12-09",
+      "exitPrice": 228.746,
+      "exitReason": "保本清仓（达标减1/3 → 回踩成本保本清仓）",
+      "lastDate": "2026-12-09",
+      "lastPrice": 224.8,
+      "holdDays": 3,
+      "remainingPct": 0,
       "exits": [
         {
           "stage": "TP1",
-          "date": "2026-12-04",
-          "price": 4.683,
+          "date": "2026-12-08",
+          "price": 236.64,
           "weight": 0.3333,
           "label": "达标减1/3"
         },
         {
-          "stage": "TP2",
-          "date": "2026-12-11",
-          "price": 5.98,
-          "weight": 0.3333,
-          "label": "破5日线减1/3"
+          "stage": "BE",
+          "date": "2026-12-09",
+          "price": 224.8,
+          "weight": 0.6667,
+          "label": "回踩成本保本清仓"
         }
       ],
-      "returnPct": 30.22,
-      "rMultiple": 12.6,
-      "priority": 192.0,
+      "returnPct": 1.76,
+      "rMultiple": 0.67,
+      "priority": 100.0,
       "dailyRank": 1,
-      "dailyTotal": 2
+      "dailyTotal": 3
+    },
+    {
+      "id": "2026-12-04_603626",
+      "entryDate": "2026-12-04",
+      "code": "603626",
+      "name": "科森科技",
+      "entryPrice": 27.73,
+      "stopPrice": 27.262,
+      "targetPrice": 29.117,
+      "targetGainPct": 5.0,
+      "targetRR": 2.96,
+      "stopSource": "M20黄线",
+      "riskPct": 1.69,
+      "models": [
+        "模型A·回踩M20企稳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "A"
+      ],
+      "primaryModel": "A",
+      "limitCount20": 4,
+      "turnoverLimitCount20": 4,
+      "pullDays": 4,
+      "avgAmount5": 14.11,
+      "m5": 28.44,
+      "m10": 26.64,
+      "m20": 27.262,
+      "m30": 26.971,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.43,
+      "dayLimitUp": 37,
+      "dayLimitDown": 57,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-12-08",
+      "exitPrice": 28.039,
+      "exitReason": "保本清仓（达标减1/3 → 低开保本清仓）",
+      "lastDate": "2026-12-08",
+      "lastPrice": 27.5,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-12-07",
+          "price": 29.117,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-12-08",
+          "price": 27.5,
+          "weight": 0.6667,
+          "label": "低开保本清仓"
+        }
+      ],
+      "returnPct": 1.11,
+      "rMultiple": 0.66,
+      "priority": 100.0,
+      "dailyRank": 2,
+      "dailyTotal": 3
+    },
+    {
+      "id": "2026-12-04_002077",
+      "entryDate": "2026-12-04",
+      "code": "002077",
+      "name": "大港股份",
+      "entryPrice": 13.87,
+      "stopPrice": 13.18,
+      "targetPrice": 15.25,
+      "targetGainPct": 9.95,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 4.97,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 5,
+      "avgAmount5": 10.44,
+      "m5": 13.816,
+      "m10": 13.22,
+      "m20": 12.314,
+      "m30": 12.127,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 2.97,
+      "dayLimitUp": 37,
+      "dayLimitDown": 57,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-08",
+      "exitPrice": 13.176,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-08",
+      "lastPrice": 13.176,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-08",
+          "price": 13.176,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.01,
+      "priority": 73.0,
+      "dailyRank": 3,
+      "dailyTotal": 3
     },
     {
       "id": "2026-12-03_002685",
@@ -1388,6 +1972,11 @@
       "models": [
         "模型A·回踩M20企稳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星",
+        "不破前低"
+      ],
       "modelKeys": [
         "A"
       ],
@@ -1403,6 +1992,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -1.7,
       "dayLimitUp": 87,
       "dayLimitDown": 15,
       "gateBlocked": true,
@@ -1441,122 +2031,135 @@
       "returnPct": 13.08,
       "rMultiple": 7.55,
       "priority": 140.0,
+      "dailyRank": 1,
+      "dailyTotal": 2
+    },
+    {
+      "id": "2026-12-03_600619",
+      "entryDate": "2026-12-03",
+      "code": "600619",
+      "name": "海立股份",
+      "entryPrice": 16.13,
+      "stopPrice": 15.48,
+      "targetPrice": 17.43,
+      "targetGainPct": 8.06,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 4.03,
+      "models": [
+        "模型B·破M5重站企稳阳",
+        "模型K·阳包阴/早晨之星"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "早晨之星"
+      ],
+      "modelKeys": [
+        "B",
+        "K"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 4,
+      "turnoverLimitCount20": 4,
+      "pullDays": 3,
+      "avgAmount5": 12.14,
+      "m5": 15.562,
+      "m10": 14.775,
+      "m20": 13.665,
+      "m30": 13.035,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 2.15,
+      "dayLimitUp": 87,
+      "dayLimitDown": 15,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-07",
+      "exitPrice": 15.98,
+      "exitReason": "保本止损（浮盈5%后低开保本）",
+      "lastDate": "2026-12-07",
+      "lastPrice": 15.98,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "BE",
+          "date": "2026-12-07",
+          "price": 15.98,
+          "weight": 1.0,
+          "label": "浮盈5%后低开保本"
+        }
+      ],
+      "returnPct": -0.93,
+      "rMultiple": -0.23,
+      "priority": 96.0,
       "dailyRank": 2,
       "dailyTotal": 2
     },
     {
-      "id": "2026-12-02_605488",
+      "id": "2026-12-02_002931",
       "entryDate": "2026-12-02",
-      "code": "605488",
-      "name": "福莱新材",
-      "entryPrice": 54.14,
-      "stopPrice": 51.471,
-      "targetPrice": 59.478,
-      "targetGainPct": 9.86,
-      "targetRR": 2.0,
-      "stopSource": "M20黄线",
-      "riskPct": 4.93,
-      "models": [
-        "模型A·回踩M20企稳"
-      ],
-      "modelKeys": [
-        "A"
-      ],
-      "primaryModel": "A",
-      "limitCount20": 5,
-      "turnoverLimitCount20": 5,
-      "pullDays": 6,
-      "avgAmount5": 31.05,
-      "m5": 54.564,
-      "m10": 50.441,
-      "m20": 51.471,
-      "m30": 48.74,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
-      "dayLimitUp": 83,
-      "dayLimitDown": 0,
-      "gateBlocked": false,
-      "euphoriaBlocked": false,
-      "status": "loss",
-      "exitDate": "2026-12-03",
-      "exitPrice": 51.433,
-      "exitReason": "硬止损（盘中破-5%硬止损）",
-      "lastDate": "2026-12-03",
-      "lastPrice": 51.433,
-      "holdDays": 1,
-      "remainingPct": 0,
-      "exits": [
-        {
-          "stage": "HS",
-          "date": "2026-12-03",
-          "price": 51.433,
-          "weight": 1.0,
-          "label": "盘中破-5%硬止损"
-        }
-      ],
-      "returnPct": -5.0,
-      "rMultiple": -1.01,
-      "priority": 123.0,
-      "dailyRank": 1,
-      "dailyTotal": 3
-    },
-    {
-      "id": "2026-12-02_603626",
-      "entryDate": "2026-12-02",
-      "code": "603626",
-      "name": "科森科技",
-      "entryPrice": 28.99,
-      "stopPrice": 28.0,
-      "targetPrice": 30.97,
-      "targetGainPct": 6.83,
-      "targetRR": 2.0,
+      "code": "002931",
+      "name": "锋龙股份",
+      "entryPrice": 51.49,
+      "stopPrice": 50.21,
+      "targetPrice": 54.065,
+      "targetGainPct": 5.0,
+      "targetRR": 2.01,
       "stopSource": "企稳阳低点",
-      "riskPct": 3.41,
+      "riskPct": 2.49,
       "models": [
-        "模型A·回踩M20企稳"
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星",
+        "不破前低"
       ],
       "modelKeys": [
-        "A"
+        "B"
       ],
-      "primaryModel": "A",
-      "limitCount20": 4,
-      "turnoverLimitCount20": 4,
+      "primaryModel": "B",
+      "limitCount20": 6,
+      "turnoverLimitCount20": 6,
       "pullDays": 2,
-      "avgAmount5": 13.12,
-      "m5": 27.254,
-      "m10": 25.681,
-      "m20": 27.238,
-      "m30": 26.815,
+      "avgAmount5": 15.61,
+      "m5": 50.628,
+      "m10": 46.711,
+      "m20": 47.58,
+      "m30": 44.877,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": 2.69,
       "dayLimitUp": 83,
       "dayLimitDown": 0,
       "gateBlocked": false,
       "euphoriaBlocked": false,
       "status": "loss",
       "exitDate": "2026-12-03",
-      "exitPrice": 27.54,
+      "exitPrice": 48.916,
       "exitReason": "硬止损（盘中破-5%硬止损）",
       "lastDate": "2026-12-03",
-      "lastPrice": 27.54,
+      "lastPrice": 48.916,
       "holdDays": 1,
       "remainingPct": 0,
       "exits": [
         {
           "stage": "HS",
           "date": "2026-12-03",
-          "price": 27.54,
+          "price": 48.916,
           "weight": 1.0,
           "label": "盘中破-5%硬止损"
         }
       ],
       "returnPct": -5.0,
-      "rMultiple": -1.46,
-      "priority": 100.0,
-      "dailyRank": 2,
-      "dailyTotal": 3
+      "rMultiple": -2.01,
+      "priority": 142.0,
+      "dailyRank": 1,
+      "dailyTotal": 4
     },
     {
       "id": "2026-12-02_000823",
@@ -1573,6 +2176,12 @@
       "models": [
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "长下影线",
+        "缩量十字星",
+        "不破前低"
+      ],
       "modelKeys": [
         "B"
       ],
@@ -1588,6 +2197,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -0.37,
       "dayLimitUp": 83,
       "dayLimitDown": 0,
       "gateBlocked": false,
@@ -1612,72 +2222,198 @@
       "returnPct": -5.0,
       "rMultiple": -1.42,
       "priority": 73.0,
-      "dailyRank": 3,
-      "dailyTotal": 3
+      "dailyRank": 2,
+      "dailyTotal": 4
     },
     {
-      "id": "2026-12-01_002086",
-      "entryDate": "2026-12-01",
-      "code": "002086",
-      "name": "东方海洋",
-      "entryPrice": 4.25,
-      "stopPrice": 4.24,
-      "targetPrice": 4.463,
-      "targetGainPct": 5.01,
-      "targetRR": 21.3,
-      "stopSource": "M20黄线",
-      "riskPct": 0.24,
+      "id": "2026-12-02_603466",
+      "entryDate": "2026-12-02",
+      "code": "603466",
+      "name": "风语筑",
+      "entryPrice": 16.68,
+      "stopPrice": 16.23,
+      "targetPrice": 17.58,
+      "targetGainPct": 5.4,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 2.7,
       "models": [
-        "模型A·回踩M20企稳"
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
       ],
       "modelKeys": [
-        "A"
+        "B"
       ],
-      "primaryModel": "A",
-      "limitCount20": 8,
-      "turnoverLimitCount20": 8,
-      "pullDays": 3,
-      "avgAmount5": 30.89,
-      "m5": 4.448,
-      "m10": 4.18,
-      "m20": 4.24,
-      "m30": 3.682,
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 8,
+      "avgAmount5": 20.8,
+      "m5": 16.604,
+      "m10": 15.613,
+      "m20": 15.262,
+      "m30": 14.712,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": 2.52,
+      "dayLimitUp": 83,
+      "dayLimitDown": 0,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-03",
+      "exitPrice": 15.846,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-03",
+      "lastPrice": 15.846,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-03",
+          "price": 15.846,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.85,
+      "priority": 73.0,
+      "dailyRank": 3,
+      "dailyTotal": 4
+    },
+    {
+      "id": "2026-12-02_002077",
+      "entryDate": "2026-12-02",
+      "code": "002077",
+      "name": "大港股份",
+      "entryPrice": 13.9,
+      "stopPrice": 13.61,
+      "targetPrice": 14.595,
+      "targetGainPct": 5.0,
+      "targetRR": 2.4,
+      "stopSource": "企稳阳低点",
+      "riskPct": 2.09,
+      "models": [
+        "模型B·破M5重站企稳阳",
+        "模型K·阳包阴/早晨之星"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星",
+        "不破前低",
+        "阳包阴反包"
+      ],
+      "modelKeys": [
+        "B",
+        "K"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 3,
+      "avgAmount5": 11.84,
+      "m5": 13.72,
+      "m10": 12.867,
+      "m20": 12.095,
+      "m30": 12.048,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 3.19,
+      "dayLimitUp": 83,
+      "dayLimitDown": 0,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-03",
+      "exitPrice": 13.47,
+      "exitReason": "收盘止损（收盘跌破止损）",
+      "lastDate": "2026-12-03",
+      "lastPrice": 13.47,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "SL",
+          "date": "2026-12-03",
+          "price": 13.47,
+          "weight": 1.0,
+          "label": "收盘跌破止损"
+        }
+      ],
+      "returnPct": -3.09,
+      "rMultiple": -1.48,
+      "priority": 73.0,
+      "dailyRank": 4,
+      "dailyTotal": 4
+    },
+    {
+      "id": "2026-12-01_002708",
+      "entryDate": "2026-12-01",
+      "code": "002708",
+      "name": "光洋股份",
+      "entryPrice": 30.12,
+      "stopPrice": 28.91,
+      "targetPrice": 32.54,
+      "targetGainPct": 8.03,
+      "targetRR": 2.0,
+      "stopSource": "止跌形态低点",
+      "riskPct": 4.02,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "长下影线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 7,
+      "turnoverLimitCount20": 6,
+      "pullDays": 1,
+      "avgAmount5": 22.55,
+      "m5": 25.984,
+      "m10": 23.632,
+      "m20": 23.213,
+      "m30": 21.261,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 7.0,
       "dayLimitUp": 64,
       "dayLimitDown": 16,
       "gateBlocked": true,
       "euphoriaBlocked": false,
-      "status": "open",
-      "exitDate": null,
-      "exitPrice": null,
-      "exitReason": "已止盈2/3 · 余1/3保本跟10日线",
-      "lastDate": "2026-12-17",
-      "lastPrice": 6.76,
-      "holdDays": 12,
-      "remainingPct": 33,
+      "status": "loss",
+      "exitDate": "2026-12-02",
+      "exitPrice": 28.614,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-02",
+      "lastPrice": 28.614,
+      "holdDays": 1,
+      "remainingPct": 0,
       "exits": [
         {
-          "stage": "TP1",
+          "stage": "HS",
           "date": "2026-12-02",
-          "price": 4.463,
-          "weight": 0.3333,
-          "label": "达标减1/3"
-        },
-        {
-          "stage": "TP2",
-          "date": "2026-12-11",
-          "price": 5.98,
-          "weight": 0.3333,
-          "label": "破5日线减1/3"
+          "price": 28.614,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
         }
       ],
-      "returnPct": 34.93,
-      "rMultiple": 148.44,
-      "priority": 192.0,
+      "returnPct": -5.0,
+      "rMultiple": -1.24,
+      "priority": 162.0,
       "dailyRank": 1,
-      "dailyTotal": 4
+      "dailyTotal": 5
     },
     {
       "id": "2026-12-01_605488",
@@ -1695,6 +2431,9 @@
         "模型A·回踩M20企稳",
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
       "modelKeys": [
         "A",
         "B"
@@ -1711,6 +2450,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -2.53,
       "dayLimitUp": 64,
       "dayLimitDown": 16,
       "gateBlocked": true,
@@ -1736,190 +2476,463 @@
       "rMultiple": -0.74,
       "priority": 146.0,
       "dailyRank": 2,
-      "dailyTotal": 4
+      "dailyTotal": 5
     },
     {
-      "id": "2026-12-01_002931",
+      "id": "2026-12-01_000700",
       "entryDate": "2026-12-01",
-      "code": "002931",
-      "name": "锋龙股份",
-      "entryPrice": 50.14,
-      "stopPrice": 48.02,
-      "targetPrice": 54.38,
-      "targetGainPct": 8.46,
+      "code": "000700",
+      "name": "模塑科技",
+      "entryPrice": 16.81,
+      "stopPrice": 15.99,
+      "targetPrice": 18.45,
+      "targetGainPct": 9.76,
       "targetRR": 2.0,
       "stopSource": "企稳阳低点",
-      "riskPct": 4.23,
+      "riskPct": 4.88,
       "models": [
-        "模型A·回踩M20企稳"
+        "模型A·回踩M20企稳",
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
       ],
       "modelKeys": [
-        "A"
+        "A",
+        "B"
       ],
       "primaryModel": "A",
-      "limitCount20": 6,
-      "turnoverLimitCount20": 6,
+      "limitCount20": 4,
+      "turnoverLimitCount20": 4,
       "pullDays": 1,
-      "avgAmount5": 16.1,
-      "m5": 49.11,
-      "m10": 45.922,
-      "m20": 47.038,
-      "m30": 44.364,
+      "avgAmount5": 13.31,
+      "m5": 15.132,
+      "m10": 14.7,
+      "m20": 15.08,
+      "m30": 14.338,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": 3.0,
       "dayLimitUp": 64,
       "dayLimitDown": 16,
       "gateBlocked": true,
       "euphoriaBlocked": false,
       "status": "loss",
       "exitDate": "2026-12-03",
-      "exitPrice": 50.14,
-      "exitReason": "保本止损（浮盈5%后回踩保本）",
+      "exitPrice": 15.969,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
       "lastDate": "2026-12-03",
-      "lastPrice": 50.14,
+      "lastPrice": 15.969,
       "holdDays": 2,
       "remainingPct": 0,
       "exits": [
         {
-          "stage": "BE",
+          "stage": "HS",
           "date": "2026-12-03",
-          "price": 50.14,
+          "price": 15.969,
           "weight": 1.0,
-          "label": "浮盈5%后回踩保本"
+          "label": "盘中破-5%硬止损"
         }
       ],
-      "returnPct": 0.0,
-      "rMultiple": 0.0,
-      "priority": 146.0,
+      "returnPct": -5.0,
+      "rMultiple": -1.03,
+      "priority": 100.0,
       "dailyRank": 3,
-      "dailyTotal": 4
+      "dailyTotal": 5
     },
     {
-      "id": "2026-12-01_002579",
+      "id": "2026-12-01_002222",
       "entryDate": "2026-12-01",
-      "code": "002579",
-      "name": "中京电子",
-      "entryPrice": 20.7,
-      "stopPrice": 20.05,
-      "targetPrice": 22.0,
-      "targetGainPct": 6.28,
+      "code": "002222",
+      "name": "福晶科技",
+      "entryPrice": 55.8,
+      "stopPrice": 54.3,
+      "targetPrice": 58.8,
+      "targetGainPct": 5.38,
       "targetRR": 2.0,
-      "stopSource": "M5均线",
-      "riskPct": 3.14,
+      "stopSource": "企稳阳低点",
+      "riskPct": 2.69,
+      "models": [
+        "模型A·回踩M20企稳",
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "A",
+        "B"
+      ],
+      "primaryModel": "A",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 1,
+      "avgAmount5": 15.35,
+      "m5": 48.36,
+      "m10": 48.198,
+      "m20": 48.35,
+      "m30": 47.933,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 7.09,
+      "dayLimitUp": 64,
+      "dayLimitDown": 16,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-12-07",
+      "exitPrice": 56.8,
+      "exitReason": "保本清仓（达标减1/3 → 回踩成本保本清仓）",
+      "lastDate": "2026-12-07",
+      "lastPrice": 55.8,
+      "holdDays": 4,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-12-03",
+          "price": 58.8,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-12-07",
+          "price": 55.8,
+          "weight": 0.6667,
+          "label": "回踩成本保本清仓"
+        }
+      ],
+      "returnPct": 1.79,
+      "rMultiple": 0.67,
+      "priority": 77.0,
+      "dailyRank": 4,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-12-01_603236",
+      "entryDate": "2026-12-01",
+      "code": "603236",
+      "name": "移远通信",
+      "entryPrice": 94.5,
+      "stopPrice": 89.93,
+      "targetPrice": 103.64,
+      "targetGainPct": 9.67,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 4.84,
       "models": [
         "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 1,
+      "avgAmount5": 22.07,
+      "m5": 85.974,
+      "m10": 82.287,
+      "m20": 81.597,
+      "m30": 78.574,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.3,
+      "dayLimitUp": 64,
+      "dayLimitDown": 16,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-12-02",
+      "exitPrice": 89.775,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-12-02",
+      "lastPrice": 89.775,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-02",
+          "price": 89.775,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.03,
+      "priority": 73.0,
+      "dailyRank": 5,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-11-30_000678",
+      "entryDate": "2026-11-30",
+      "code": "000678",
+      "name": "襄阳轴承",
+      "entryPrice": 21.3,
+      "stopPrice": 20.55,
+      "targetPrice": 22.8,
+      "targetGainPct": 7.04,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 3.52,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线"
       ],
       "modelKeys": [
         "B"
       ],
       "primaryModel": "B",
       "limitCount20": 5,
-      "turnoverLimitCount20": 4,
-      "pullDays": 4,
-      "avgAmount5": 42.76,
-      "m5": 20.05,
-      "m10": 16.78,
-      "m20": 14.362,
-      "m30": 13.872,
+      "turnoverLimitCount20": 5,
+      "pullDays": 2,
+      "avgAmount5": 30.29,
+      "m5": 20.686,
+      "m10": 18.705,
+      "m20": 19.087,
+      "m30": 17.801,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
-      "dayLimitUp": 64,
-      "dayLimitDown": 16,
-      "gateBlocked": true,
-      "euphoriaBlocked": false,
+      "entryChange": 3.25,
+      "dayLimitUp": 221,
+      "dayLimitDown": 0,
+      "gateBlocked": false,
+      "euphoriaBlocked": true,
+      "status": "loss",
+      "exitDate": "2026-12-01",
+      "exitPrice": 19.69,
+      "exitReason": "硬止损（低开破-5%硬止损）",
+      "lastDate": "2026-12-01",
+      "lastPrice": 19.69,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-12-01",
+          "price": 19.69,
+          "weight": 1.0,
+          "label": "低开破-5%硬止损"
+        }
+      ],
+      "returnPct": -7.56,
+      "rMultiple": -2.15,
+      "priority": 119.0,
+      "dailyRank": 1,
+      "dailyTotal": 3
+    },
+    {
+      "id": "2026-11-30_603078",
+      "entryDate": "2026-11-30",
+      "code": "603078",
+      "name": "江化微",
+      "entryPrice": 30.36,
+      "stopPrice": 28.88,
+      "targetPrice": 33.32,
+      "targetGainPct": 9.75,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 4.87,
+      "models": [
+        "模型A·回踩M20企稳",
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "A",
+        "B"
+      ],
+      "primaryModel": "A",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 1,
+      "avgAmount5": 16.64,
+      "m5": 27.478,
+      "m10": 26.356,
+      "m20": 24.709,
+      "m30": 24.305,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 5.23,
+      "dayLimitUp": 221,
+      "dayLimitDown": 0,
+      "gateBlocked": false,
+      "euphoriaBlocked": true,
       "status": "win",
-      "exitDate": "2026-12-03",
-      "exitPrice": 21.133,
-      "exitReason": "保本清仓（达标减1/3 → 回踩成本保本清仓）",
-      "lastDate": "2026-12-03",
-      "lastPrice": 20.7,
-      "holdDays": 2,
+      "exitDate": "2026-12-04",
+      "exitPrice": 31.16,
+      "exitReason": "保本清仓（达标减1/3 → 低开保本清仓）",
+      "lastDate": "2026-12-04",
+      "lastPrice": 30.08,
+      "holdDays": 4,
       "remainingPct": 0,
       "exits": [
         {
           "stage": "TP1",
-          "date": "2026-12-02",
-          "price": 22.0,
+          "date": "2026-12-01",
+          "price": 33.32,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-12-04",
+          "price": 30.08,
+          "weight": 0.6667,
+          "label": "低开保本清仓"
+        }
+      ],
+      "returnPct": 2.63,
+      "rMultiple": 0.54,
+      "priority": 77.0,
+      "dailyRank": 2,
+      "dailyTotal": 3
+    },
+    {
+      "id": "2026-11-30_000711",
+      "entryDate": "2026-11-30",
+      "code": "000711",
+      "name": "京蓝科技",
+      "entryPrice": 4.42,
+      "stopPrice": 4.328,
+      "targetPrice": 4.641,
+      "targetGainPct": 5.0,
+      "targetRR": 2.4,
+      "stopSource": "M5均线",
+      "riskPct": 2.08,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 5,
+      "avgAmount5": 14.63,
+      "m5": 4.328,
+      "m10": 4.022,
+      "m20": 3.724,
+      "m30": 3.675,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 1.84,
+      "dayLimitUp": 221,
+      "dayLimitDown": 0,
+      "gateBlocked": false,
+      "euphoriaBlocked": true,
+      "status": "win",
+      "exitDate": "2026-12-03",
+      "exitPrice": 4.494,
+      "exitReason": "保本清仓（达标减1/3 → 回踩成本保本清仓）",
+      "lastDate": "2026-12-03",
+      "lastPrice": 4.42,
+      "holdDays": 3,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-12-01",
+          "price": 4.641,
           "weight": 0.3333,
           "label": "达标减1/3"
         },
         {
           "stage": "BE",
           "date": "2026-12-03",
-          "price": 20.7,
+          "price": 4.42,
           "weight": 0.6667,
           "label": "回踩成本保本清仓"
         }
       ],
-      "returnPct": 2.09,
-      "rMultiple": 0.67,
-      "priority": 116.0,
-      "dailyRank": 4,
-      "dailyTotal": 4
+      "returnPct": 1.67,
+      "rMultiple": 0.8,
+      "priority": 73.0,
+      "dailyRank": 3,
+      "dailyTotal": 3
     },
     {
-      "id": "2026-11-27_000678",
+      "id": "2026-11-27_603466",
       "entryDate": "2026-11-27",
-      "code": "000678",
-      "name": "襄阳轴承",
-      "entryPrice": 20.63,
-      "stopPrice": 20.162,
-      "targetPrice": 21.662,
-      "targetGainPct": 5.0,
-      "targetRR": 2.21,
+      "code": "603466",
+      "name": "风语筑",
+      "entryPrice": 16.45,
+      "stopPrice": 15.668,
+      "targetPrice": 18.014,
+      "targetGainPct": 9.51,
+      "targetRR": 2.0,
       "stopSource": "M5均线",
-      "riskPct": 2.27,
+      "riskPct": 4.75,
       "models": [
-        "模型A·回踩M20企稳"
+        "模型A·回踩M20企稳",
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "长下影线"
       ],
       "modelKeys": [
-        "A"
+        "A",
+        "B"
       ],
       "primaryModel": "A",
-      "limitCount20": 6,
-      "turnoverLimitCount20": 6,
-      "pullDays": 1,
-      "avgAmount5": 28.83,
-      "m5": 20.162,
-      "m10": 18.353,
-      "m20": 19.016,
-      "m30": 17.459,
+      "limitCount20": 4,
+      "turnoverLimitCount20": 4,
+      "pullDays": 5,
+      "avgAmount5": 19.34,
+      "m5": 15.668,
+      "m10": 14.841,
+      "m20": 14.726,
+      "m30": 14.428,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": 2.3,
       "dayLimitUp": 413,
       "dayLimitDown": 0,
       "gateBlocked": false,
       "euphoriaBlocked": true,
       "status": "loss",
       "exitDate": "2026-12-01",
-      "exitPrice": 20.347,
-      "exitReason": "保本清仓（达标减1/3 → 低开保本清仓）",
+      "exitPrice": 16.45,
+      "exitReason": "保本止损（浮盈5%后回踩保本）",
       "lastDate": "2026-12-01",
-      "lastPrice": 19.69,
+      "lastPrice": 16.45,
       "holdDays": 2,
       "remainingPct": 0,
       "exits": [
         {
-          "stage": "TP1",
-          "date": "2026-11-30",
-          "price": 21.662,
-          "weight": 0.3333,
-          "label": "达标减1/3"
-        },
-        {
           "stage": "BE",
           "date": "2026-12-01",
-          "price": 19.69,
-          "weight": 0.6667,
-          "label": "低开保本清仓"
+          "price": 16.45,
+          "weight": 1.0,
+          "label": "浮盈5%后回踩保本"
         }
       ],
-      "returnPct": -1.37,
-      "rMultiple": -0.6,
-      "priority": 146.0,
+      "returnPct": 0.0,
+      "rMultiple": 0.0,
+      "priority": 100.0,
       "dailyRank": 1,
       "dailyTotal": 1
     },
@@ -1938,6 +2951,10 @@
       "models": [
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
+      ],
       "modelKeys": [
         "B"
       ],
@@ -1953,6 +2970,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -2.46,
       "dayLimitUp": 65,
       "dayLimitDown": 4,
       "gateBlocked": false,
@@ -1995,132 +3013,724 @@
       "dailyTotal": 1
     },
     {
-      "id": "2026-11-25_600715",
+      "id": "2026-11-25_603466",
       "entryDate": "2026-11-25",
-      "code": "600715",
-      "name": "文投控股",
-      "entryPrice": 2.83,
-      "stopPrice": 2.792,
-      "targetPrice": 2.972,
-      "targetGainPct": 5.02,
-      "targetRR": 3.74,
-      "stopSource": "M20黄线",
-      "riskPct": 1.34,
-      "models": [
-        "模型A·回踩M20企稳"
-      ],
-      "modelKeys": [
-        "A"
-      ],
-      "primaryModel": "A",
-      "limitCount20": 9,
-      "turnoverLimitCount20": 9,
-      "pullDays": 1,
-      "avgAmount5": 20.74,
-      "m5": 2.858,
-      "m10": 3.092,
-      "m20": 2.792,
-      "m30": 2.458,
-      "popRank": null,
-      "popDays": 0,
-      "source": "backfill",
-      "dayLimitUp": 51,
-      "dayLimitDown": 43,
-      "gateBlocked": true,
-      "euphoriaBlocked": false,
-      "status": "loss",
-      "exitDate": "2026-11-26",
-      "exitPrice": 2.688,
-      "exitReason": "硬止损（盘中破-5%硬止损）",
-      "lastDate": "2026-11-26",
-      "lastPrice": 2.688,
-      "holdDays": 1,
-      "remainingPct": 0,
-      "exits": [
-        {
-          "stage": "HS",
-          "date": "2026-11-26",
-          "price": 2.688,
-          "weight": 1.0,
-          "label": "盘中破-5%硬止损"
-        }
-      ],
-      "returnPct": -5.02,
-      "rMultiple": -3.74,
-      "priority": 215.0,
-      "dailyRank": 1,
-      "dailyTotal": 1
-    },
-    {
-      "id": "2026-11-20_002685",
-      "entryDate": "2026-11-20",
-      "code": "002685",
-      "name": "华东重机",
-      "entryPrice": 7.4,
-      "stopPrice": 7.046,
-      "targetPrice": 8.108,
-      "targetGainPct": 9.57,
-      "targetRR": 2.0,
-      "stopSource": "M5均线",
-      "riskPct": 4.78,
+      "code": "603466",
+      "name": "风语筑",
+      "entryPrice": 15.2,
+      "stopPrice": 14.88,
+      "targetPrice": 15.96,
+      "targetGainPct": 5.0,
+      "targetRR": 2.38,
+      "stopSource": "企稳阳低点",
+      "riskPct": 2.11,
       "models": [
         "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "缩量十字星"
       ],
       "modelKeys": [
         "B"
       ],
       "primaryModel": "B",
       "limitCount20": 4,
-      "turnoverLimitCount20": 2,
-      "pullDays": 2,
-      "avgAmount5": 16.35,
-      "m5": 7.046,
-      "m10": 6.014,
-      "m20": 5.328,
-      "m30": 5.183,
+      "turnoverLimitCount20": 4,
+      "pullDays": 3,
+      "avgAmount5": 15.06,
+      "m5": 14.622,
+      "m10": 14.841,
+      "m20": 14.368,
+      "m30": 14.193,
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
-      "dayLimitUp": 28,
-      "dayLimitDown": 58,
+      "entryChange": 0.53,
+      "dayLimitUp": 51,
+      "dayLimitDown": 43,
       "gateBlocked": true,
       "euphoriaBlocked": false,
       "status": "win",
       "exitDate": "2026-11-27",
-      "exitPrice": 7.969,
-      "exitReason": "动态止盈清仓（达标减1/3 → 破5日线减1/3 → 破10日线清1/3）",
+      "exitPrice": 15.453,
+      "exitReason": "保本清仓（达标减1/3 → 回踩成本保本清仓）",
       "lastDate": "2026-11-27",
-      "lastPrice": 7.71,
-      "holdDays": 5,
+      "lastPrice": 15.2,
+      "holdDays": 2,
       "remainingPct": 0,
       "exits": [
         {
           "stage": "TP1",
-          "date": "2026-11-23",
-          "price": 8.108,
+          "date": "2026-11-26",
+          "price": 15.96,
           "weight": 0.3333,
           "label": "达标减1/3"
         },
         {
-          "stage": "TP2",
-          "date": "2026-11-26",
-          "price": 8.09,
-          "weight": 0.3333,
-          "label": "破5日线减1/3"
-        },
-        {
-          "stage": "TP3",
+          "stage": "BE",
           "date": "2026-11-27",
-          "price": 7.71,
-          "weight": 0.3333,
-          "label": "破10日线清1/3"
+          "price": 15.2,
+          "weight": 0.6667,
+          "label": "回踩成本保本清仓"
         }
       ],
-      "returnPct": 7.69,
-      "rMultiple": 1.61,
-      "priority": 90.0,
+      "returnPct": 1.67,
+      "rMultiple": 0.79,
+      "priority": 96.0,
+      "dailyRank": 1,
+      "dailyTotal": 2
+    },
+    {
+      "id": "2026-11-25_600410",
+      "entryDate": "2026-11-25",
+      "code": "600410",
+      "name": "华胜天成",
+      "entryPrice": 17.92,
+      "stopPrice": 17.152,
+      "targetPrice": 19.456,
+      "targetGainPct": 8.57,
+      "targetRR": 2.0,
+      "stopSource": "M5均线",
+      "riskPct": 4.29,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 5,
+      "avgAmount5": 57.37,
+      "m5": 17.152,
+      "m10": 15.907,
+      "m20": 13.868,
+      "m30": 13.369,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 4.37,
+      "dayLimitUp": 51,
+      "dayLimitDown": 43,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-26",
+      "exitPrice": 17.024,
+      "exitReason": "硬止损（同日破-5%保守硬止损）",
+      "lastDate": "2026-11-26",
+      "lastPrice": 17.024,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-26",
+          "price": 17.024,
+          "weight": 1.0,
+          "label": "同日破-5%保守硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.17,
+      "priority": 73.0,
+      "dailyRank": 2,
+      "dailyTotal": 2
+    },
+    {
+      "id": "2026-11-24_002148",
+      "entryDate": "2026-11-24",
+      "code": "002148",
+      "name": "北纬科技",
+      "entryPrice": 11.41,
+      "stopPrice": 11.31,
+      "targetPrice": 11.981,
+      "targetGainPct": 5.0,
+      "targetRR": 5.71,
+      "stopSource": "企稳阳低点",
+      "riskPct": 0.88,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 6,
+      "turnoverLimitCount20": 6,
+      "pullDays": 1,
+      "avgAmount5": 21.22,
+      "m5": 10.152,
+      "m10": 8.937,
+      "m20": 7.4,
+      "m30": 6.99,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 3.07,
+      "dayLimitUp": 55,
+      "dayLimitDown": 2,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-25",
+      "exitPrice": 10.27,
+      "exitReason": "硬止损（低开破-5%硬止损）",
+      "lastDate": "2026-11-25",
+      "lastPrice": 10.27,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-25",
+          "price": 10.27,
+          "weight": 1.0,
+          "label": "低开破-5%硬止损"
+        }
+      ],
+      "returnPct": -9.99,
+      "rMultiple": -11.4,
+      "priority": 142.0,
+      "dailyRank": 1,
+      "dailyTotal": 2
+    },
+    {
+      "id": "2026-11-24_600410",
+      "entryDate": "2026-11-24",
+      "code": "600410",
+      "name": "华胜天成",
+      "entryPrice": 17.17,
+      "stopPrice": 16.932,
+      "targetPrice": 18.029,
+      "targetGainPct": 5.0,
+      "targetRR": 3.61,
+      "stopSource": "M5均线",
+      "riskPct": 1.39,
+      "models": [
+        "模型B·破M5重站企稳阳",
+        "模型K·阳包阴/早晨之星"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低",
+        "阳包阴反包"
+      ],
+      "modelKeys": [
+        "B",
+        "K"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 4,
+      "avgAmount5": 52.12,
+      "m5": 16.932,
+      "m10": 15.365,
+      "m20": 13.553,
+      "m30": 13.212,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 3.12,
+      "dayLimitUp": 55,
+      "dayLimitDown": 2,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-11-26",
+      "exitPrice": 17.456,
+      "exitReason": "保本清仓（达标减1/3 → 回踩成本保本清仓）",
+      "lastDate": "2026-11-26",
+      "lastPrice": 17.17,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-11-25",
+          "price": 18.029,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-11-26",
+          "price": 17.17,
+          "weight": 0.6667,
+          "label": "回踩成本保本清仓"
+        }
+      ],
+      "returnPct": 1.67,
+      "rMultiple": 1.2,
+      "priority": 73.0,
+      "dailyRank": 2,
+      "dailyTotal": 2
+    },
+    {
+      "id": "2026-11-23_600410",
+      "entryDate": "2026-11-23",
+      "code": "600410",
+      "name": "华胜天成",
+      "entryPrice": 16.65,
+      "stopPrice": 15.86,
+      "targetPrice": 18.23,
+      "targetGainPct": 9.49,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 4.74,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "长下影线"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 3,
+      "avgAmount5": 41.43,
+      "m5": 16.556,
+      "m10": 14.914,
+      "m20": 13.278,
+      "m30": 13.091,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": -3.87,
+      "dayLimitUp": 145,
+      "dayLimitDown": 3,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-11-25",
+      "exitPrice": 17.177,
+      "exitReason": "保本清仓（达标减1/3 → 回踩成本保本清仓）",
+      "lastDate": "2026-11-25",
+      "lastPrice": 16.65,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-11-24",
+          "price": 18.23,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-11-25",
+          "price": 16.65,
+          "weight": 0.6667,
+          "label": "回踩成本保本清仓"
+        }
+      ],
+      "returnPct": 3.16,
+      "rMultiple": 0.67,
+      "priority": 73.0,
       "dailyRank": 1,
       "dailyTotal": 1
+    },
+    {
+      "id": "2026-11-17_601188",
+      "entryDate": "2026-11-17",
+      "code": "601188",
+      "name": "龙江交通",
+      "entryPrice": 4.72,
+      "stopPrice": 4.536,
+      "targetPrice": 5.088,
+      "targetGainPct": 7.8,
+      "targetRR": 2.0,
+      "stopSource": "M5均线",
+      "riskPct": 3.9,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "长下影线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 7,
+      "turnoverLimitCount20": 7,
+      "pullDays": 1,
+      "avgAmount5": 14.23,
+      "m5": 4.536,
+      "m10": 4.22,
+      "m20": 3.729,
+      "m30": 3.511,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.21,
+      "dayLimitUp": 36,
+      "dayLimitDown": 67,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-11-19",
+      "exitPrice": 4.729,
+      "exitReason": "保本清仓（达标减1/3 → 低开保本清仓）",
+      "lastDate": "2026-11-19",
+      "lastPrice": 4.55,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-11-18",
+          "price": 5.088,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-11-19",
+          "price": 4.55,
+          "weight": 0.6667,
+          "label": "低开保本清仓"
+        }
+      ],
+      "returnPct": 0.2,
+      "rMultiple": 0.05,
+      "priority": 165.0,
+      "dailyRank": 1,
+      "dailyTotal": 1
+    },
+    {
+      "id": "2026-11-16_000530",
+      "entryDate": "2026-11-16",
+      "code": "000530",
+      "name": "冰山冷热",
+      "entryPrice": 11.0,
+      "stopPrice": 10.818,
+      "targetPrice": 11.55,
+      "targetGainPct": 5.0,
+      "targetRR": 3.02,
+      "stopSource": "M5均线",
+      "riskPct": 1.65,
+      "models": [
+        "模型B·破M5重站企稳阳",
+        "模型K·阳包阴/早晨之星"
+      ],
+      "stabilizePatterns": [
+        "长下影线",
+        "不破前低",
+        "阳包阴反包"
+      ],
+      "modelKeys": [
+        "B",
+        "K"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 6,
+      "turnoverLimitCount20": 6,
+      "pullDays": 4,
+      "avgAmount5": 22.51,
+      "m5": 10.818,
+      "m10": 9.946,
+      "m20": 9.22,
+      "m30": 8.165,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 6.49,
+      "dayLimitUp": 32,
+      "dayLimitDown": 60,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-17",
+      "exitPrice": 10.45,
+      "exitReason": "硬止损（同日破-5%保守硬止损）",
+      "lastDate": "2026-11-17",
+      "lastPrice": 10.45,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-17",
+          "price": 10.45,
+          "weight": 1.0,
+          "label": "同日破-5%保守硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -3.02,
+      "priority": 142.0,
+      "dailyRank": 1,
+      "dailyTotal": 3
+    },
+    {
+      "id": "2026-11-16_000995",
+      "entryDate": "2026-11-16",
+      "code": "000995",
+      "name": "皇台酒业",
+      "entryPrice": 18.79,
+      "stopPrice": 17.94,
+      "targetPrice": 20.49,
+      "targetGainPct": 9.05,
+      "targetRR": 2.0,
+      "stopSource": "M5均线",
+      "riskPct": 4.52,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 6,
+      "turnoverLimitCount20": 5,
+      "pullDays": 2,
+      "avgAmount5": 10.29,
+      "m5": 17.94,
+      "m10": 17.435,
+      "m20": 15.481,
+      "m30": 14.414,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 2.29,
+      "dayLimitUp": 32,
+      "dayLimitDown": 60,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-17",
+      "exitPrice": 17.85,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-11-17",
+      "lastPrice": 17.85,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-17",
+          "price": 17.85,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.11,
+      "priority": 139.0,
+      "dailyRank": 2,
+      "dailyTotal": 3
+    },
+    {
+      "id": "2026-11-16_003021",
+      "entryDate": "2026-11-16",
+      "code": "003021",
+      "name": "兆威机电",
+      "entryPrice": 93.63,
+      "stopPrice": 93.189,
+      "targetPrice": 98.311,
+      "targetGainPct": 5.0,
+      "targetRR": 10.61,
+      "stopSource": "M20黄线",
+      "riskPct": 0.47,
+      "models": [
+        "模型A·回踩M20企稳"
+      ],
+      "stabilizePatterns": [
+        "长下影线"
+      ],
+      "modelKeys": [
+        "A"
+      ],
+      "primaryModel": "A",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 8,
+      "avgAmount5": 10.43,
+      "m5": 99.654,
+      "m10": 98.007,
+      "m20": 93.189,
+      "m30": 84.013,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": -2.33,
+      "dayLimitUp": 32,
+      "dayLimitDown": 60,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-17",
+      "exitPrice": 88.948,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-11-17",
+      "lastPrice": 88.948,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-17",
+          "price": 88.948,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -10.62,
+      "priority": 77.0,
+      "dailyRank": 3,
+      "dailyTotal": 3
+    },
+    {
+      "id": "2026-11-13_002708",
+      "entryDate": "2026-11-13",
+      "code": "002708",
+      "name": "光洋股份",
+      "entryPrice": 24.65,
+      "stopPrice": 24.18,
+      "targetPrice": 25.883,
+      "targetGainPct": 5.0,
+      "targetRR": 2.62,
+      "stopSource": "企稳阳低点",
+      "riskPct": 1.91,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "长下影线"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 7,
+      "turnoverLimitCount20": 7,
+      "pullDays": 2,
+      "avgAmount5": 21.36,
+      "m5": 24.496,
+      "m10": 22.21,
+      "m20": 19.277,
+      "m30": 18.126,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": -1.79,
+      "dayLimitUp": 37,
+      "dayLimitDown": 33,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-16",
+      "exitPrice": 23.417,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-11-16",
+      "lastPrice": 23.417,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-16",
+          "price": 23.417,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -2.62,
+      "priority": 165.0,
+      "dailyRank": 1,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-11-13_600892",
+      "entryDate": "2026-11-13",
+      "code": "600892",
+      "name": "大晟文化",
+      "entryPrice": 5.63,
+      "stopPrice": 5.516,
+      "targetPrice": 5.912,
+      "targetGainPct": 5.01,
+      "targetRR": 2.47,
+      "stopSource": "M5均线",
+      "riskPct": 2.02,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 5,
+      "turnoverLimitCount20": 3,
+      "pullDays": 3,
+      "avgAmount5": 10.99,
+      "m5": 5.516,
+      "m10": 5.182,
+      "m20": 4.748,
+      "m30": 4.599,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 3.3,
+      "dayLimitUp": 37,
+      "dayLimitDown": 33,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-11-17",
+      "exitPrice": 5.631,
+      "exitReason": "保本清仓（达标减1/3 → 低开保本清仓）",
+      "lastDate": "2026-11-17",
+      "lastPrice": 5.49,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-11-16",
+          "price": 5.912,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-11-17",
+          "price": 5.49,
+          "weight": 0.6667,
+          "label": "低开保本清仓"
+        }
+      ],
+      "returnPct": 0.01,
+      "rMultiple": 0.01,
+      "priority": 113.0,
+      "dailyRank": 2,
+      "dailyTotal": 5
     },
     {
       "id": "2026-11-13_002343",
@@ -2138,6 +3748,9 @@
         "模型A·回踩M20企稳",
         "模型B·破M5重站企稳阳"
       ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
       "modelKeys": [
         "A",
         "B"
@@ -2154,6 +3767,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -4.38,
       "dayLimitUp": 37,
       "dayLimitDown": 33,
       "gateBlocked": true,
@@ -2178,8 +3792,191 @@
       "returnPct": -5.0,
       "rMultiple": -1.39,
       "priority": 100.0,
+      "dailyRank": 3,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-11-13_002164",
+      "entryDate": "2026-11-13",
+      "code": "002164",
+      "name": "宁波东力",
+      "entryPrice": 23.71,
+      "stopPrice": 23.49,
+      "targetPrice": 24.896,
+      "targetGainPct": 5.0,
+      "targetRR": 5.39,
+      "stopSource": "止跌形态低点",
+      "riskPct": 0.93,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 4,
+      "turnoverLimitCount20": 4,
+      "pullDays": 2,
+      "avgAmount5": 18.87,
+      "m5": 21.752,
+      "m10": 20.017,
+      "m20": 18.334,
+      "m30": 16.606,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.81,
+      "dayLimitUp": 37,
+      "dayLimitDown": 33,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-16",
+      "exitPrice": 22.524,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-11-16",
+      "lastPrice": 22.524,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-16",
+          "price": 22.524,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -5.39,
+      "priority": 96.0,
+      "dailyRank": 4,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-11-13_000700",
+      "entryDate": "2026-11-13",
+      "code": "000700",
+      "name": "模塑科技",
+      "entryPrice": 16.61,
+      "stopPrice": 16.194,
+      "targetPrice": 17.442,
+      "targetGainPct": 5.01,
+      "targetRR": 2.0,
+      "stopSource": "M5均线",
+      "riskPct": 2.5,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 6,
+      "avgAmount5": 16.1,
+      "m5": 16.194,
+      "m10": 15.143,
+      "m20": 13.742,
+      "m30": 12.921,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 6.54,
+      "dayLimitUp": 37,
+      "dayLimitDown": 33,
+      "gateBlocked": true,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-16",
+      "exitPrice": 15.779,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-11-16",
+      "lastPrice": 15.779,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-16",
+          "price": 15.779,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -2.0,
+      "priority": 73.0,
+      "dailyRank": 5,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-11-12_000678",
+      "entryDate": "2026-11-12",
+      "code": "000678",
+      "name": "襄阳轴承",
+      "entryPrice": 21.94,
+      "stopPrice": 21.21,
+      "targetPrice": 23.4,
+      "targetGainPct": 6.65,
+      "targetRR": 2.0,
+      "stopSource": "止跌形态低点",
+      "riskPct": 3.33,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 9,
+      "turnoverLimitCount20": 9,
+      "pullDays": 1,
+      "avgAmount5": 24.6,
+      "m5": 19.534,
+      "m10": 19.512,
+      "m20": 16.571,
+      "m30": 14.802,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 3.54,
+      "dayLimitUp": 37,
+      "dayLimitDown": 5,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-13",
+      "exitPrice": 20.81,
+      "exitReason": "硬止损（低开破-5%硬止损）",
+      "lastDate": "2026-11-13",
+      "lastPrice": 20.81,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-13",
+          "price": 20.81,
+          "weight": 1.0,
+          "label": "低开破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.15,
+      "rMultiple": -1.55,
+      "priority": 211.0,
       "dailyRank": 1,
-      "dailyTotal": 1
+      "dailyTotal": 5
     },
     {
       "id": "2026-11-12_002724",
@@ -2194,10 +3991,15 @@
       "stopSource": "企稳阳低点",
       "riskPct": 2.94,
       "models": [
-        "模型A·回踩M20企稳"
+        "模型A·回踩M20企稳",
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "缩量十字星"
       ],
       "modelKeys": [
-        "A"
+        "A",
+        "B"
       ],
       "primaryModel": "A",
       "limitCount20": 7,
@@ -2211,6 +4013,7 @@
       "popRank": null,
       "popDays": 0,
       "source": "backfill",
+      "entryChange": -1.07,
       "dayLimitUp": 37,
       "dayLimitDown": 5,
       "gateBlocked": false,
@@ -2235,8 +4038,202 @@
       "returnPct": -5.0,
       "rMultiple": -1.7,
       "priority": 163.0,
-      "dailyRank": 1,
-      "dailyTotal": 1
+      "dailyRank": 2,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-11-12_600838",
+      "entryDate": "2026-11-12",
+      "code": "600838",
+      "name": "上海九百",
+      "entryPrice": 12.17,
+      "stopPrice": 11.77,
+      "targetPrice": 12.97,
+      "targetGainPct": 6.57,
+      "targetRR": 2.0,
+      "stopSource": "企稳阳低点",
+      "riskPct": 3.29,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线",
+        "长下影线",
+        "缩量十字星",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 6,
+      "turnoverLimitCount20": 5,
+      "pullDays": 3,
+      "avgAmount5": 11.85,
+      "m5": 11.628,
+      "m10": 11.752,
+      "m20": 11.248,
+      "m30": 10.266,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 0.08,
+      "dayLimitUp": 37,
+      "dayLimitDown": 5,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-13",
+      "exitPrice": 11.561,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-11-13",
+      "lastPrice": 11.561,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-13",
+          "price": 11.561,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.52,
+      "priority": 139.0,
+      "dailyRank": 3,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-11-12_002164",
+      "entryDate": "2026-11-12",
+      "code": "002164",
+      "name": "宁波东力",
+      "entryPrice": 23.52,
+      "stopPrice": 22.9,
+      "targetPrice": 24.76,
+      "targetGainPct": 5.27,
+      "targetRR": 2.0,
+      "stopSource": "止跌形态低点",
+      "riskPct": 2.64,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "长下影线",
+        "不破前低"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 4,
+      "turnoverLimitCount20": 4,
+      "pullDays": 1,
+      "avgAmount5": 16.59,
+      "m5": 20.746,
+      "m10": 19.549,
+      "m20": 17.816,
+      "m30": 16.251,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 7.35,
+      "dayLimitUp": 37,
+      "dayLimitDown": 5,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "win",
+      "exitDate": "2026-11-16",
+      "exitPrice": 23.933,
+      "exitReason": "保本清仓（达标减1/3 → 低开保本清仓）",
+      "lastDate": "2026-11-16",
+      "lastPrice": 23.52,
+      "holdDays": 2,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "TP1",
+          "date": "2026-11-13",
+          "price": 24.76,
+          "weight": 0.3333,
+          "label": "达标减1/3"
+        },
+        {
+          "stage": "BE",
+          "date": "2026-11-16",
+          "price": 23.52,
+          "weight": 0.6667,
+          "label": "低开保本清仓"
+        }
+      ],
+      "returnPct": 1.76,
+      "rMultiple": 0.67,
+      "priority": 96.0,
+      "dailyRank": 4,
+      "dailyTotal": 5
+    },
+    {
+      "id": "2026-11-12_002045",
+      "entryDate": "2026-11-12",
+      "code": "002045",
+      "name": "国光电器",
+      "entryPrice": 10.93,
+      "stopPrice": 10.65,
+      "targetPrice": 11.49,
+      "targetGainPct": 5.12,
+      "targetRR": 2.0,
+      "stopSource": "M5均线",
+      "riskPct": 2.56,
+      "models": [
+        "模型B·破M5重站企稳阳"
+      ],
+      "stabilizePatterns": [
+        "企稳小阳线"
+      ],
+      "modelKeys": [
+        "B"
+      ],
+      "primaryModel": "B",
+      "limitCount20": 3,
+      "turnoverLimitCount20": 3,
+      "pullDays": 2,
+      "avgAmount5": 10.8,
+      "m5": 10.65,
+      "m10": 9.769,
+      "m20": 9.223,
+      "m30": 9.04,
+      "popRank": null,
+      "popDays": 0,
+      "source": "backfill",
+      "entryChange": 2.34,
+      "dayLimitUp": 37,
+      "dayLimitDown": 5,
+      "gateBlocked": false,
+      "euphoriaBlocked": false,
+      "status": "loss",
+      "exitDate": "2026-11-13",
+      "exitPrice": 10.383,
+      "exitReason": "硬止损（盘中破-5%硬止损）",
+      "lastDate": "2026-11-13",
+      "lastPrice": 10.383,
+      "holdDays": 1,
+      "remainingPct": 0,
+      "exits": [
+        {
+          "stage": "HS",
+          "date": "2026-11-13",
+          "price": 10.383,
+          "weight": 1.0,
+          "label": "盘中破-5%硬止损"
+        }
+      ],
+      "returnPct": -5.0,
+      "rMultiple": -1.95,
+      "priority": 73.0,
+      "dailyRank": 5,
+      "dailyTotal": 5
     }
   ]
 }
