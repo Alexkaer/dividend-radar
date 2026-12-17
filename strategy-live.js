@@ -2,7 +2,7 @@
 (function(root) {
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
-  const BFL_RULE_VERSION = '2026-12-16-bfl-green-10e-v8';
+  const BFL_RULE_VERSION = '2026-12-17-bfl-zongjie2-v9';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
@@ -157,9 +157,10 @@
     if (bars.length < 31 || bars.slice(-20).some(b => b.limit !== 0 && b.limit !== 1)) return null;
     const recent = bars.slice(-20);
     const limitCount = recent.filter(b => b.limit === 1).length;
+    const turnoverLimitCount = recent.filter(b => b.limit === 1 && Number(b.low) < Number(b.high)).length;
     const last = bars[bars.length - 1];
     const prev = bars[bars.length - 2];
-    if (limitCount < 3 || last.limit === 1 || last.change >= 0) return null;
+    if (limitCount < 3 || turnoverLimitCount < 2 || last.limit === 1 || last.change >= 0) return null;
     let latestLimitIdx = -1;
     for (let i = bars.length - 20; i < bars.length; i++) {
       if (bars[i].limit === 1) latestLimitIdx = i;
@@ -172,7 +173,15 @@
     const m20Prev = sum(bars.slice(-21, -1).map(b => b.close)) / 20;
     const m30 = sum(bars.slice(-30).map(b => b.close)) / 30;
     const m30Prev = sum(bars.slice(-31, -1).map(b => b.close)) / 30;
-    if (!(m5 > m20 && m20 > m30 && m20 > m20Prev && m30 > m30Prev && last.close > m30)) return null;
+    if (!(m5 > m20 && m20 > m30 && m20 > m20Prev && m30 > m30Prev && last.close >= m20 && last.close > m30)) return null;
+
+    // 84宝丰隆铁律：不看20日线下的标的；回调期间若曾收盘有效跌破MA20，即使后续重新站回也直接放弃（允许盘中下影线刺破后收回）
+    for (let j = latestLimitIdx + 1; j < bars.length; j++) {
+      if (j >= 19) {
+        const ma20j = sum(bars.slice(j - 19, j + 1).map(b => b.close)) / 20;
+        if (bars[j].close < ma20j) return null;
+      }
+    }
 
     const avgAmount5 = sum(bars.slice(-5).map(b => Number(b.amount) || 0)) / 5;
     if (!(avgAmount5 >= 10e8)) return null;
@@ -187,18 +196,15 @@
     };
 
     const llv2 = Math.min(prev.low, last.low);
-    const modelA = brokeM5(4) && llv2 <= m20 * 1.03 && last.close >= m20 * 0.99 &&
-      (last.close >= last.open || last.low >= prev.low);
-    const modelC = brokeM5(4) && llv2 <= m10 * 1.02 && last.close >= m10 * 0.99 &&
+    const modelA = brokeM5(4) && llv2 <= m20 * 1.03 && last.close >= m20 &&
       (last.close >= last.open || last.low >= prev.low);
     const modelB = brokeM5(3) && last.close >= m5 && last.close > last.open;
     const modelK = prev.close < prev.open && last.low >= prev.low &&
       last.close > last.open && last.close >= prev.open;
-    if (!(modelA || modelC || modelB || modelK)) return null;
+    if (!(modelA || modelB || modelK)) return null;
 
     const models = [];
     if (modelA) models.push('模型A·回踩M20企稳');
-    if (modelC) models.push('模型C·回踩M10企稳');
     if (modelB) models.push('模型B·破M5重站企稳阳');
     if (modelK) models.push('模型K·阳线反包企稳');
 
@@ -217,9 +223,6 @@
     if ((modelB || (llv2 <= m5 * 1.015 && last.close >= m5)) && m5 < last.close) {
       stopCandidates.push({key: 'm5', label: 'M5均线', stop: m5, pct: (last.close - m5) / last.close * 100});
     }
-    if (modelC && m10 < last.close) {
-      stopCandidates.push({key: 'm10', label: 'M10均线', stop: m10, pct: (last.close - m10) / last.close * 100});
-    }
     if (modelA && m20 < last.close) {
       stopCandidates.push({key: 'm20', label: 'M20黄线', stop: m20, pct: (last.close - m20) / last.close * 100});
     }
@@ -230,7 +233,7 @@
     const within5 = stopCandidates.filter(c => c.pct <= 5.0 + 1e-9);
     if (!within5.length) return null;
 
-    const prefOrder = modelA ? ['m20', 'bull', 'm10', 'm5'] : modelC ? ['m10', 'bull', 'm5', 'm20'] : ['bull', 'm5', 'm10', 'm20'];
+    const prefOrder = modelA ? ['m20', 'bull', 'm5'] : ['bull', 'm5', 'm20'];
     let chosen = within5[0];
     for (const k of prefOrder) {
       const hit = within5.find(c => c.key === k);
@@ -243,7 +246,7 @@
     const stopDist = last.close - stopPrice;
     const riskPct = (stopDist / last.close) * 100;
     const firstTarget = last.close + 2.0 * stopDist;
-    const anchor = modelA ? m20 : modelC ? m10 : m5 * 0.995;
+    const anchor = modelA ? m20 : m5 * 0.995;
     let entryLow = Math.max(stopPrice * 1.005, Math.min(anchor, last.close));
     const entryHigh = last.close;
     if (entryLow > entryHigh) entryLow = entryHigh;
@@ -266,6 +269,7 @@
     return {
       event: bars[latestLimitIdx],
       limitCount20: limitCount,
+      turnoverLimitCount20: turnoverLimitCount,
       pullDays,
       models,
       m5: roundTo(m5, 3),
@@ -356,11 +360,12 @@
     if (bfl) {
       record('bflPullback', bfl.event, bfl.stopPrice, bfl.entryRange,
         bfl.status,
-        `近20日${bfl.limitCount20}次涨停 · 回调${bfl.pullDays}日 · ${bfl.models.join(' / ')} · 止损距${bfl.riskPct.toFixed(2)}%(${bfl.stopSource}) · 5日均额${bfl.avgAmount5.toFixed(2)}亿 · M5=${bfl.m5.toFixed(2)}/M10=${bfl.m10.toFixed(2)}/M20=${bfl.m20.toFixed(2)}↑/M30=${bfl.m30.toFixed(2)}↑ · 近30日涨幅${bfl.gain30.toFixed(1)}%`);
+        `近20日${bfl.limitCount20}次涨停(换手${bfl.turnoverLimitCount20}) · 回调${bfl.pullDays}日 · ${bfl.models.join(' / ')} · 止损距${bfl.riskPct.toFixed(2)}%(${bfl.stopSource}) · 5日均额${bfl.avgAmount5.toFixed(2)}亿 · M5=${bfl.m5.toFixed(2)}/M20=${bfl.m20.toFixed(2)}↑/M30=${bfl.m30.toFixed(2)}↑ · 近30日涨幅${bfl.gain30.toFixed(1)}%`);
       Object.assign(found.bflPullback, {
         signalDate: last.date,
         latestLimitDate: bfl.event.date,
         limitCount20: bfl.limitCount20,
+        turnoverLimitCount20: bfl.turnoverLimitCount20,
         pullDays: bfl.pullDays,
         models: bfl.models,
         m5: bfl.m5,
@@ -384,8 +389,8 @@
         recommendedPosition: bfl.recommendedPosition,
         action: bfl.action,
         ruleVersion: bfl.ruleVersion,
-        confirmation: '双窗口执行：尾盘14:30-14:45确认企稳 或 次日9:25低开水下结合1分钟放量阴+止稳阳；须先查早盘9:40-10:30涨跌停对比（跌停≥10家或涨停<50且有跌停时空仓）',
-        exit: '破企稳阳低点（或收盘破M5/M10/M20，止损距≤5%）坚决止损；达2:1目标/炸板/新高越强越减分批止盈留底仓。'
+        confirmation: '尾盘14:30后试错买入，次日开盘合适再锁仓加单；早盘涨跌停仅作情绪控仓辅助（跌停>10家停新仓）；有效收盘跌破过M20永放弃。',
+        exit: '条件单/收盘破位坚决止损（三组5分K起不来先走一半）；浮盈≥5%立即把止损上移至保本位；达max(2:1,+5%)减1/3，余仓保本跟5日/10日线，上升趋势少做T。'
       });
     }
 

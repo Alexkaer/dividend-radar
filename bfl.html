@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="leaders.css?v=20261214-v2">
   <link rel="stylesheet" href="bfl.css?v=20261216-bt">
   <script src="live-data.js?v=20261214-live" defer></script>
-  <script src="strategy-live.js?v=20261216-v8" defer></script>
-  <script src="bfl.js?v=20261216-v8" defer></script>
+  <script src="strategy-live.js?v=20261217-v9" defer></script>
+  <script src="bfl.js?v=20261217-v9" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -39,7 +39,7 @@
       <div>
         <div class="eyebrow">BFL PULLBACK / 05</div>
         <h1>84宝丰隆<span> · </span><em>涨停低吸</em></h1>
-        <p>沪深主板非 ST · 近 20 日涨停 ≥ 3 次 · <strong>绿盘回踩低吸（跌幅 &lt; 0%）</strong> · <strong>5 日均额 ≥ 10 亿大容量核心</strong> · 24h 人气前 30 连续 ≥ 3 天 · 回踩 M5/M10/M20 止损距 ≤ 5%。</p>
+        <p>《总结2》v9：沪深主板非 ST · 近 20 日涨停 ≥ 3 次（<strong>实体换手板 ≥ 2</strong>）· <strong>绿盘回踩低吸</strong> · <strong>5 日均额 ≥ 10 亿</strong> · <strong>全程不收盘破 M20</strong> · 聚焦回踩 M20 / 破 M5 企稳阳（剔除半山腰纯 M10）· 止损距 ≤ 5%。</p>
       </div>
       <div class="stamp">
         <small id="phase">收盘快照</small>
@@ -66,8 +66,8 @@
           </div>
           <div class="bfl-model-grid" id="modelStats"></div>
           <div class="bfl-windows">
-            <span><b>早盘窗口</b> 9:15–9:25 挂单 / 9:30–9:45（大跌后水下低开试错 · 1份）</span>
-            <span><b>尾盘窗口</b> 14:30–14:45 确认收盘企稳不破（企稳确认加仓 · 3份）</span>
+            <span><b>尾盘试错</b> 14:30 后确认收盘不破 M20 企稳再试错买（规避盘中骗线）</span>
+            <span><b>次日锁仓</b> 次日开盘合适再锁仓加单；浮盈 ≥ 5% 立即将止损上移至成本保本</span>
           </div>
         </article>
       </section>
@@ -167,13 +167,13 @@
       </section>
 
       <details class="method">
-        <summary>84宝丰隆 247 视频复盘口径、K线三线实证与近半年回测红线</summary>
+        <summary>84宝丰隆《总结2》量化口诀、152 条评论细则与实盘回测红线</summary>
         <p id="sourceLine"></p>
-        <p><strong>选股硬条件与优先级</strong>：仅沪深主板 10cm（非 ST、非创业板、非科创板、非北交所）；近 20 个交易日涨停次数 <strong>≥ 3 次（次数越多优先级越高）</strong>；<strong>当日绿盘回踩低吸（涨跌幅 &lt; 0%，不追红盘）</strong>；<strong>5 日日均成交额 ≥ 10 亿</strong>（聚焦大容量核心人气股，剔除小成交杂毛）；实时联动<strong>同花顺 24 小时人气榜前 30 名</strong>并校验<strong>连续 3 天以上在榜</strong>；多头排列 <strong>M5 &gt; M20 &gt; M30</strong> 且 M20↑、M30↑、股价 &gt; M30；距触发均线（M5/M10/M20）或企稳阳线最低点的<strong>乖离率 / 止损距离 ≤ 5%</strong>。</p>
-        <p><strong>四大企稳模型</strong>：① <strong>模型 A（回踩 M20 黄线企稳）</strong>：近 4 日曾破 M5，近 2 日最低价贴近 M20（≤103%）且收盘守住 M20（≥99%）；② <strong>模型 C（回踩 M10 均线企稳）</strong>：近 4 日曾破 M5，近 2 日最低价贴近 M10（≤102%）且收盘守住 M10（≥99%）；③ <strong>模型 B（破 M5 重站企稳阳）</strong>：近 3 日曾破 M5，今日收阳重站 M5；④ <strong>模型 K（阳线反包企稳）</strong>：昨收阴、今日不破昨低且阳线覆盖昨开盘价。</p>
-        <p><strong>买点双窗口与 1:3 建仓纪律</strong>：全天仅在 <strong>9:15–9:25 竞价 / 9:30–9:45（早盘水下低开试错）</strong> 与 <strong>14:30–14:45（尾盘企稳确认）</strong> 两个时段操作，盘中不盯盘；遵循「企稳确认仓位 = 低吸试错仓位 × 3」（水下试错 1/4 + 尾盘企稳 3/4），绝不在下跌中越跌越补、熊市早盘高开一律视为诱多不追。</p>
-        <p><strong>卖点与止损纪律</strong>：① 破企稳阳最低点或收盘有效跌破 M5/M20 坚决砍；② 次日集合竞价不及预期直接跑；③ 进场前设好 2:1 条件单止盈，炸板/冲板失败不犹豫直接走，连板新高越强越减留底仓。</p>
-        <p><strong>仓位与情绪风控</strong>：严格按「以损定量（单只最大止损 1%）∩ 1/2 凯利仓位」控仓，不再额外设置 30 日涨幅高位过滤。早盘 10:00 左右若<strong>跌停家数 &gt; 10 家</strong>则不开新仓；跌停 ≤ 10 家时即使涨停不足 50 家仍可轻仓低吸核心人气标的，并严守盘中 -5% 硬止损底线与 TP1 减 1/3 后保本止损。</p>
+        <p><strong>选股硬条件（《总结2》v9）</strong>：仅沪深主板 10cm（非 ST、非创业板、非科创板、非北交所）；近 20 个交易日涨停 <strong>≥ 3 次且实体换手涨停 ≥ 2 次</strong>（换手板击鼓传花强于一字板）；<strong>当日绿盘回踩低吸（涨跌幅 &lt; 0%）</strong>；<strong>5 日日均成交额 ≥ 10 亿</strong>（大容量核心人气股）；<strong>铁律不看 20 日线下的标的</strong>——当前收盘严格 ≥ M20 且<strong>自最近涨停回调以来从未出现收盘有效跌破 M20</strong>（盘中下影线刺破收回算“不破不立”，有效跌破过哪怕站回也永久放弃）；联动<strong>同花顺 24h 人气榜前 30 名且连续 ≥ 3 天</strong>；止损距 ≤ 5%。</p>
+        <p><strong>聚焦三大高性价比企稳模型</strong>：① <strong>模型 A（回踩 M20 黄线企稳 · 性价比最优）</strong>：近 4 日曾破 M5，近 2 日最低价贴近 M20（≤103%）且收盘严格守住 M20；② <strong>模型 B（破 M5 重站企稳阳）</strong>：近 3 日曾破 M5，今日收低开企稳阳重站 M5；③ <strong>模型 K（阳线反包企稳）</strong>：昨收阴、今日不破昨低且阳线覆盖昨开盘价。<em>实证剔除「纯回踩 M10（既未到 M20 也未站回 M5）」的半山腰假低吸（26 日历史胜率仅 6.7%）</em>。</p>
+        <p><strong>买点节奏与有效破位判定</strong>：全程坚持<strong>尾盘 14:30 后试错买入</strong>（规避盘中波动骗线），<strong>次日开盘合适再锁仓加单</strong>；开盘水下低吸以不破 M20 为参考止损、越近越安全；若开盘/盘中跌破止损位，按<strong>条件单执行</strong>或观察<strong>三组 5 分钟 K 线起不来先走一半</strong>。</p>
+        <p><strong>止盈止损与浮盈保本纪律</strong>：① <strong>浮盈达 +5% 立即将止损位上移至买入成本保本</strong>（杜绝赚过 5% 反变大亏）；② TP1 达 <code>max(2:1 盈亏比, +5%)</code> 先减 1/3，余仓保本跟 5 日线再减 1/3、破 10 日线清仓，上涨遇压/放量滞涨分批落袋，上升趋势少做 T；③ 未达保本前严守盘中 -5% 硬底线与收盘破位止损。</p>
+        <p><strong>仓位与情绪风控</strong>：严格按「以损定量（单笔亏损不超总资金 1%~3%）∩ 凯利仓位」，散户单只持仓上限控制在 <strong>18%~25%</strong>（常规 20%，最多分仓 4~5 只）；早盘涨跌停对比仅作情绪控仓辅助工具（跌停 &gt; 10 家停新仓，回测默认过滤涨停 ≥ 85 且跌停 ≤ 1 的一致高潮日）。</p>
       </details>
     </div>
     <footer>

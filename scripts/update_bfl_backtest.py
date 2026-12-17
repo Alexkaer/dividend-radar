@@ -69,8 +69,9 @@ def extract_model_keys(models):
 
 
 def bfl_priority(rec):
-    """Priority score matching bfl.js (24h popularity + streak + 20d limit-ups + model tier)."""
+    """Priority score matching bfl.js (24h popularity + streak + 20d limit-ups + turnover boards + model tier)."""
     hits = int(rec.get('limitCount20') or 0)
+    turnover_hits = int(rec.get('turnoverLimitCount20') or 0)
     rank = rec.get('popRank')
     pop_days = int(rec.get('popDays') or 0)
     pop_score = 0.0
@@ -80,7 +81,7 @@ def bfl_priority(rec):
             pop_score = 50.0 + (51 - rk) * 1.2 + pop_days * 10.0
         elif rk <= 100:
             pop_score = 10.0 + max(0.0, (101 - rk) * 0.2) + pop_days * 5.0
-    hit_score = hits * 20.0
+    hit_score = hits * 20.0 + turnover_hits * 3.0
     keys = rec.get('modelKeys') or extract_model_keys(rec.get('models'))
     model_score = 8.0 if 'A' in keys else (6.0 if 'C' in keys else (4.0 if 'B' in keys else 2.0))
     return round(pop_score + hit_score + model_score, 1)
@@ -155,6 +156,7 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
     remaining = 1.0
     tp1_hit = False
     tp2_hit = False
+    be_armed = False
     exits = []
 
     def finalize_closed(d, last_close, idx, reason_prefix='动态止盈清仓'):
@@ -186,14 +188,21 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
         ma10 = bar.get('ma10')
 
         if not tp1_hit:
+            if be_armed and o <= entry:
+                exits.append(dict(stage='BE', date=d, price=round(o, 3), weight=1.0, label='浮盈5%后低开保本'))
+                return finalize_closed(d, o, idx, '保本止损')
             if hard_stop > 0 and o <= hard_stop:
                 exits.append(dict(stage='HS', date=d, price=round(o, 3), weight=1.0, label='低开破-5%硬止损'))
                 return finalize_closed(d, o, idx, '硬止损')
             if o >= target:
                 exits.append(dict(stage='TP1', date=d, price=round(o, 3), weight=round(w1, 4), label='高开减1/3'))
                 tp1_hit = True
+                be_armed = True
                 remaining = 2.0 / 3.0
                 continue
+            if be_armed and l <= entry:
+                exits.append(dict(stage='BE', date=d, price=round(entry, 3), weight=1.0, label='浮盈5%后回踩保本'))
+                return finalize_closed(d, entry, idx, '保本止损')
             if hard_stop > 0 and l <= hard_stop:
                 lbl = '同日破-5%保守硬止损' if h >= target else '盘中破-5%硬止损'
                 exits.append(dict(stage='HS', date=d, price=round(hard_stop, 3), weight=1.0, label=lbl))
@@ -201,11 +210,17 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
             if h >= target:
                 exits.append(dict(stage='TP1', date=d, price=round(target, 3), weight=round(w1, 4), label='达标减1/3'))
                 tp1_hit = True
+                be_armed = True
                 remaining = 2.0 / 3.0
                 continue
-            if c < stop:
-                exits.append(dict(stage='SL', date=d, price=round(c, 3), weight=1.0, label='收盘跌破止损'))
-                return finalize_closed(d, c, idx, '收盘止损')
+            # 84宝丰隆《总结2》评论确认：买入后浮盈达到 +5% 即把止损上移至成本保本位
+            if h >= entry * 1.05:
+                be_armed = True
+            eff_stop = entry if be_armed else stop
+            if c < eff_stop:
+                lbl = '浮盈5%后收盘破成本保本' if be_armed else '收盘跌破止损'
+                exits.append(dict(stage='BE' if be_armed else 'SL', date=d, price=round(c, 3), weight=1.0, label=lbl))
+                return finalize_closed(d, c, idx, '保本止损' if be_armed else '收盘止损')
         else:
             # Breakeven protection on remaining position after TP1!
             if o <= entry:
@@ -251,6 +266,8 @@ def simulate_trade(entry_date, entry_price, stop_price, target_price, future_bar
             reason = '已止盈2/3 · 余1/3保本跟10日线'
         elif tp1_hit:
             reason = '已止盈1/3 · 余2/3保本跟5日线'
+        elif be_armed:
+            reason = '已浮盈≥5% · 止损已上移保本'
         else:
             reason = '持仓跟踪中'
         return dict(
@@ -454,6 +471,7 @@ def make_trade_record(code, name, entry_date, close_px, bfl, hot_info=None, sour
         modelKeys=keys,
         primaryModel=keys[0] if keys else 'B',
         limitCount20=int(bfl.get('limitCount20') or 3),
+        turnoverLimitCount20=int(bfl.get('turnoverLimitCount20') or 0),
         pullDays=int(bfl.get('pullDays') or 0),
         avgAmount5=bfl.get('avgAmount5'),
         m5=bfl.get('m5'),
@@ -621,8 +639,8 @@ def build_ledger(backfill_days=25, output_path=OUTPUT):
         hardStopPct=HARD_STOP_PCT,
         maxLimitDown=MAX_LIMIT_DOWN,
         hotHistorySince=min(hot_index) if hot_index else None,
-        entryRule=f'绿盘回踩(当日跌幅<0%) + 5日均额≥10亿大容量核心；默认过滤一致高潮日(涨停≥85且跌停≤1)；每日买24h前{MAX_POP_RANK}中优先度前{DAILY_TOP_N}只',
-        exitRule=f'TP1 达 max(2:1, +5%) 减 1/3 后剩余仓位止损上移至成本保本 → 破 5 日线减 1/3 → 破 10 日线清仓；未达 TP1 前收盘破止损位或盘中触 -{HARD_STOP_PCT:g}% 硬底线止损',
+        entryRule=f'《总结2》v9：绿盘回踩 + 5日均额≥10亿 + 实体换手板≥2 + 全程不收盘破M20 + 聚焦M20/M5企稳阳（剔除纯M10）；过滤高潮日，每日买24h前{MAX_POP_RANK}中优先度前{DAILY_TOP_N}只',
+        exitRule=f'浮盈达 +5% 立即把止损上移至成本保本；TP1 达 max(2:1, +5%) 减 1/3 → 破 5 日线减 1/3 → 破 10 日线清仓；未达保本前收盘破止损位或盘中触 -{HARD_STOP_PCT:g}% 硬底线止损',
         dateRange=[all_dates[0], all_dates[-1]] if all_dates else [session, session],
         recordedDays=len(all_dates),
         summary=summarize_trades(trades),

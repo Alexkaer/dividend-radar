@@ -132,6 +132,7 @@ function makeHistory() {
   const item = live.evaluate(bars).bflPullback;
   assert.ok(item);
   assert.equal(item.limitCount20, 3);
+  assert.equal(item.turnoverLimitCount20, 3);
   assert.equal(item.pullDays, 3);
   assert.equal(item.avgAmount5, 12.6);
   assert.ok(item.models.includes('模型B·破M5重站企稳阳'));
@@ -148,6 +149,22 @@ function makeHistory() {
   const flatDay = bars.map(b => ({...b}));
   flatDay[39].change = 0;
   assert.equal(live.bflPullbackMatch(flatDay), null);
+
+  // Reject pure one-word boards (< 2 turnover limit-ups)
+  const oneWord = bars.map(b => ({...b}));
+  for (const idx of [34, 35]) {
+    const px = oneWord[idx].close;
+    Object.assign(oneWord[idx], {open: px, high: px, low: px});
+  }
+  assert.equal(live.bflPullbackMatch(oneWord), null);
+
+  // Reject if any pullback bar closed below MA20; allow intraday wick below MA20 that closes >= MA20
+  const brokeM20 = bars.map(b => ({...b}));
+  Object.assign(brokeM20[38], {open: 12.6, low: 12.0, close: 12.1});
+  assert.equal(live.bflPullbackMatch(brokeM20), null);
+  const wickM20 = bars.map(b => ({...b}));
+  wickM20[38].low = 12.0;
+  assert.ok(live.bflPullbackMatch(wickM20));
 
   // Reject <3 limits (2 limits rejected), and do not cap pullback days (pullDays=10 with 3 limits passes)
   const twoLim = bars.map(b => ({...b}));

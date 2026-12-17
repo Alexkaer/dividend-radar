@@ -46,6 +46,20 @@ class BflBacktestTests(unittest.TestCase):
         # Weighted avg = 1/3*10.8 + 2/3*10.0 = 10.267 -> +2.67% (protected net win!)
         self.assertEqual(res['returnPct'], 2.67)
 
+    def test_float_5pct_arms_breakeven_before_tp1(self):
+        # Entry 10.0, stop 9.6 (-4%), TP1 = 10.8 (+8%):
+        # Day 1 spikes to +5.5% (10.55 >= 10.5, < 10.8 TP1) and closes 10.3 -> arms breakeven!
+        # Day 2 reverses down to 9.5 -> exits cleanly at 10.0 (0.0% breakeven instead of -5% hard stop!)
+        bars = [
+            dict(date='2026-12-10', open=10.05, high=10.55, low=10.0, close=10.3, ma5=10.1, ma10=9.9),
+            dict(date='2026-12-11', open=10.2, high=10.3, low=9.5, close=9.55, ma5=10.0, ma10=9.8),
+        ]
+        res = bt.simulate_trade('2026-12-09', 10.0, 9.6, 10.8, bars)
+        self.assertEqual(res['exitDate'], '2026-12-11')
+        self.assertEqual(res['exitPrice'], 10.0)
+        self.assertEqual(res['returnPct'], 0.0)
+        self.assertEqual(res['exits'][0]['stage'], 'BE')
+
     def test_intraday_hard_stop_caps_crash_at_minus_5_pct(self):
         # Entry 10.0, stop 9.6, hard stop 9.5 (-5%); plunges to 9.1 close -> capped at 9.5 (-5.0%)!
         bars = [dict(date='2026-12-10', open=9.9, high=10.0, low=9.1, close=9.1, ma5=9.7, ma10=9.5)]

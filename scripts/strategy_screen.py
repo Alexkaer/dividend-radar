@@ -17,7 +17,7 @@ _INTRADAY_CONTEXT = {}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
-BFL_RULE_VERSION = '2026-12-16-bfl-green-10e-v8'
+BFL_RULE_VERSION = '2026-12-17-bfl-zongjie2-v9'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
@@ -402,14 +402,17 @@ def fetch_ths_hot_list(session=None, max_rank=50):
 
 
 def bfl_pullback_match(bars):
-    """84宝丰隆涨停回调低吸：近20日>=3板 + 当日绿盘回踩(change<0) + M5>M20>M30 + M20/M30向上 + 股价>M30 + 5日均成交额>=10亿 + 回踩M5/M10/M20/反包企稳 + 止损/乖离<=5%。"""
+    """84宝丰隆涨停回调低吸 v9（《总结2》升级版）：
+    近20日>=3板且实体换手板>=2 + 当日绿盘回踩(change<0) + M5>M20>M30 + M20/M30向上 + 股价>=M20且回调期间从未收盘有效跌破M20
+    + 5日均成交额>=10亿 + 聚焦高性价比回踩M20(模型A)/破M5重站企稳阳(模型B)/阳线反包(模型K)（剔除半山腰纯M10）+ 止损距<=5%。"""
     if len(bars) < 31 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
         return None
     recent = bars[-20:]
     limit_count = sum(b['limit'] == 1 for b in recent)
+    turnover_limit_count = sum(b['limit'] == 1 and float(b['low']) < float(b['high']) for b in recent)
     last = bars[-1]
     prev = bars[-2]
-    if limit_count < 3 or last['limit'] == 1 or last['change'] >= 0:
+    if limit_count < 3 or turnover_limit_count < 2 or last['limit'] == 1 or last['change'] >= 0:
         return None
     latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
     pull_days = (len(bars) - 1) - latest_limit_idx
@@ -420,8 +423,15 @@ def bfl_pullback_match(bars):
     m20_prev = sum(b['close'] for b in bars[-21:-1]) / 20
     m30 = sum(b['close'] for b in bars[-30:]) / 30
     m30_prev = sum(b['close'] for b in bars[-31:-1]) / 30
-    if not (m5 > m20 > m30 and m20 > m20_prev and m30 > m30_prev and last['close'] > m30):
+    if not (m5 > m20 > m30 and m20 > m20_prev and m30 > m30_prev and last['close'] >= m20 and last['close'] > m30):
         return None
+
+    # 84宝丰隆铁律：不看20日线下的标的；回调期间若曾收盘有效跌破MA20，即使后续重新站回也直接放弃（允许盘中下影线刺破后收回）
+    for j in range(latest_limit_idx + 1, len(bars)):
+        if j >= 19:
+            ma20_j = sum(bars[k]['close'] for k in range(j - 19, j + 1)) / 20
+            if bars[j]['close'] < ma20_j:
+                return None
 
     avg_amount5 = sum(float(b.get('amount') or 0) for b in bars[-5:]) / 5
     if not (avg_amount5 >= 10e8):
@@ -439,13 +449,7 @@ def bfl_pullback_match(bars):
     model_a = (
         broke_m5(4)
         and llv2 <= m20 * 1.03
-        and last['close'] >= m20 * 0.99
-        and (last['close'] >= last['open'] or last['low'] >= prev['low'])
-    )
-    model_c = (
-        broke_m5(4)
-        and llv2 <= m10 * 1.02
-        and last['close'] >= m10 * 0.99
+        and last['close'] >= m20
         and (last['close'] >= last['open'] or last['low'] >= prev['low'])
     )
     model_b = broke_m5(3) and last['close'] >= m5 and last['close'] > last['open']
@@ -455,14 +459,12 @@ def bfl_pullback_match(bars):
         and last['close'] > last['open']
         and last['close'] >= prev['open']
     )
-    if not (model_a or model_c or model_b or model_k):
+    if not (model_a or model_b or model_k):
         return None
 
     models = []
     if model_a:
         models.append('模型A·回踩M20企稳')
-    if model_c:
-        models.append('模型C·回踩M10企稳')
     if model_b:
         models.append('模型B·破M5重站企稳阳')
     if model_k:
@@ -476,12 +478,10 @@ def bfl_pullback_match(bars):
             stabilize_date = b['date']
             break
 
-    # Stop/bias candidates: triggered MA5/MA10/MA20 or stabilizing bullish candle low, requiring <= 5%
+    # Stop/bias candidates: triggered MA20/MA5 or stabilizing bullish candle low, requiring <= 5%
     stop_candidates = []
     if (model_b or (llv2 <= m5 * 1.015 and last['close'] >= m5)) and m5 < last['close']:
         stop_candidates.append(dict(key='m5', label='M5均线', stop=m5, pct=(last['close'] - m5) / last['close'] * 100))
-    if model_c and m10 < last['close']:
-        stop_candidates.append(dict(key='m10', label='M10均线', stop=m10, pct=(last['close'] - m10) / last['close'] * 100))
     if model_a and m20 < last['close']:
         stop_candidates.append(dict(key='m20', label='M20黄线', stop=m20, pct=(last['close'] - m20) / last['close'] * 100))
     if stabilize_low is not None and stabilize_low < last['close']:
@@ -491,7 +491,7 @@ def bfl_pullback_match(bars):
     if not within5:
         return None
 
-    pref_order = ['m20', 'bull', 'm10', 'm5'] if model_a else (['m10', 'bull', 'm5', 'm20'] if model_c else ['bull', 'm5', 'm10', 'm20'])
+    pref_order = ['m20', 'bull', 'm5'] if model_a else ['bull', 'm5', 'm20']
     chosen = next((c for k in pref_order for c in within5 if c['key'] == k), within5[0])
     stop_price = chosen['stop']
     if stop_price >= last['close']:
@@ -501,7 +501,7 @@ def bfl_pullback_match(bars):
     stop_dist = last['close'] - stop_price
     risk_pct = (stop_dist / last['close']) * 100
     first_target = last['close'] + 2.0 * stop_dist
-    anchor = m20 if model_a else (m10 if model_c else m5 * 0.995)
+    anchor = m20 if model_a else m5 * 0.995
     entry_low = max(stop_price * 1.005, min(anchor, last['close']))
     entry_high = last['close']
     if entry_low > entry_high:
@@ -524,6 +524,7 @@ def bfl_pullback_match(bars):
     return dict(
         event=bars[latest_limit_idx],
         limitCount20=limit_count,
+        turnoverLimitCount20=turnover_limit_count,
         pullDays=pull_days,
         models=models,
         m5=round(m5, 3),
@@ -596,11 +597,12 @@ def evaluate(bars):
         event = bfl['event']
         record('bflPullback', event, bfl['stopPrice'], bfl['entryRange'],
             bfl['status'],
-            f"近20日{bfl['limitCount20']}次涨停 · 回调{bfl['pullDays']}日 · {' / '.join(bfl['models'])} · 止损距{bfl['riskPct']:.2f}%({bfl['stopSource']}) · 5日均额{bfl['avgAmount5']:.2f}亿 · M5={bfl['m5']:.2f}/M10={bfl['m10']:.2f}/M20={bfl['m20']:.2f}↑/M30={bfl['m30']:.2f}↑ · 近30日涨幅{bfl['gain30']:.1f}%")
+            f"近20日{bfl['limitCount20']}次涨停(换手{bfl['turnoverLimitCount20']}) · 回调{bfl['pullDays']}日 · {' / '.join(bfl['models'])} · 止损距{bfl['riskPct']:.2f}%({bfl['stopSource']}) · 5日均额{bfl['avgAmount5']:.2f}亿 · M5={bfl['m5']:.2f}/M20={bfl['m20']:.2f}↑/M30={bfl['m30']:.2f}↑ · 近30日涨幅{bfl['gain30']:.1f}%")
         found['bflPullback'].update(
             signalDate=last['date'],
             latestLimitDate=event['date'],
             limitCount20=bfl['limitCount20'],
+            turnoverLimitCount20=bfl['turnoverLimitCount20'],
             pullDays=bfl['pullDays'],
             models=bfl['models'],
             m5=bfl['m5'],
@@ -624,8 +626,8 @@ def evaluate(bars):
             recommendedPosition=bfl['recommendedPosition'],
             action=bfl['action'],
             ruleVersion=bfl['ruleVersion'],
-            confirmation='双窗口执行：尾盘14:30-14:45确认企稳 或 次日9:25低开水下结合1分钟放量阴+止稳阳；须先查早盘9:40-10:30涨跌停对比（跌停≥10家或涨停<50且有跌停时空仓）',
-            exit='破企稳阳低点（或收盘破M5/M10/M20，止损距≤5%）坚决止损；达2:1目标/炸板/新高越强越减分批止盈留底仓。',
+            confirmation='尾盘14:30后试错买入，次日开盘合适再锁仓加单；早盘涨跌停仅作情绪控仓辅助（跌停>10家停新仓）；有效收盘跌破过M20永放弃。',
+            exit='条件单/收盘破位坚决止损（三组5分K起不来先走一半）；浮盈≥5%立即把止损上移至保本位；达max(2:1,+5%)减1/3，余仓保本跟5日/10日线，上升趋势少做T。',
         )
     if len(bars)<35 or last.get('amount',0)<=1e8:
         return found

@@ -899,7 +899,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         populateDateSelect(dataset.trades || []);
         $('screen').hidden = false;
         render();
-        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日台账（绿盘回踩 + 均额≥10亿 + 过滤高潮日 + TP1保本 + -5%硬底线 · 最新 ${dataset.asOf || '—'}）。`;
+        $('notice').textContent = `已加载 ${dataset.recordedDays || 0} 个交易日台账（《总结2》v9：绿盘回踩 + 换手板≥2 + 均额≥10亿 + 全程不破M20 + 聚焦M20/M5 + 浮盈5%即保本 · 最新 ${dataset.asOf || '—'}）。`;
       } catch (err) {
         $('notice').textContent = `暂无法读取回测台账（${err?.message || '网络异常'}），请稍后重试。`;
       }

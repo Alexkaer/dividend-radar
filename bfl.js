@@ -120,6 +120,7 @@ function bflStopMetrics(row, priceOverride = null) {
 
 function bflPriority(row) {
   const hits = Number(row.limitCount20) || 0;
+  const turnoverHits = Number(row.turnoverLimitCount20) || 0;
   const rank = Number(row.popRank);
   const popDays = Number(row.popDays) || 0;
   const longTerm = Boolean(row.popLongTerm || row.popTag === '持续上榜');
@@ -131,7 +132,7 @@ function bflPriority(row) {
       popScore = 10 + Math.max(0, (101 - rank) * 0.2) + popDays * 5 + (longTerm ? 10 : 0);
     }
   }
-  const hitScore = hits * 20;
+  const hitScore = hits * 20 + turnoverHits * 3;
   const modelScore = hasModel(row, 'A') ? 8 : hasModel(row, 'C') ? 6 : hasModel(row, 'B') ? 4 : 2;
   return Math.round((popScore + hitScore + modelScore) * 10) / 10;
 }
@@ -538,7 +539,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       addSummary('凯利参考', `${(plans[0]?.kellyPosPct * 100 || 0).toFixed(1)}% (${plans[0]?.kellyTag || '半凯利'})`);
 
       // Funnel stages
-      const stageLabels = ['主板≥3板·绿盘·均额≥10亿·M20/30↑', '企稳模型', '涨停次数', '24h前30·连续≥3天', '止损距≤上限', '搜索筛选'];
+      const stageLabels = ['主板≥3板(换手≥2)·绿盘·≥10亿·不破M20', '企稳模型(A/B/K)', '涨停次数', '24h前30·连续≥3天', '止损距≤上限', '搜索筛选'];
       const stEl = $('stages');
       stEl.replaceChildren();
       stageLabels.forEach((lbl, idx) => {
@@ -625,7 +626,10 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
           tags.append(sp);
         }
         const hitTag = document.createElement('strong');
-        hitTag.textContent = `20日 ${row.limitCount20 || 3} 板`;
+        const turnCnt = Number(row.turnoverLimitCount20);
+        hitTag.textContent = Number.isFinite(turnCnt) && turnCnt > 0
+          ? `20日 ${row.limitCount20 || 3}板(换手${turnCnt})`
+          : `20日 ${row.limitCount20 || 3} 板`;
         const pullTag = document.createElement('span');
         pullTag.textContent = `回调 ${row.pullDays || '—'} 日`;
         tags.append(hitTag, pullTag);

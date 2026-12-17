@@ -228,10 +228,10 @@ class StrategyTests(unittest.TestCase):
         self.assertIn('bflPullback', res)
         item = res['bflPullback']
         self.assertEqual(item['limitCount20'], 3)
+        self.assertEqual(item['turnoverLimitCount20'], 3)
         self.assertEqual(item['pullDays'], 3)
         self.assertEqual(item['avgAmount5'], 12.6)
         self.assertTrue(any('模型A' in m for m in item['models']))
-        self.assertTrue(any('模型C' in m for m in item['models']))
         self.assertTrue(any('模型B' in m for m in item['models']))
         self.assertLessEqual(item['riskPct'], 5.0)
         self.assertGreaterEqual(item['rewardRisk'], 2.0)
@@ -251,6 +251,20 @@ class StrategyTests(unittest.TestCase):
         two_limits = copy.deepcopy(pure_b)
         two_limits[-6]['limit'] = 0
         self.assertIsNone(bfl_pullback_match(two_limits))
+        # Reject when fewer than 2 turnover limit-ups (pure one-word boards where low == high)
+        one_word = copy.deepcopy(pure_b)
+        for idx in (-6, -5):
+            px = one_word[idx]['close']
+            one_word[idx].update(open=px, high=px, low=px)
+        self.assertIsNone(bfl_pullback_match(one_word))
+        # Reject if any bar in pullback CLOSED below MA20 (even if today recovered above MA20), but allow intraday wick below MA20 ("不破不立")
+        broke_m20 = copy.deepcopy(pure_b)
+        broke_m20[-2].update(open=12.6, low=12.0, close=12.1)
+        self.assertIsNone(bfl_pullback_match(broke_m20))
+        wick_m20 = copy.deepcopy(pure_b)
+        wick_m20[-2].update(low=12.0)
+        self.assertIsNotNone(bfl_pullback_match(wick_m20))
+
         long_pull = copy.deepcopy(pure_b)
         for idx in (-6, -5, -4):
             long_pull[idx]['limit'] = 0
