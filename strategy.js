@@ -1,12 +1,12 @@
 (() => {
   'use strict';
-  let report=null, kind='pullback', epoch=0, quotes={}, quoteBusy=false, quoteEpoch=0, quoteFetchedAt=null, snapshotFingerprint=null, snapshotBusy=false;
+  let report=null, kind='pullback', mechCat='all', epoch=0, quotes={}, quoteBusy=false, quoteEpoch=0, quoteFetchedAt=null, snapshotFingerprint=null, snapshotBusy=false;
   const $=id=>document.getElementById(id);
   const names={pullback:'涨停回调低吸',mechLow:'机械低吸策略',maPullback:'涨停回调 · MA20止损',second:'二板后回调',triple:'修正版三倍量'};
   const pullbackVersion='2026-11-10-mainboard-reclaim-v4';
   let legacyPullback=false;
   const groupDate=k=>report.groupAsOf?.[k]||((k==='maPullback'||k==='mechLow')?null:report.asOf);
-  const rules={pullback:'近20个交易日至少2次真实涨停；仅沪深主板非ST，上市超过365天。回调收盘守住MA20，近3根K线重心连续上移，MA10>MA20且两线向上；回调过程曾破MA5，之后重新站回，当前MA5乖离0%至5%。不要求反包，不再以当日涨幅超过5%为排除条件。工作日09:20竞价观察、14:30盘中确认。',mechLow:'近20个交易日至少3次真实涨停（非ST、不追当日涨停）：① M20低吸：股价在20日均线以上，且离20日均线不超过5%；② 趋势首踩M10：此前连续≥5日收盘站在5日线以上且未回踩10日线的趋势股（M10>M20且向上），首次回踩10日线附近（离10日线正负3%以内）亦可入选。按涨停次数降序、贴线距离升序排列。',maPullback:'近20个交易日至少2次涨停，现价低于最近一次涨停日收盘价且高于MA20。MA20为止损位，MA5为初步止盈位，两者以策略快照为准。盈亏比至少2:1；按涨停次数降序，同次数按快照盈亏比降序。',second:'近30日真实连续≥2板，断板后3–10日、量不高于断板量的一半，守住启动低点并回踩MA10。一字板或3板以上降级。14:45仍需VWAP与承接确认。',triple:'近5日同一根日K量≥前日3倍、收阳涨幅>3%、收在振幅上半区。信号日只观察；左侧看底部区间，右侧看后续阳线实体收盘突破信号K最高点。不设均线多头硬门槛。'};
+  const rules={pullback:'近20个交易日至少2次真实涨停；仅沪深主板非ST，上市超过365天。回调收盘守住MA20，近3根K线重心连续上移，MA10>MA20且两线向上；回调过程曾破MA5，之后重新站回，当前MA5乖离0%至5%。不要求反包，不再以当日涨幅超过5%为排除条件。工作日09:20竞价观察、14:30盘中确认。',mechLow:'近20个交易日至少3次真实涨停（非ST、不追当日涨停），分两类：①【低吸】大跌后股价回到20日线附近（20日线上3%到下2%），或连续≥5日站在5日线上的趋势股首次回踩10日线（±3%）；②【企稳不破】守住20日线底线，出现企稳小阳重新站上5日线 / 连续低点高点抬高且重心上移 / 长下影线回踩 / 回踩未封闭向上缺口不破。',maPullback:'近20个交易日至少2次涨停，现价低于最近一次涨停日收盘价且高于MA20。MA20为止损位，MA5为初步止盈位，两者以策略快照为准。盈亏比至少2:1；按涨停次数降序，同次数按快照盈亏比降序。',second:'近30日真实连续≥2板，断板后3–10日、量不高于断板量的一半，守住启动低点并回踩MA10。一字板或3板以上降级。14:45仍需VWAP与承接确认。',triple:'近5日同一根日K量≥前日3倍、收阳涨幅>3%、收在振幅上半区。信号日只观察；左侧看底部区间，右侧看后续阳线实体收盘突破信号K最高点。不设均线多头硬门槛。'};
   const when=t=>new Date(t*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
   function renderTop(){
     const scopedGroups=Object.fromEntries(Object.keys(names).map(k=>[k,report.groups[k]||[]]));
@@ -93,7 +93,24 @@
     document.querySelectorAll('[data-kind]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.kind===kind));b.querySelector('b').textContent=report.groups[b.dataset.kind].length;});
     $('results').setAttribute('aria-labelledby','tab-'+kind);
     $('strategyTitle').textContent=names[kind];$('strategyRule').textContent=rules[kind];
-    $('rows').replaceChildren();const values=report.groups[kind];$('empty').hidden=values.length>0;
+    const subBar=$('mechSubFilter');
+    const rawValues=report.groups[kind]||[];
+    if(subBar){
+      subBar.hidden=kind!=='mechLow';
+      if(kind==='mechLow'){
+        const hasCat=(v,c)=>Array.isArray(v.categories)?v.categories.includes(c):String(v.status||'').includes(c);
+        const counts={all:rawValues.length,'低吸':rawValues.filter(v=>hasCat(v,'低吸')).length,'企稳不破':rawValues.filter(v=>hasCat(v,'企稳不破')).length};
+        subBar.querySelectorAll('[data-mech-cat]').forEach(btn=>{
+          const c=btn.dataset.mechCat;
+          btn.setAttribute('aria-pressed',String(c===mechCat));
+          const b=btn.querySelector('b');if(b)b.textContent=String(counts[c]??0);
+        });
+      }
+    }
+    const values=(kind==='mechLow'&&mechCat!=='all')
+      ?rawValues.filter(v=>Array.isArray(v.categories)?v.categories.includes(mechCat):String(v.status||'').includes(mechCat))
+      :rawValues;
+    $('rows').replaceChildren();$('empty').hidden=values.length>0;
     $('rewardRiskHeading').textContent=kind==='maPullback'?'盈亏比（快照 / 最新）':'盈亏比';
     $('empty').textContent=!groupDate(kind)?'等待首次筛选结果。':kind==='pullback'&&legacyPullback?'旧版结果已停用；等待新版筛选，暂不展示旧票。':'本次没有通过策略条件的候选，不补足数量。';
     for(const value of values){const tr=document.createElement('tr');const title=cell(tr,'');const strong=document.createElement('strong');strong.textContent=value.name;title.append(strong);const sub=document.createElement('small');sub.textContent=value.code+' / '+value.signalDate+((kind==='maPullback'||kind==='mechLow')?' · '+value.limitCount20+'次涨停':'')+(kind==='mechLow'&&Array.isArray(value.branches)&&value.branches.length?' · '+value.branches.join(' / '):'');title.append(sub);cell(tr,value.close.toFixed(2)+' / '+(value.change>0?'+':'')+value.change.toFixed(2)+'%');const quote=quotes[value.code],state=window.StrategyRanking.quoteState(quote);const live=cell(tr,state.valid?quote.price.toFixed(2)+' / '+(quote.change>0?'+':'')+quote.change.toFixed(2)+'%':state.label);if(quote?.time){const stamp=document.createElement('small');stamp.textContent=when(quote.time);live.append(stamp);}const maQuote=kind==='maPullback'&&state.valid?window.StrategyRanking.maPullbackQuote(value,quote,state,groupDate(kind)):null;cell(tr,maQuote?.label??(kind==='pullback'&&state.valid&&value.bullishAverages&&state.date!==groupDate(kind)?'跨日行情 · 等待当日策略复核':kind==='pullback'&&state.valid&&!window.StrategyRanking.stillReclaimed(value,quote.price)?'最新价不再满足MA5乖离/MA10-MA20趋势 · 等待':value.action||value.status),'signal-state');cell(tr,(value.entryRange||value.zone).map(x=>x.toFixed(2)).join(' – '));cell(tr,(value.stopPrice??value.invalidation).toFixed(2),'guard');cell(tr,Number.isFinite(value.firstTarget)?value.firstTarget.toFixed(2):'—');cell(tr,Number.isFinite(value.rewardRisk)?value.rewardRisk.toFixed(2)+':1'+(kind==='maPullback'?' / '+(maQuote?.ratio!=null?maQuote.ratio.toFixed(2)+':1':'—'):''):'—');cell(tr,Number.isFinite(value.recommendedPosition)?value.recommendedPosition.toFixed(0)+'%':'—');cell(tr,value.evidence+'。'+value.confirmation+'。'+value.exit);$('rows').append(tr);}
@@ -186,6 +203,7 @@
   $('reload').addEventListener('click',()=>ensureLatest(true));
   $('refreshQuotes').addEventListener('click',refreshQuotes);
   document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;render();}));
+  document.querySelectorAll('[data-mech-cat]').forEach(b=>b.addEventListener('click',()=>{mechCat=b.dataset.mechCat;render();}));
   document.querySelector('.strategy-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const buttons=[...document.querySelectorAll('[data-kind]')];const index=buttons.findIndex(b=>b.dataset.kind===kind);buttons[(index+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length].click();buttons.find(b=>b.dataset.kind===kind).focus();});
   window.addEventListener('pageshow',e=>{if(e.persisted)ensureLatest(false);});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ensureLatest(false);});

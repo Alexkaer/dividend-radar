@@ -242,49 +242,61 @@ function makeHistory() {
   assert.equal(streaks['000002'].popDays, 2); // 12-14 rank 55 > 50 -> only 12-15 & 12-16 count
 }
 
-// 9. mechLow (机械低吸策略: >=3 limits, M20 0~+5% OR >=5d M5 trend first pullback to M10 +/-3%)
+// 9. mechLow v2 (机械低吸策略: 【低吸】大跌回踩M20(+3%/-2%) / 趋势首踩M10(±3%)；【企稳不破】小阳站M5 / 重心上移 / 长下影 / 回踩缺口)
 {
   const bars = makeHistory();
   bars.forEach((b, i) => {
     const px = Number((10 + i * 0.05).toFixed(2));
-    Object.assign(b, {open: px, high: px + 0.1, low: px - 0.1, close: px, limit: 0});
+    Object.assign(b, {open: px, high: px + 0.1, low: px - 0.1, close: px, change: 0.5, limit: 0});
   });
   bars[30].limit = bars[31].limit = bars[32].limit = 1;
   const m20Base = bars.slice(-20, -1).reduce((s, b) => s + b.close, 0) / 19;
-  bars[39].close = Number((m20Base * 1.025).toFixed(2));
+  Object.assign(bars[38], {open: Number((m20Base * 1.03).toFixed(2)), high: Number((m20Base * 1.05).toFixed(2)), low: Number((m20Base * 1.02).toFixed(2)), close: Number((m20Base * 1.04).toFixed(2))});
+  Object.assign(bars[39], {open: Number((m20Base * 1.03).toFixed(2)), high: Number((m20Base * 1.035).toFixed(2)), low: Number((m20Base * 0.985).toFixed(2)), close: Number((m20Base * 0.99).toFixed(2)), change: -4.8});
   const item = live.evaluate(bars).mechLow;
   assert.ok(item);
   assert.equal(item.limitCount20, 3);
-  assert.ok(item.branches.includes('M20低吸'));
+  assert.ok(item.categories.includes('低吸'));
+  assert.ok(item.lowDipTags.includes('大跌回踩M20'));
   assert.equal(item.ruleVersion, live.MECH_LOW_RULE_VERSION);
 
-  const below = bars.map(b => ({...b}));
-  below[39].close = Number((m20Base * 0.98).toFixed(2));
-  assert.equal(live.mechLowMatch(below), null);
+  const tooLow = bars.map(b => ({...b}));
+  tooLow[39].close = Number((m20Base * 0.965).toFixed(2));
+  assert.equal(live.mechLowMatch(tooLow), null);
 
-  // Branch 2: strong M5 trend first pullback to M10 (+/-3%)
+  // Branch 1b: strong M5 trend first pullback to M10 (+/-3%)
   const trend = makeHistory();
   let px = 10;
   trend.forEach((b, i) => {
     px = i < 20 ? Number((10 + i * 0.05).toFixed(2)) : i < 39 ? Number((px * 1.035).toFixed(2)) : px;
-    Object.assign(b, {open: Number((px * 0.995).toFixed(2)), high: Number((px * 1.01).toFixed(2)), low: Number((px * 0.99).toFixed(2)), close: px, limit: 0});
+    Object.assign(b, {open: Number((px * 0.995).toFixed(2)), high: Number((px * 1.03).toFixed(2)), low: Number((px * 0.99).toFixed(2)), close: px, change: 3.5, limit: 0});
   });
   trend[28].limit = trend[30].limit = trend[32].limit = 1;
   const m10Est = trend.slice(-10, -1).reduce((s, b) => s + b.close, 0) / 9;
   trend[39].close = Number((m10Est * 0.985).toFixed(2));
+  trend[39].change = -4.0;
   const tItem = live.mechLowMatch(trend);
   assert.ok(tItem);
-  assert.ok(tItem.gap20 > 5.0);
-  assert.ok(Math.abs(tItem.gap10) <= 3.0);
+  assert.ok(tItem.categories.includes('低吸'));
   assert.ok(tItem.aboveM5Streak >= 5);
-  assert.ok(tItem.branches.some(s => s.includes('趋势首踩M10')));
+  assert.ok(tItem.lowDipTags.some(s => s.includes('趋势首踩M10')));
 
-  const notFirst = trend.map(b => ({...b}));
-  notFirst[36].low = Number((m10Est * 0.8).toFixed(2));
-  assert.equal(live.mechLowMatch(notFirst), null);
+  // Branch 2: 企稳不破 (企稳小阳站上M5 + 重心上移 + 长下影线回踩)
+  const stab = bars.map(b => ({...b}));
+  Object.assign(stab[37], {open: 11.3, high: 11.4, low: 11.0, close: 11.1, change: -3.0});
+  Object.assign(stab[38], {open: 11.2, high: 11.55, low: 11.12, close: 11.45, change: 3.15});
+  Object.assign(stab[39], {open: 11.65, high: 11.82, low: 11.22, close: 11.75, change: 2.6});
+  const sItem = live.mechLowMatch(stab);
+  assert.ok(sItem);
+  assert.ok(sItem.categories.includes('企稳不破'));
+  assert.ok(sItem.stabilizeTags.includes('企稳小阳站上M5'));
+  assert.ok(sItem.stabilizeTags.includes('重心上移(高低点抬高)'));
+  assert.ok(sItem.stabilizeTags.includes('长下影线回踩'));
 
   const html = fs.readFileSync(path.join(__dirname, '..', 'strategy.html'), 'utf8');
   assert.match(html, /data-kind="mechLow"/);
+  assert.match(html, /data-mech-cat="低吸"/);
+  assert.match(html, /data-mech-cat="企稳不破"/);
 }
 
 console.log('Strategy live tests passed');
