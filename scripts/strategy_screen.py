@@ -18,10 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
 BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10'
+MECH_LOW_RULE_VERSION = '2026-12-21-mech-low-v1'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
     'bflPullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，最近20个交易日内涨停次数大于等于3次，5日日均成交额大于等于10亿元',
+    'mechLow': 'A股，非ST，最近20个交易日内涨停次数大于等于3次',
     'second': 'A股，非ST，上市天数大于365天，最近30个交易日内连续涨停天数大于等于2天，今日涨跌幅小于5%，今日成交额大于1亿元',
     'triple': 'A股，非ST，上市天数大于365天，最近5个交易日内成交量环比增长率大于等于200%出现次数大于0，最近5个交易日内当日涨幅大于3%出现次数大于0，今日成交额大于1亿元',
 }
@@ -591,6 +593,119 @@ def bfl_pullback_match(bars):
     )
 
 
+def mech_low_match(bars):
+    """机械低吸策略：
+    近20个交易日至少3次真实涨停（不追当日涨停）：
+    - 分支A（M20低吸）：股价在20日均线以上，且离20日均线不超过5%（M20 <= close <= M20 * 1.05）；
+    - 分支B（趋势首踩M10）：此前连续>=5个交易日收盘站在5日线以上且未回踩10日线的趋势股（M10>M20、M10向上、close>=M20），
+      首次回踩10日线附近（回踩<=3日）且收盘离10日线正负3%以内。"""
+    if len(bars) < 25 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
+        return None
+    recent = bars[-20:]
+    limit_count = sum(b['limit'] == 1 for b in recent)
+    last = bars[-1]
+    if limit_count < 3 or last['limit'] == 1:
+        return None
+    latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
+
+    closes = [float(b['close']) for b in bars]
+    c = closes[-1]
+    m5 = sum(closes[-5:]) / 5
+    m10 = sum(closes[-10:]) / 10
+    m10_prev = sum(closes[-11:-1]) / 10
+    m20 = sum(closes[-20:]) / 20
+    if not (c > 0 and m10 > 0 and m20 > 0):
+        return None
+
+    gap20 = (c - m20) / m20 * 100
+    gap10 = (c - m10) / m10 * 100
+
+    # 分支A：股价在20日均线以上，且离20日均线不超过5%
+    hit_m20 = (c >= m20 - 1e-9) and (gap20 <= 5.0 + 1e-9)
+
+    # 分支B：长期保持在5日线以上的趋势股，第一次回踩10日线附近（离10日线±3%）
+    hit_m10 = False
+    above_m5_streak = 0
+    dip_len = 0
+    if abs(gap10) <= 3.0 + 1e-9 and m10 > m20 and m10 >= m10_prev and c >= m20 - 1e-9:
+        n = len(bars)
+        ma5_arr = [sum(closes[i - 4:i + 1]) / 5 if i >= 4 else None for i in range(n)]
+        ma10_arr = [sum(closes[i - 9:i + 1]) / 10 if i >= 9 else None for i in range(n)]
+        dip_start = n - 1
+        while dip_start > 10 and (n - dip_start) < 3:
+            prev_i = dip_start - 1
+            if closes[prev_i] < ma5_arr[prev_i]:
+                dip_start = prev_i
+            else:
+                break
+        dip_len = n - dip_start
+        k = dip_start - 1
+        while k >= 9 and closes[k] >= ma5_arr[k] and float(bars[k]['low']) > ma10_arr[k]:
+            above_m5_streak += 1
+            k -= 1
+        if above_m5_streak >= 5 and dip_len <= 3:
+            hit_m10 = True
+
+    if not (hit_m20 or hit_m10):
+        return None
+
+    branches = []
+    if hit_m20:
+        branches.append('M20低吸')
+    if hit_m10:
+        branches.append(f'趋势首踩M10(连站M5 {above_m5_streak}日)')
+
+    if hit_m20:
+        stop_price = m20 if c > m20 * 1.008 else m20 * 0.99
+        entry_low = m20
+        entry_high = min(c, m20 * 1.05)
+        stop_source = 'M20均线'
+        anchor_gap = abs(gap20)
+    else:
+        stop_price = min(m10 * 0.97, c * 0.97)
+        if stop_price < m20 * 0.99 and m20 * 0.99 < c:
+            stop_price = m20 * 0.99
+        entry_low = m10 * 0.97
+        entry_high = min(max(c, entry_low), m10 * 1.03)
+        stop_source = 'M10下沿(-3%)'
+        anchor_gap = abs(gap10)
+
+    if stop_price >= c:
+        stop_price = c * 0.99
+    if entry_low > entry_high:
+        entry_low = entry_high
+    stop_dist = c - stop_price
+    risk_pct = (stop_dist / c) * 100
+    first_target = c + 2.0 * stop_dist
+    mid_entry = (entry_low + entry_high) / 2
+    rr = (first_target - mid_entry) / (mid_entry - stop_price) if mid_entry > stop_price else 2.0
+    pos = int(round(min(10.0, max(3.0, 100.0 / max(risk_pct, 1.0)))))
+
+    return dict(
+        event=bars[latest_limit_idx],
+        limitCount20=limit_count,
+        branches=branches,
+        aboveM5Streak=above_m5_streak,
+        dipDays=dip_len,
+        m5=round(m5, 3),
+        m10=round(m10, 3),
+        m20=round(m20, 3),
+        gap20=round(gap20, 2),
+        gap10=round(gap10, 2),
+        anchorGap=round(anchor_gap, 2),
+        stopSource=stop_source,
+        riskPct=round(risk_pct, 2),
+        stopPrice=round(stop_price, 3),
+        firstTarget=round(first_target, 3),
+        entryRange=[round(entry_low, 3), round(entry_high, 3)],
+        rewardRisk=round(rr, 2),
+        recommendedPosition=pos,
+        status=f"{' / '.join(branches)} · 机械低吸观察",
+        action='机械低吸观察',
+        ruleVersion=MECH_LOW_RULE_VERSION,
+    )
+
+
 def evaluate(bars):
     """Mechanical closing-bar checks only; intraday/sector acceptance remains unknown."""
     found = {}
@@ -671,6 +786,37 @@ def evaluate(bars):
             ruleVersion=bfl['ruleVersion'],
             confirmation='尾盘14:30后试错买入，次日开盘合适再锁仓加单；早盘涨跌停仅作情绪控仓辅助（跌停>10家停新仓）；有效收盘跌破过M20永放弃。',
             exit='条件单/收盘破位坚决止损（三组5分K起不来先走一半）；浮盈≥5%立即把止损上移至保本位；达max(2:1,+5%)减1/3，余仓保本跟5日/10日线，上升趋势少做T。',
+        )
+    mech = mech_low_match(bars)
+    if mech:
+        event = mech['event']
+        record('mechLow', event, mech['stopPrice'], mech['entryRange'],
+            mech['status'],
+            f"近20日{mech['limitCount20']}次涨停 · {' / '.join(mech['branches'])} · 距M20 {mech['gap20']:+.2f}% / 距M10 {mech['gap10']:+.2f}% · M5={mech['m5']:.2f}/M10={mech['m10']:.2f}/M20={mech['m20']:.2f} · 止损距{mech['riskPct']:.2f}%({mech['stopSource']})")
+        found['mechLow'].update(
+            signalDate=last['date'],
+            latestLimitDate=event['date'],
+            limitCount20=mech['limitCount20'],
+            branches=mech['branches'],
+            aboveM5Streak=mech['aboveM5Streak'],
+            dipDays=mech['dipDays'],
+            m5=mech['m5'],
+            m10=mech['m10'],
+            m20=mech['m20'],
+            gap20=mech['gap20'],
+            gap10=mech['gap10'],
+            anchorGap=mech['anchorGap'],
+            stopSource=mech['stopSource'],
+            riskPct=mech['riskPct'],
+            entryRange=mech['entryRange'],
+            stopPrice=mech['stopPrice'],
+            firstTarget=mech['firstTarget'],
+            rewardRisk=mech['rewardRisk'],
+            recommendedPosition=mech['recommendedPosition'],
+            action=mech['action'],
+            ruleVersion=mech['ruleVersion'],
+            confirmation='机械低吸条件已触发：M20上方≤5% 或 长期站M5趋势股首次回踩M10(±3%)，按以损定量控制单笔仓位。',
+            exit='收盘有效跌破防守位（M20或M10下方3%）止损；达2:1目标或放量滞涨分批止盈。',
         )
     if len(bars)<35 or last.get('amount',0)<=1e8:
         return found
@@ -875,9 +1021,9 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
                     continue
                 if kind in ('pullback', 'bflPullback') and (code not in flags or not pullback_security_allowed(code,name)):
                     continue
-                if (kind=='second' and code not in flags) or (kind=='triple' and code not in triple_codes):
+                if (kind in ('second', 'mechLow') and code not in flags) or (kind=='triple' and code not in triple_codes):
                     continue
-                if kind=='bflPullback':
+                if kind in ('bflPullback', 'mechLow'):
                     item=candidates[kind]
                     item.update(code=code,name=name,provisional=mode!='close')
                     if mode=='auction': item['status']='竞价观察 · '+item['status']
@@ -935,6 +1081,8 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
                 -item.get('rewardRisk',0),
                 item['code']
             ))
+        elif kind == 'mechLow':
+            matches.sort(key=lambda item:(-item.get('limitCount20',0), item.get('anchorGap',99), item['code']))
         else:
             matches.sort(key=lambda item:(-item.get('limitCount20',0),-item.get('rewardRisk',0),item['code']))
         report.setdefault('groups',{})[kind]=matches
@@ -950,6 +1098,8 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
             report.setdefault('ruleVersions',{})[kind]=PULLBACK_RULE_VERSION
         elif kind=='bflPullback':
             report.setdefault('ruleVersions',{})[kind]=BFL_RULE_VERSION
+        elif kind=='mechLow':
+            report.setdefault('ruleVersions',{})[kind]=MECH_LOW_RULE_VERSION
         updated=True
         print(f'Public {kind}: {session} ({mode}); matches={len(matches)}; verified={verified}/{len(universe)}; pool days={len(available)}/{len(dates)}')
     if not updated:
@@ -970,7 +1120,7 @@ def main():
     selection.add_argument('--pullback-only',action='store_true')
     selection.add_argument('--ma-pullback-only',action='store_true')
     selection.add_argument('--public-ma-pullback',action='store_true')
-    selection.add_argument('--public-pullback',choices=('pullback','maPullback','bflPullback','both','all'))
+    selection.add_argument('--public-pullback',choices=('pullback','maPullback','bflPullback','mechLow','both','all'))
     parser.add_argument('--cutoff',help='Intraday cutoff in China time, for example 14:30')
     args=parser.parse_args()
     output=Path(args.output).resolve()

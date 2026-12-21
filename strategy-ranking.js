@@ -62,7 +62,7 @@
       const risk=(quote.price-item.invalidation)/quote.price*100;
       if(risk<=0||risk>8)continue;
       const distance=quote.price<low?(low/quote.price-1)*100:quote.price>high?(quote.price/high-1)*100:0;
-      const structure=kind==='second'?30:kind==='bflPullback'?(item.status.includes('模型A')?28:26):kind==='pullback'?26:item.status.includes('实体突破')?30:item.status.includes('底部区间')?26:18;
+      const structure=kind==='second'?30:kind==='mechLow'?28:kind==='bflPullback'?(item.status.includes('模型A')?28:26):kind==='pullback'?26:item.status.includes('实体突破')?30:item.status.includes('底部区间')?26:18;
       const support=Math.max(0,25-distance*5),defense=risk<=3?20:risk<=5?15:8;
       const volume=finite(item.volumeRatio)?item.volumeRatio<=1/3?15:item.volumeRatio<=.5?12:item.volumeRatio<=.75?8:3:0;
       const strength=quote.change>0?Math.min(10,quote.change*2.5):Math.max(0,5+quote.change);

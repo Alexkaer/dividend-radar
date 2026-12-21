@@ -315,6 +315,72 @@ class StrategyTests(unittest.TestCase):
         flat[-6]['limit'] = flat[-5]['limit'] = flat[-4]['limit'] = 1
         self.assertIsNone(bfl_pullback_match(flat))
 
+    def test_mech_low_m20_and_first_m10_trend_pullback(self):
+        # Branch 1 (M20低吸): >=3 limits in 20d, close >= M20 and <= M20 * 1.05
+        bars = history()
+        for i, b in enumerate(bars):
+            px = round(10.0 + i * 0.05, 2)
+            b.update(open=px, high=px + 0.1, low=px - 0.1, close=px, limit=0)
+        bars[-10]['limit'] = bars[-9]['limit'] = bars[-8]['limit'] = 1
+        m20_base = sum(b['close'] for b in bars[-20:-1]) / 19
+        # Set last close ~ +2.5% above MA20 -> passes M20低吸
+        bars[-1].update(close=round(m20_base * 1.025, 2), open=round(m20_base * 1.03, 2), low=round(m20_base * 1.01, 2), high=round(m20_base * 1.04, 2))
+        res = evaluate(bars)
+        self.assertIn('mechLow', res)
+        item = res['mechLow']
+        self.assertEqual(item['limitCount20'], 3)
+        self.assertIn('M20低吸', item['branches'])
+        self.assertLessEqual(item['gap20'], 5.0)
+        self.assertGreaterEqual(item['gap20'], 0.0)
+
+        # Reject if > +5% above M20 (and not a first M10 trend pullback)
+        too_high = copy.deepcopy(bars)
+        too_high[-1]['close'] = round(m20_base * 1.09, 2)
+        self.assertIsNone(strategy.mech_low_match(too_high))
+
+        # Reject if below M20
+        below_m20 = copy.deepcopy(bars)
+        below_m20[-1]['close'] = round(m20_base * 0.98, 2)
+        self.assertIsNone(strategy.mech_low_match(below_m20))
+
+        # Reject if <3 limits in 20d
+        only_two = copy.deepcopy(bars)
+        only_two[-10]['limit'] = 0
+        self.assertIsNone(strategy.mech_low_match(only_two))
+
+        # Branch 2 (趋势首踩M10): strong uptrend riding above M5 for >=5 consecutive days without touching M10,
+        # then first pullback to M10 (+/-3%) while still far above M20 (>5%)
+        trend = history()
+        px = 10.0
+        for i, b in enumerate(trend):
+            if i < 20:
+                px = round(10.0 + i * 0.05, 2)
+            elif i < 39:
+                # Accelerating trend strictly above MA5 & MA10
+                px = round(px * 1.035, 2)
+            b.update(open=round(px * 0.995, 2), high=round(px * 1.01, 2), low=round(px * 0.99, 2), close=px, limit=0)
+        trend[-12]['limit'] = trend[-10]['limit'] = trend[-8]['limit'] = 1
+        # Pull back on final bar to ~ -1.5% of MA10 (far above MA20 > +5%)
+        m10_est = sum(b['close'] for b in trend[-10:-1]) / 9
+        dip_px = round(m10_est * 0.985, 2)
+        trend[-1].update(open=round(dip_px * 1.02, 2), high=round(dip_px * 1.03, 2), low=round(dip_px * 0.99, 2), close=dip_px, change=-4.0)
+        t_item = strategy.mech_low_match(trend)
+        self.assertIsNotNone(t_item)
+        self.assertGreater(t_item['gap20'], 5.0)
+        self.assertLessEqual(abs(t_item['gap10']), 3.0)
+        self.assertGreaterEqual(t_item['aboveM5Streak'], 5)
+        self.assertTrue(any('趋势首踩M10' in br for br in t_item['branches']))
+
+        # Reject if deviation from M10 exceeds +/-3%
+        too_far_m10 = copy.deepcopy(trend)
+        too_far_m10[-1]['close'] = round(m10_est * 0.95, 2)
+        self.assertIsNone(strategy.mech_low_match(too_far_m10))
+
+        # Reject if it was NOT the first pullback (previously broke below M10 during the M5 streak)
+        not_first = copy.deepcopy(trend)
+        not_first[-4]['low'] = round(m10_est * 0.80, 2)
+        self.assertIsNone(strategy.mech_low_match(not_first))
+
     def test_delayed_close_skips_when_latest_session_already_closed(self):
         # Saturday morning run for Friday's close should not fail when Friday close is already present.
         saturday=dt.datetime(2026,12,12,8,40,tzinfo=dt.timezone(dt.timedelta(hours=8)))

@@ -3,7 +3,8 @@
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
   const BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10';
-  const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'second'];
+  const MECH_LOW_RULE_VERSION = '2026-12-21-mech-low-v1';
+  const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'mechLow', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
   const HOT_CACHE_KEY = 'radar-live-ths-hot24-v2';
@@ -340,6 +341,110 @@
     };
   }
 
+  function mechLowMatch(bars) {
+    if (bars.length < 25 || bars.slice(-20).some(b => b.limit !== 0 && b.limit !== 1)) return null;
+    const recent = bars.slice(-20);
+    const limitCount = recent.filter(b => b.limit === 1).length;
+    const last = bars[bars.length - 1];
+    if (limitCount < 3 || last.limit === 1) return null;
+    let latestLimitIdx = -1;
+    for (let i = bars.length - 20; i < bars.length; i++) {
+      if (bars[i].limit === 1) latestLimitIdx = i;
+    }
+
+    const closes = bars.map(b => Number(b.close));
+    const c = closes[closes.length - 1];
+    const m5 = sum(closes.slice(-5)) / 5;
+    const m10 = sum(closes.slice(-10)) / 10;
+    const m10Prev = sum(closes.slice(-11, -1)) / 10;
+    const m20 = sum(closes.slice(-20)) / 20;
+    if (!(c > 0 && m10 > 0 && m20 > 0)) return null;
+
+    const gap20 = (c - m20) / m20 * 100;
+    const gap10 = (c - m10) / m10 * 100;
+
+    // 分支A：股价在20日均线以上，离20日均线不超过5%
+    const hitM20 = (c >= m20 - 1e-9) && (gap20 <= 5.0 + 1e-9);
+
+    // 分支B：长期保持在5日线以上的趋势股，第一次回踩10日线附近（离10日线±3%）
+    let hitM10 = false;
+    let aboveM5Streak = 0;
+    let dipLen = 0;
+    if (Math.abs(gap10) <= 3.0 + 1e-9 && m10 > m20 && m10 >= m10Prev && c >= m20 - 1e-9) {
+      const n = bars.length;
+      const ma5Arr = closes.map((_, i) => i >= 4 ? sum(closes.slice(i - 4, i + 1)) / 5 : null);
+      const ma10Arr = closes.map((_, i) => i >= 9 ? sum(closes.slice(i - 9, i + 1)) / 10 : null);
+      let dipStart = n - 1;
+      while (dipStart > 10 && (n - dipStart) < 3) {
+        const prevI = dipStart - 1;
+        if (closes[prevI] < ma5Arr[prevI]) dipStart = prevI;
+        else break;
+      }
+      dipLen = n - dipStart;
+      let k = dipStart - 1;
+      while (k >= 9 && closes[k] >= ma5Arr[k] && Number(bars[k].low) > ma10Arr[k]) {
+        aboveM5Streak++;
+        k--;
+      }
+      if (aboveM5Streak >= 5 && dipLen <= 3) hitM10 = true;
+    }
+
+    if (!(hitM20 || hitM10)) return null;
+
+    const branches = [];
+    if (hitM20) branches.push('M20低吸');
+    if (hitM10) branches.push(`趋势首踩M10(连站M5 ${aboveM5Streak}日)`);
+
+    let stopPrice, entryLow, entryHigh, stopSource, anchorGap;
+    if (hitM20) {
+      stopPrice = c > m20 * 1.008 ? m20 : m20 * 0.99;
+      entryLow = m20;
+      entryHigh = Math.min(c, m20 * 1.05);
+      stopSource = 'M20均线';
+      anchorGap = Math.abs(gap20);
+    } else {
+      stopPrice = Math.min(m10 * 0.97, c * 0.97);
+      if (stopPrice < m20 * 0.99 && m20 * 0.99 < c) stopPrice = m20 * 0.99;
+      entryLow = m10 * 0.97;
+      entryHigh = Math.min(Math.max(c, entryLow), m10 * 1.03);
+      stopSource = 'M10下沿(-3%)';
+      anchorGap = Math.abs(gap10);
+    }
+
+    if (stopPrice >= c) stopPrice = c * 0.99;
+    if (entryLow > entryHigh) entryLow = entryHigh;
+    const stopDist = c - stopPrice;
+    const riskPct = (stopDist / c) * 100;
+    const firstTarget = c + 2.0 * stopDist;
+    const midEntry = (entryLow + entryHigh) / 2;
+    const rr = midEntry > stopPrice ? (firstTarget - midEntry) / (midEntry - stopPrice) : 2.0;
+    const pos = Math.round(Math.min(10, Math.max(3, 100 / Math.max(riskPct, 1))));
+
+    return {
+      event: bars[latestLimitIdx],
+      limitCount20: limitCount,
+      branches,
+      aboveM5Streak,
+      dipDays: dipLen,
+      m5: roundTo(m5, 3),
+      m10: roundTo(m10, 3),
+      m20: roundTo(m20, 3),
+      gap20: roundTo(gap20, 2),
+      gap10: roundTo(gap10, 2),
+      anchorGap: roundTo(anchorGap, 2),
+      stopSource,
+      riskPct: roundTo(riskPct, 2),
+      stopPrice: roundTo(stopPrice, 3),
+      firstTarget: roundTo(firstTarget, 3),
+      entryRange: [roundTo(entryLow, 3), roundTo(entryHigh, 3)],
+      rewardRisk: roundTo(rr, 2),
+      recommendedPosition: pos,
+      status: `${branches.join(' / ')} · 机械低吸观察`,
+      action: '机械低吸观察',
+      ruleVersion: MECH_LOW_RULE_VERSION
+    };
+  }
+
   function evaluate(bars) {
     const found = {};
     if (!bars?.length) return found;
@@ -441,6 +546,40 @@
       });
     }
 
+    const mech = mechLowMatch(bars);
+    if (mech) {
+      const g20 = `${mech.gap20 >= 0 ? '+' : ''}${mech.gap20.toFixed(2)}%`;
+      const g10 = `${mech.gap10 >= 0 ? '+' : ''}${mech.gap10.toFixed(2)}%`;
+      record('mechLow', mech.event, mech.stopPrice, mech.entryRange,
+        mech.status,
+        `近20日${mech.limitCount20}次涨停 · ${mech.branches.join(' / ')} · 距M20 ${g20} / 距M10 ${g10} · M5=${mech.m5.toFixed(2)}/M10=${mech.m10.toFixed(2)}/M20=${mech.m20.toFixed(2)} · 止损距${mech.riskPct.toFixed(2)}%(${mech.stopSource})`);
+      Object.assign(found.mechLow, {
+        signalDate: last.date,
+        latestLimitDate: mech.event.date,
+        limitCount20: mech.limitCount20,
+        branches: mech.branches,
+        aboveM5Streak: mech.aboveM5Streak,
+        dipDays: mech.dipDays,
+        m5: mech.m5,
+        m10: mech.m10,
+        m20: mech.m20,
+        gap20: mech.gap20,
+        gap10: mech.gap10,
+        anchorGap: mech.anchorGap,
+        stopSource: mech.stopSource,
+        riskPct: mech.riskPct,
+        entryRange: mech.entryRange,
+        stopPrice: mech.stopPrice,
+        firstTarget: mech.firstTarget,
+        rewardRisk: mech.rewardRisk,
+        recommendedPosition: mech.recommendedPosition,
+        action: mech.action,
+        ruleVersion: mech.ruleVersion,
+        confirmation: '机械低吸条件已触发：M20上方≤5% 或 长期站M5趋势股首次回踩M10(±3%)，按以损定量控制单笔仓位。',
+        exit: '收盘有效跌破防守位（M20或M10下方3%）止损；达2:1目标或放量滞涨分批止盈。'
+      });
+    }
+
     if (bars.length < 35 || !(last.amount > 1e8)) return found;
     if (last.change >= 5) {
       if (found.pullback) found.pullback.status = '涨幅≥5% · 仅观察不追涨';
@@ -510,6 +649,7 @@
     if (!asOf || asOf < clock.session) return false;
     if (kind === 'pullback' && report.ruleVersions?.pullback !== PULLBACK_RULE_VERSION) return false;
     if (kind === 'bflPullback' && report.ruleVersions?.bflPullback !== BFL_RULE_VERSION) return false;
+    if (kind === 'mechLow' && report.ruleVersions?.mechLow !== MECH_LOW_RULE_VERSION) return false;
     const mode = report.groupStats?.[kind]?.mode || report.mode;
     if (clock.phase === 'close') return mode === 'close';
     if (mode !== 'intraday' && mode !== 'close') return false;
@@ -548,8 +688,8 @@
     };
     const keys = new Set([...Object.keys(primary.groups || {}), ...Object.keys(secondary.groups || {})]);
     for (const kind of keys) {
-      const aDate = primary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback') ? '' : primary.asOf || '');
-      const bDate = secondary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback') ? '' : secondary.asOf || '');
+      const aDate = primary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback' || kind === 'mechLow') ? '' : primary.asOf || '');
+      const bDate = secondary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback' || kind === 'mechLow') ? '' : secondary.asOf || '');
       const aMode = modeRank(primary.groupStats?.[kind]?.mode || primary.mode);
       const bMode = modeRank(secondary.groupStats?.[kind]?.mode || secondary.mode);
       const aGen = Date.parse(primary.groupGeneratedAt?.[kind] || primary.generatedAt || '') || 0;
@@ -782,6 +922,8 @@
             if (!ageRes.rows.some(r => r[0] <= ageCutoff)) continue;
           } else if (kind === 'bflPullback') {
             if (!pullbackSecurityAllowed(code, name)) continue;
+          } else if (kind === 'mechLow') {
+            if (/ST|退/i.test(name)) continue;
           } else if (kind === 'second') {
             if (/ST|退/i.test(name)) continue;
             const ageRes = await fetchTencentKline(symbol, 5, ageCutoff, '');
@@ -868,6 +1010,8 @@
           if ((b.popDays || 0) !== (a.popDays || 0)) return (b.popDays || 0) - (a.popDays || 0);
           return (a.popRank || 999) - (b.popRank || 999) || (b.limitCount20 || 0) - (a.limitCount20 || 0) || (b.rewardRisk || 0) - (a.rewardRisk || 0) || a.code.localeCompare(b.code);
         });
+      } else if (kind === 'mechLow') {
+        matches.sort((a, b) => (b.limitCount20 || 0) - (a.limitCount20 || 0) || (a.anchorGap ?? 99) - (b.anchorGap ?? 99) || a.code.localeCompare(b.code));
       } else {
         matches.sort((a, b) => (b.limitCount20 || 0) - (a.limitCount20 || 0) || (b.rewardRisk || 0) - (a.rewardRisk || 0) || a.code.localeCompare(b.code));
       }
@@ -890,6 +1034,7 @@
       };
       if (kind === 'pullback') report.ruleVersions[kind] = PULLBACK_RULE_VERSION;
       if (kind === 'bflPullback') report.ruleVersions[kind] = BFL_RULE_VERSION;
+      if (kind === 'mechLow') report.ruleVersions[kind] = MECH_LOW_RULE_VERSION;
     }
     report.asOf = session;
     report.generatedAt = stamp;
@@ -1085,12 +1230,14 @@
   const api = {
     PULLBACK_RULE_VERSION,
     BFL_RULE_VERSION,
+    MECH_LOW_RULE_VERSION,
     LIVE_GROUPS,
     pullbackSecurityAllowed,
     bullishAverages,
     reclaimMatch,
     maPullbackPlan,
     bflPullbackMatch,
+    mechLowMatch,
     evaluate,
     classifyPhase,
     marketClock,

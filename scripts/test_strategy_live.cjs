@@ -82,12 +82,12 @@ function makeHistory() {
     asOf: date,
     generatedAt,
     mode,
-    ruleVersions: {pullback: live.PULLBACK_RULE_VERSION, bflPullback: live.BFL_RULE_VERSION},
-    groups: {pullback: [], maPullback: [], bflPullback: [], second: [], triple: []},
-    groupAsOf: {pullback: date, maPullback: date, bflPullback: date, second: date, triple: date},
-    groupGeneratedAt: {pullback: generatedAt, maPullback: generatedAt, bflPullback: generatedAt, second: generatedAt, triple: generatedAt},
+    ruleVersions: {pullback: live.PULLBACK_RULE_VERSION, bflPullback: live.BFL_RULE_VERSION, mechLow: live.MECH_LOW_RULE_VERSION},
+    groups: {pullback: [], maPullback: [], bflPullback: [], mechLow: [], second: [], triple: []},
+    groupAsOf: {pullback: date, maPullback: date, bflPullback: date, mechLow: date, second: date, triple: date},
+    groupGeneratedAt: {pullback: generatedAt, maPullback: generatedAt, bflPullback: generatedAt, mechLow: generatedAt, second: generatedAt, triple: generatedAt},
     groupStats: {
-      pullback: {mode}, maPullback: {mode}, bflPullback: {mode}, second: {mode}, triple: {mode}
+      pullback: {mode}, maPullback: {mode}, bflPullback: {mode}, mechLow: {mode}, second: {mode}, triple: {mode}
     }
   });
 
@@ -240,6 +240,51 @@ function makeHistory() {
   assert.equal(streaks['002261'].popDays, 3);
   assert.equal(streaks['000001'].popDays, 1); // missed 12-15 -> streak resets to 1
   assert.equal(streaks['000002'].popDays, 2); // 12-14 rank 55 > 50 -> only 12-15 & 12-16 count
+}
+
+// 9. mechLow (机械低吸策略: >=3 limits, M20 0~+5% OR >=5d M5 trend first pullback to M10 +/-3%)
+{
+  const bars = makeHistory();
+  bars.forEach((b, i) => {
+    const px = Number((10 + i * 0.05).toFixed(2));
+    Object.assign(b, {open: px, high: px + 0.1, low: px - 0.1, close: px, limit: 0});
+  });
+  bars[30].limit = bars[31].limit = bars[32].limit = 1;
+  const m20Base = bars.slice(-20, -1).reduce((s, b) => s + b.close, 0) / 19;
+  bars[39].close = Number((m20Base * 1.025).toFixed(2));
+  const item = live.evaluate(bars).mechLow;
+  assert.ok(item);
+  assert.equal(item.limitCount20, 3);
+  assert.ok(item.branches.includes('M20低吸'));
+  assert.equal(item.ruleVersion, live.MECH_LOW_RULE_VERSION);
+
+  const below = bars.map(b => ({...b}));
+  below[39].close = Number((m20Base * 0.98).toFixed(2));
+  assert.equal(live.mechLowMatch(below), null);
+
+  // Branch 2: strong M5 trend first pullback to M10 (+/-3%)
+  const trend = makeHistory();
+  let px = 10;
+  trend.forEach((b, i) => {
+    px = i < 20 ? Number((10 + i * 0.05).toFixed(2)) : i < 39 ? Number((px * 1.035).toFixed(2)) : px;
+    Object.assign(b, {open: Number((px * 0.995).toFixed(2)), high: Number((px * 1.01).toFixed(2)), low: Number((px * 0.99).toFixed(2)), close: px, limit: 0});
+  });
+  trend[28].limit = trend[30].limit = trend[32].limit = 1;
+  const m10Est = trend.slice(-10, -1).reduce((s, b) => s + b.close, 0) / 9;
+  trend[39].close = Number((m10Est * 0.985).toFixed(2));
+  const tItem = live.mechLowMatch(trend);
+  assert.ok(tItem);
+  assert.ok(tItem.gap20 > 5.0);
+  assert.ok(Math.abs(tItem.gap10) <= 3.0);
+  assert.ok(tItem.aboveM5Streak >= 5);
+  assert.ok(tItem.branches.some(s => s.includes('趋势首踩M10')));
+
+  const notFirst = trend.map(b => ({...b}));
+  notFirst[36].low = Number((m10Est * 0.8).toFixed(2));
+  assert.equal(live.mechLowMatch(notFirst), null);
+
+  const html = fs.readFileSync(path.join(__dirname, '..', 'strategy.html'), 'utf8');
+  assert.match(html, /data-kind="mechLow"/);
 }
 
 console.log('Strategy live tests passed');
