@@ -6,7 +6,7 @@
   const tone=v=>v>0?'up':v<0?'down':'muted';
   function volumeSVG(days,recentAvg){
     const width=1100,height=312,left=65,right=25,top=40,bottom=50,plot=width-left-right;
-    const ma5=days.map((_,i)=>i<4?null:days.slice(i-4,i+1).reduce((s,d)=>s+d.amount,0)/5);
+    const ma5=days.map((r,i)=>Number.isFinite(Number(r.ma5))&&Number(r.ma5)>0?Number(r.ma5):(i<4?null:days.slice(i-4,i+1).reduce((s,d)=>s+d.amount,0)/5));
     const avgVal=Number.isFinite(Number(recentAvg))?Number(recentAvg):ma5.at(-1);
     const max=Math.max(...days.map(r=>r.amount),...ma5.filter(v=>v!=null),avgVal||0)*1.18;
     const y=v=>height-bottom-(v/max)*(height-top-bottom),step=plot/days.length;
@@ -52,7 +52,7 @@
     $('limitUp').textContent=fmt(l.up,0);$('limitDown').textContent=fmt(l.down,0);$('advanceShare').textContent=b.advanceShare==null?'—':fmt(b.advanceShare*100,1)+'%';$('limitScope').textContent=l.scope;
     const v=d.turnover,intraday=d.session==='盘中快照';
     $('volumeMetrics').innerHTML=[[turnoverDate!==d.asOf?'历史成交额 '+turnoverDate:intraday?'当前累计成交额':'今日成交额',fmt(v.today/1e12)+' 万亿',''],[intraday?'当前累计较昨全日':'较上一交易日',pct(v.dayChangePct),tone(v.dayChangePct)],[intraday?'近5日比较（含盘中）':'近5日较此前5日',pct(v.fiveDayChangePct),tone(v.fiveDayChangePct)],['最近5日日均',fmt(v.recentFiveDayAverage/1e12)+' 万亿','']].map(([label,value,cls])=>`<div><small>${label}</small><b class="${cls}">${value}</b></div>`).join('');
-    $('volumeChart').innerHTML=volumeSVG(v.days,v.recentFiveDayAverage);$('volumeScope').textContent=v.scope+' 黄色折线为滚动 5 日均量线（第 5 日起计算），黄色虚线为最新 5 日均量参考线。';
+    $('volumeChart').innerHTML=volumeSVG(v.days,v.recentFiveDayAverage);$('volumeScope').textContent=v.scope+' 黄色折线为滚动 5 日均量线（10 个交易日全覆盖），黄色虚线为最新 5 日均量参考线。';
     $('volumeRows').innerHTML=v.days.map(r=>`<tr><td>${r.date}</td><td>${fmt(r.shanghai/1e8)}</td><td>${fmt(r.shenzhen/1e8)}</td><td>${fmt(r.amount/1e8)}</td></tr>`).join('');
     sectorData=d.sectors;renderSectors();
   }

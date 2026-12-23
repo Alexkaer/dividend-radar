@@ -26,10 +26,17 @@ def breadth(quotes):
 
 def turnover_summary(sh,sz,as_of):
     a={r['date']:r for r in sh};b={r['date']:r for r in sz}
-    days=sorted(d for d in a.keys()&b.keys() if d<=as_of)[-10:]
-    if len(days)<10 or days[-1]!=as_of: raise ValueError('Incomplete or stale turnover dates')
-    rows=[dict(date=d,shanghai=a[d]['amount'],shenzhen=b[d]['amount'],amount=a[d]['amount']+b[d]['amount']) for d in days]
-    if any(r['amount']<=0 for r in rows): raise ValueError('Invalid turnover amounts')
+    all_days=sorted(d for d in a.keys()&b.keys() if d<=as_of)[-14:]
+    if len(all_days)<10 or all_days[-1]!=as_of: raise ValueError('Incomplete or stale turnover dates')
+    full=[dict(date=d,shanghai=a[d]['amount'],shenzhen=b[d]['amount'],amount=a[d]['amount']+b[d]['amount']) for d in all_days]
+    if any(r['amount']<=0 for r in full): raise ValueError('Invalid turnover amounts')
+    start=len(full)-10
+    rows=[]
+    for i in range(start,len(full)):
+        r=dict(full[i])
+        if i>=4:
+            r['ma5']=sum(x['amount'] for x in full[i-4:i+1])/5
+        rows.append(r)
     previous=sum(r['amount'] for r in rows[:5]);recent=sum(r['amount'] for r in rows[5:])
     return dict(days=rows,today=rows[-1]['amount'],dayChangePct=round((rows[-1]['amount']/rows[-2]['amount']-1)*100,2),fiveDayChangePct=round((recent/previous-1)*100,2),recentFiveDayAverage=recent/5,previousFiveDayAverage=previous/5,scope='上证指数与深证成指成交额合计；沪深指数口径，不含北交所，不重复叠加创业板或科创50。')
 

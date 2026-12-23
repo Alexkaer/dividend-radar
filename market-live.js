@@ -173,11 +173,17 @@
       }
     };
     const [sh,sz] = await Promise.all([read(0),read(1)]);
-    const dates = [...sh.keys()].filter(d=>sz.has(d)).sort().slice(-9);
-    if (dates.length !== 9 || Date.parse(date)-Date.parse(dates.at(-1))>15*86400000) throw Error();
+    const dates = [...sh.keys()].filter(d=>sz.has(d)).sort().slice(-13);
+    if (dates.length < 9 || Date.parse(date)-Date.parse(dates.at(-1))>15*86400000) throw Error();
     sh.set(date,indices[0].amount);
     sz.set(date,indices[1].amount);
-    const days = dates.concat(date).map(d=>({date:d,shanghai:sh.get(d),shenzhen:sz.get(d),amount:sh.get(d)+sz.get(d)}));
+    const full = dates.concat(date).map(d=>({date:d,shanghai:sh.get(d),shenzhen:sz.get(d),amount:sh.get(d)+sz.get(d)}));
+    const start = full.length - 10;
+    const days = full.slice(start).map((r,idx)=>{
+      const gi = start + idx;
+      const ma5 = gi >= 4 ? sum(full.slice(gi-4,gi+1).map(x=>x.amount))/5 : null;
+      return ma5 != null ? {...r, ma5} : r;
+    });
     const today = days[9].amount, recent = sum(days.slice(5).map(r=>r.amount)), prior = sum(days.slice(0,5).map(r=>r.amount));
     return {days,today,dayChangePct:(today/days[8].amount-1)*100,fiveDayChangePct:(recent/prior-1)*100,
       recentFiveDayAverage:recent/5,previousFiveDayAverage:prior/5,scope:'沪深主指数成交额合计，不含北交所。盘中为累计成交额。'};
