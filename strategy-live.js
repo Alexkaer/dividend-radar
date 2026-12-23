@@ -3,7 +3,7 @@
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
   const BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10';
-  const MECH_LOW_RULE_VERSION = '2026-12-21-mech-low-v2';
+  const MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v3';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'mechLow', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
@@ -377,13 +377,14 @@
     const bigDrop = (Number(last.change) || 0) <= -3.5 ||
       bars.slice(-3).some(b => (Number(b.change) || 0) <= -5.0) ||
       chg3Sum <= -6.0 || drawdownH5 >= 8.0;
-    const hitM20 = bigDrop && gap20 >= -2.0 - 1e-9 && gap20 <= 3.0 + 1e-9;
+    if (c < m20 - 1e-9) return null;
+    const hitM20 = bigDrop && gap20 >= 0.0 - 1e-9 && gap20 <= 3.0 + 1e-9;
     if (hitM20) lowDipTags.push('大跌回踩M20');
 
     let hitM10 = false;
     let aboveM5Streak = 0;
     let dipLen = 0;
-    if (Math.abs(gap10) <= 3.0 + 1e-9 && m10 > m20 && m10 >= m10Prev && c >= m20 * 0.98 - 1e-9) {
+    if (Math.abs(gap10) <= 3.0 + 1e-9 && m10 > m20 && m10 >= m10Prev && c >= m20 - 1e-9) {
       const n = bars.length;
       const ma5Arr = closes.map((_, i) => i >= 4 ? sum(closes.slice(i - 4, i + 1)) / 5 : null);
       const ma10Arr = closes.map((_, i) => i >= 9 ? sum(closes.slice(i - 9, i + 1)) / 10 : null);
@@ -405,10 +406,10 @@
       }
     }
 
-    // --- 情况二：企稳不破 ---
+    // --- 情况二：企稳不破（收盘严格守住20日线） ---
     const stabilizeTags = [];
     let gapBottom = null;
-    if (c >= m20 * 0.98 - 1e-9) {
+    if (c >= m20 - 1e-9) {
       const brokeM5 = lookback => {
         const start = Math.max(4, bars.length - lookback);
         for (let i = start; i < bars.length; i++) {
@@ -471,7 +472,7 @@
     let stopPrice, entryLow, entryHigh, stopSource, anchorGap;
     if (hitM20) {
       stopPrice = c <= m20 * 1.01 ? Math.min(m20 * 0.98, c * 0.97) : m20 * 0.985;
-      entryLow = m20 * 0.98;
+      entryLow = m20;
       entryHigh = Math.min(Math.max(c, entryLow), m20 * 1.03);
       stopSource = 'M20下沿(-2%)';
       anchorGap = Math.abs(gap20);
@@ -678,8 +679,8 @@
         recommendedPosition: mech.recommendedPosition,
         action: mech.action,
         ruleVersion: mech.ruleVersion,
-        confirmation: '分两类执行：【低吸】大跌后回到M20(+3%/-2%)或趋势首踩M10(±3%)轻仓试错；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
-        exit: '收盘有效跌破防守位（M20下沿、企稳K低点或缺口下沿）止损；达2:1目标或放量滞涨分批止盈。'
+        confirmation: '分两类执行：【低吸】大跌后回到M20上方3%内（破M20不考虑）或趋势首踩M10(±3%)轻仓试错；【企稳不破】守住M20前提下小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
+        exit: '收盘跌破M20或防守位（企稳K低点、缺口下沿）止损；达2:1目标或放量滞涨分批止盈。'
       });
     }
 

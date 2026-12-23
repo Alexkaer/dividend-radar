@@ -242,7 +242,7 @@ function makeHistory() {
   assert.equal(streaks['000002'].popDays, 2); // 12-14 rank 55 > 50 -> only 12-15 & 12-16 count
 }
 
-// 9. mechLow v2 (机械低吸策略: 【低吸】大跌回踩M20(+3%/-2%) / 趋势首踩M10(±3%)；【企稳不破】小阳站M5 / 重心上移 / 长下影 / 回踩缺口)
+// 9. mechLow v3 (机械低吸策略: 破20日线不考虑; 【低吸】大跌回踩M20(0%～+3%) / 趋势首踩M10(±3%)；【企稳不破】小阳站M5 / 重心上移 / 长下影 / 回踩缺口)
 {
   const bars = makeHistory();
   bars.forEach((b, i) => {
@@ -251,18 +251,21 @@ function makeHistory() {
   });
   bars[30].limit = bars[31].limit = bars[32].limit = 1;
   const m20Base = bars.slice(-20, -1).reduce((s, b) => s + b.close, 0) / 19;
-  Object.assign(bars[38], {open: Number((m20Base * 1.03).toFixed(2)), high: Number((m20Base * 1.05).toFixed(2)), low: Number((m20Base * 1.02).toFixed(2)), close: Number((m20Base * 1.04).toFixed(2))});
-  Object.assign(bars[39], {open: Number((m20Base * 1.03).toFixed(2)), high: Number((m20Base * 1.035).toFixed(2)), low: Number((m20Base * 0.985).toFixed(2)), close: Number((m20Base * 0.99).toFixed(2)), change: -4.8});
+  Object.assign(bars[38], {open: Number((m20Base * 1.05).toFixed(2)), high: Number((m20Base * 1.07).toFixed(2)), low: Number((m20Base * 1.04).toFixed(2)), close: Number((m20Base * 1.06).toFixed(2))});
+  Object.assign(bars[39], {open: Number((m20Base * 1.05).toFixed(2)), high: Number((m20Base * 1.055).toFixed(2)), low: Number((m20Base * 1.005).toFixed(2)), close: Number((m20Base * 1.01).toFixed(2)), change: -4.7});
   const item = live.evaluate(bars).mechLow;
   assert.ok(item);
   assert.equal(item.limitCount20, 3);
   assert.ok(item.categories.includes('低吸'));
   assert.ok(item.lowDipTags.includes('大跌回踩M20'));
+  assert.ok(item.gap20 >= 0 && item.gap20 <= 3.0);
   assert.equal(item.ruleVersion, live.MECH_LOW_RULE_VERSION);
 
-  const tooLow = bars.map(b => ({...b}));
-  tooLow[39].close = Number((m20Base * 0.965).toFixed(2));
-  assert.equal(live.mechLowMatch(tooLow), null);
+  for (const mult of [0.995, 0.9801, 0.965]) {
+    const below = bars.map(b => ({...b}));
+    below[39].close = Number((m20Base * mult).toFixed(2));
+    assert.equal(live.mechLowMatch(below), null);
+  }
 
   // Branch 1b: strong M5 trend first pullback to M10 (+/-3%)
   const trend = makeHistory();

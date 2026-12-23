@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
 BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10'
-MECH_LOW_RULE_VERSION = '2026-12-21-mech-low-v2'
+MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v3'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
@@ -594,12 +594,12 @@ def bfl_pullback_match(bars):
 
 
 def mech_low_match(bars):
-    """机械低吸策略 v2（分两大情况：低吸 / 企稳不破）：
-    通用前提：近20个交易日至少3次真实涨停，不追当日涨停板。
+    """机械低吸策略 v3（分两大情况：低吸 / 企稳不破）：
+    通用前提：近20个交易日至少3次真实涨停，不追当日涨停板，收盘严格守住20日均线（破20日线不考虑）。
     - 情况一【低吸】：
-      1) 大跌回踩M20：近3日或自近5日高点出现大跌回撤后，股价回到20日线附近（20日线上3%到下2%）；
-      2) 趋势首踩M10：此前连续>=5日收盘站在5日线以上且未回踩10日线的趋势股（M10>M20且向上），首次回踩10日线附近（±3%）。
-    - 情况二【企稳不破】（收盘守住M20*0.98底线）：
+      1) 大跌回踩M20：近3日或自近5日高点出现大跌回撤后，股价回到20日线上3%内（0% ≤ 偏离 ≤ 3%）；
+      2) 趋势首踩M10：此前连续>=5日收盘站在5日线以上且未回踩10日线的趋势股（M10>M20且向上），首次回踩10日线附近（±3%）且不破M20。
+    - 情况二【企稳不破】（收盘严格≥M20）：
       1) 企稳小阳站上M5：回调破M5后收企稳小阳线重新站上5日线（离M5<=5%）；
       2) 重心上移：回调后连续低点抬高、高点抬高、K线重心上移；
       3) 长下影线回踩：长下影线回踩M5/M10/M20附近收回；
@@ -639,14 +639,16 @@ def mech_low_match(bars):
         or chg3_sum <= -6.0
         or drawdown_h5 >= 8.0
     )
-    hit_m20 = big_drop and (-2.0 - 1e-9 <= gap20 <= 3.0 + 1e-9)
+    if c < m20 - 1e-9:
+        return None
+    hit_m20 = big_drop and (0.0 - 1e-9 <= gap20 <= 3.0 + 1e-9)
     if hit_m20:
         low_dip_tags.append('大跌回踩M20')
 
     hit_m10 = False
     above_m5_streak = 0
     dip_len = 0
-    if abs(gap10) <= 3.0 + 1e-9 and m10 > m20 and m10 >= m10_prev and c >= m20 * 0.98 - 1e-9:
+    if abs(gap10) <= 3.0 + 1e-9 and m10 > m20 and m10 >= m10_prev and c >= m20 - 1e-9:
         n = len(bars)
         ma5_arr = [sum(closes[i - 4:i + 1]) / 5 if i >= 4 else None for i in range(n)]
         ma10_arr = [sum(closes[i - 9:i + 1]) / 10 if i >= 9 else None for i in range(n)]
@@ -666,10 +668,10 @@ def mech_low_match(bars):
             hit_m10 = True
             low_dip_tags.append(f'趋势首踩M10(连站M5 {above_m5_streak}日)')
 
-    # --- 情况二：企稳不破 ---
+    # --- 情况二：企稳不破（收盘严格守住20日线） ---
     stabilize_tags = []
     gap_bottom = None
-    if c >= m20 * 0.98 - 1e-9:
+    if c >= m20 - 1e-9:
         def broke_m5(lookback):
             for i in range(max(4, len(bars) - lookback), len(bars)):
                 mi = sum(closes[i - 4:i + 1]) / 5
@@ -730,7 +732,7 @@ def mech_low_match(bars):
     # 防守位与计划区间
     if hit_m20:
         stop_price = min(m20 * 0.98, c * 0.97) if c <= m20 * 1.01 else m20 * 0.985
-        entry_low = m20 * 0.98
+        entry_low = m20
         entry_high = min(max(c, entry_low), m20 * 1.03)
         stop_source = 'M20下沿(-2%)'
         anchor_gap = abs(gap20)
@@ -916,8 +918,8 @@ def evaluate(bars):
             recommendedPosition=mech['recommendedPosition'],
             action=mech['action'],
             ruleVersion=mech['ruleVersion'],
-            confirmation='分两类执行：【低吸】大跌后回到M20(+3%/-2%)或趋势首踩M10(±3%)轻仓试错；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
-            exit='收盘有效跌破防守位（M20下沿、企稳K低点或缺口下沿）止损；达2:1目标或放量滞涨分批止盈。',
+            confirmation='分两类执行：【低吸】大跌后回到M20上方3%内（破M20不考虑）或趋势首踩M10(±3%)轻仓试错；【企稳不破】守住M20前提下小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
+            exit='收盘跌破M20或防守位（企稳K低点、缺口下沿）止损；达2:1目标或放量滞涨分批止盈。',
         )
     if len(bars)<35 or last.get('amount',0)<=1e8:
         return found

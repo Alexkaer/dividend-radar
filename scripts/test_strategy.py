@@ -316,29 +316,30 @@ class StrategyTests(unittest.TestCase):
         self.assertIsNone(bfl_pullback_match(flat))
 
     def test_mech_low_m20_and_first_m10_trend_pullback(self):
-        # Case 1 (低吸 · 大跌回踩M20): >=3 limits, big drop back to M20 (+3% to -2%)
+        # Case 1 (低吸 · 大跌回踩M20): >=3 limits, big drop back to M20 (0% to +3%, never below M20)
         bars = history()
         for i, b in enumerate(bars):
             px = round(10.0 + i * 0.05, 2)
             b.update(open=px, high=px + 0.1, low=px - 0.1, close=px, change=0.5, limit=0)
         bars[-10]['limit'] = bars[-9]['limit'] = bars[-8]['limit'] = 1
         m20_base = sum(b['close'] for b in bars[-20:-1]) / 19
-        # Simulate big drop (-4.5%) landing at -1.0% below M20 (within +3% to -2%) -> passes 低吸
-        bars[-2].update(close=round(m20_base * 1.04, 2), high=round(m20_base * 1.05, 2), open=round(m20_base * 1.03, 2), low=round(m20_base * 1.02, 2))
-        bars[-1].update(close=round(m20_base * 0.99, 2), open=round(m20_base * 1.03, 2), low=round(m20_base * 0.985, 2), high=round(m20_base * 1.035, 2), change=-4.8)
+        # Simulate big drop (-4.5%) landing at +1.0% above M20 (within 0% to +3%) -> passes 低吸
+        bars[-2].update(close=round(m20_base * 1.06, 2), high=round(m20_base * 1.07, 2), open=round(m20_base * 1.05, 2), low=round(m20_base * 1.04, 2))
+        bars[-1].update(close=round(m20_base * 1.01, 2), open=round(m20_base * 1.05, 2), low=round(m20_base * 1.005, 2), high=round(m20_base * 1.055, 2), change=-4.7)
         res = evaluate(bars)
         self.assertIn('mechLow', res)
         item = res['mechLow']
         self.assertEqual(item['limitCount20'], 3)
         self.assertIn('低吸', item['categories'])
         self.assertIn('大跌回踩M20', item['lowDipTags'])
-        self.assertGreaterEqual(item['gap20'], -2.0)
+        self.assertGreaterEqual(item['gap20'], 0.0)
         self.assertLessEqual(item['gap20'], 3.0)
 
-        # Reject if dropped > 2% below M20 (e.g. -3.5%)
-        too_low = copy.deepcopy(bars)
-        too_low[-1]['close'] = round(m20_base * 0.965, 2)
-        self.assertIsNone(strategy.mech_low_match(too_low))
+        # Reject if closed below M20 (even slightly, e.g. -0.5% or -1.99%)
+        for mult in (0.995, 0.9801, 0.965):
+            below = copy.deepcopy(bars)
+            below[-1]['close'] = round(m20_base * mult, 2)
+            self.assertIsNone(strategy.mech_low_match(below))
 
         # Reject if <3 limits in 20d
         only_two = copy.deepcopy(bars)
