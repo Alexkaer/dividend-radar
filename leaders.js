@@ -1,7 +1,39 @@
 'use strict';
 
-const stages = ['24h人气前10', '主板非ST', '连续在榜/非杂毛', '未触发996淘汰', '异动/低吸在模式内'];
+const stages = ['24h人气前10', '主板非ST', '持续在榜(≥一周)', '同板块核心#1', '未淘汰/模式内'];
 const strictStages = ['24h人气前50', '连续≥3天/主板', '涨停达标', '板块龙头', '多头趋势', '均线信号', '止损≤5%', '资金确认'];
+const DEFAULT_SHANXIA_MIN_POP_DAYS = 5;
+const NOISE_TAGS = new Set(['', '-', '--', '其他', '其它', '未知', '央企', '国企改革', '地方国企', '国企', '股权转让', '昨日涨停', '超跌反弹', '公告', '次新股', '“羊”字辈', '羊字辈']);
+
+function sectorTags(row) {
+  const tags = [];
+  const seen = new Set();
+  const push = raw => {
+    const t = String(raw || '').trim();
+    if (!t || NOISE_TAGS.has(t) || seen.has(t)) return;
+    seen.add(t);
+    tags.push(t);
+  };
+  for (const c of (row.concepts || [])) push(c);
+  for (const l of (row.leaders || [])) push(l.name);
+  return tags;
+}
+
+function primarySectorLabel(row) {
+  const c = (row.concepts || []).map(x => String(x || '').trim()).filter(x => x && !NOISE_TAGS.has(x));
+  if (c.length) return c.slice(0, 2).join(' / ');
+  const l = (row.leaders || []).map(x => String(x?.name || '').trim()).filter(x => x && !NOISE_TAGS.has(x));
+  if (l.length) return l[0];
+  return '独立题材';
+}
+
+function findOverlapSector(rowA, rowB) {
+  const setA = new Set(sectorTags(rowA));
+  for (const tag of sectorTags(rowB)) {
+    if (setA.has(tag)) return tag;
+  }
+  return null;
+}
 
 const round2 = v => Math.round(v * 100) / 100;
 
@@ -73,20 +105,24 @@ function screenLeaders(rows, options) {
     const counts = stages.map(() => 0);
     const selected = [], checks = [];
     const maxRank = Number(options.rank) || 10;
-    const minPopDays = Number(options.minPopDays) || 0;
-    for (const row of rows) {
-      if (row.rank > maxRank) continue;
+    const minPopDays = Number.isFinite(Number(options.minPopDays)) ? Number(options.minPopDays) : DEFAULT_SHANXIA_MIN_POP_DAYS;
+    const ordered = rows.filter(r => r.rank <= maxRank).sort((a, b) => a.rank - b.rank);
+    const activeSectorCores = [];
+    for (const row of ordered) {
       const popDays = Number(row.popDays) || 0;
-      const popOk = !minPopDays || popDays >= minPopDays || row.popularityTag === '持续上榜' || row.rank === 1;
+      const popOk = !minPopDays || popDays >= minPopDays;
       const disc = evaluateDiscipline(row);
-      const isCoreOrTransition = row.rank <= 2 || Boolean(row.unsealedLimitDown);
       const notEliminated = disc.lifecycle.code !== 'eliminated';
       const inMode = disc.regulation?.level !== 'danger' && !disc.dipStatus?.warn;
+      const overlapCore = (!row.excluded && !row.missing && popOk)
+        ? activeSectorCores.find(c => findOverlapSector(c, row))
+        : null;
+      const overlapTag = overlapCore ? findOverlapSector(overlapCore, row) : null;
       const reasons = [
         (row.excluded || row.missing) ? (row.excluded ? '范围外（非沪深主板/ST）' : '日线不足') : '',
-        (!popOk || !isCoreOrTransition) ? (!isCoreOrTransition ? '后排杂毛（山霞H只做#1/#2过渡）' : `连续在榜不足 ${minPopDays} 天（${popDays}天）`) : '',
-        !notEliminated ? `连续 ${disc.weakStreak} 日走弱（996淘汰）` : '',
-        !inMode ? (disc.regulation?.level === 'danger' ? '触及异动监管红线' : `本轮第 ${disc.dipStatus?.count || 3} 次低吸（模式外）`) : '',
+        !popOk ? `连续在榜 ${popDays} 天（未满 ${minPopDays} 天持续一周）` : '',
+        overlapCore ? `同「${overlapTag}」后排（已有 #${overlapCore.rank} ${overlapCore.name}）` : '',
+        (!notEliminated || !inMode) ? (!notEliminated ? `连续 ${disc.weakStreak} 日走弱（996淘汰）` : (disc.regulation?.level === 'danger' ? '触及异动监管红线' : `本轮第 ${disc.dipStatus?.count || 3} 次低吸（模式外）`)) : '',
       ];
       const stop = reasons.findIndex(Boolean);
       counts[0]++;
@@ -94,7 +130,10 @@ function screenLeaders(rows, options) {
         if (stop < 0 || i < stop) counts[i + 1]++;
       }
       checks.push({row, reason: reasons[stop] || '入选'});
-      if (stop < 0) selected.push({...row, stopCheck: stopMetrics(row, row.signals), priority: leaderPriority(row)});
+      if (stop < 0) {
+        activeSectorCores.push(row);
+        selected.push({...row, stopCheck: stopMetrics(row, row.signals), priority: leaderPriority(row), sectorLabel: primarySectorLabel(row)});
+      }
     }
     selected.sort((a, b) => a.rank - b.rank || b.priority - a.priority);
     return {counts, selected, checks};
@@ -431,14 +470,13 @@ function evaluateDiscipline(row) {
   const leaders = row.leaders || [];
   const hasTopSector = leaders.some(l => l.rank === 1);
   let tier;
-  if (rank === 1) {
-    tier = {code: 'core', label: '★ #1 核心总龙', note: '山霞H唯一主角：人气第 1 走弱风险最小、走强收益最大'};
-  } else if (rank === 2) {
-    tier = {code: 'front', label: '#2 过渡备选', note: '仅在 #1 控异动/监管或明显退潮时临时过渡；#1 控完立刻切回'};
-  } else if (rank <= 10 && hasTopSector) {
-    tier = {code: 'front', label: '前排人气', note: `人气 #${rank} 且主线第 1；按山霞H铁律，无特殊情况不取代 #1`};
+  const sectorName = primarySectorLabel(row);
+  if (rank <= 10 && hasTopSector) {
+    tier = {code: 'core', label: `★ 板块核心 · ${sectorName}`, note: '同花顺前 10 且为所在板块核心龙头，流动性与辨识度最优'};
+  } else if (rank <= 10) {
+    tier = {code: 'front', label: `前排人气 · ${sectorName}`, note: '同花顺前 10，若同板块有更高人气票则只做更高的那只'};
   } else {
-    tier = {code: 'follow', label: '后排跟风 · 禁做杂毛', note: '零容忍 #2/#3 以后杂毛；买错次日不看盈亏无条件割肉'};
+    tier = {code: 'follow', label: '前10外 · 观察', note: '不在同花顺前 10 核心池，零容忍后排杂毛'};
   }
 
   const heat = Number.isFinite(row.heat) && row.heat > 0 ? Number(row.heat) : null;
@@ -672,11 +710,12 @@ function buildShanxiaPlan(row, posMode = 'shanxia', riskOptions = DEFAULT_RISK) 
       : '明日首阴回踩低吸候选（按 -2%～-3% / -7%～-8% 分档）';
   }
 
+  const sectorLabel = primarySectorLabel(row);
   const whenBuy = [
     `严禁 9:15–9:25 集合竞价买卖，等开盘 9:30 后分时企稳再动。`,
     `半空禁区：明日涨幅落在 +6%～+9%（${midAirText}）未封板时，宁可错过绝不追高。`,
     `拟制铁律：如果完美低吸点错过没买到，在心里“拟制”为已成交，绝不隔天去追高。`,
-    row.rank === 2 ? `过渡限制：当前是 #2，仅在 #1 停下控异动/监管或明显退潮时才允许上车。` : `专注核心：早盘只盯 30～60 分钟，可做可不做一律不做。`
+    `同板块纪律：属于「${sectorLabel}」方向，同板块有多只在前 10 时只做人气最高的核心，不买后排跟风。`
   ];
 
   const dipLine = disc.dipStatus?.count >= 3
@@ -727,35 +766,64 @@ function buildShanxiaPlan(row, posMode = 'shanxia', riskOptions = DEFAULT_RISK) 
 }
 
 function classifyShanxiaBoard(rows, posMode = 'shanxia', riskOptions = DEFAULT_RISK) {
-  const top10 = rows.filter(r => r.rank <= 10).sort((a, b) => a.rank - b.rank);
+  const minPopDays = Number.isFinite(Number(riskOptions.minPopDays))
+    ? Number(riskOptions.minPopDays)
+    : DEFAULT_SHANXIA_MIN_POP_DAYS;
+  const maxRank = Number(riskOptions.rank) || 10;
+  const pool = rows.filter(r => r.rank <= maxRank).sort((a, b) => a.rank - b.rank);
   const primary = [];
   const transition = [];
+  const watch = [];
   const rebound = [];
   const reboundWatch = [];
   const avoid = [];
+  const activeSectorCores = [];
+  const blockedSectorCores = [];
 
-  for (const row of top10) {
+  for (const row of pool) {
     const plan = buildShanxiaPlan(row, posMode, riskOptions);
-    if (row.rank === 1) {
-      if (plan.verdictCode === 'blocked') {
-        avoid.push({...plan, avoidTag: plan.blockedReasons[0]});
-      } else {
-        primary.push(plan);
-      }
-    } else if (row.rank === 2) {
-      if (plan.verdictCode === 'blocked') {
-        avoid.push({...plan, avoidTag: plan.blockedReasons[0]});
-      } else {
-        transition.push(plan);
-      }
-    } else {
-      let avoidTag;
-      if (row.excluded || row.missing) avoidTag = row.excluded ? '范围外（创业板/科创板/ST）' : '日线不足';
-      else if (plan.blockedReasons.length) avoidTag = plan.blockedReasons[0];
-      else if (row.change >= 6 && !row.sealed) avoidTag = '+6%～+9% 半空禁追区';
-      else avoidTag = `后排 #${row.rank}（只做 #1 核心，零容忍杂毛）`;
-      avoid.push({...plan, avoidTag});
+    const sectorLabel = primarySectorLabel(row);
+    plan.sectorLabel = sectorLabel;
+
+    if (row.excluded || row.missing) {
+      avoid.push({...plan, avoidTag: row.excluded ? '范围外（创业板/科创板/ST）' : '日线不足'});
+      continue;
     }
+
+    const popDays = Number(row.popDays) || 0;
+    const popOk = !minPopDays || popDays >= minPopDays;
+    const activeOverlap = activeSectorCores.find(c => findOverlapSector(c.row, row));
+    const blockedOverlap = blockedSectorCores.find(c => findOverlapSector(c.row, row));
+
+    if (!popOk) {
+      const ovTag = activeOverlap ? `（且与 #${activeOverlap.row.rank} ${activeOverlap.row.name} 同属「${findOverlapSector(activeOverlap.row, row)}」）` : '';
+      const extra = plan.blockedReasons.length ? `；${plan.blockedReasons[0]}` : (row.change >= 6 && !row.sealed ? '；处于 +6%～+9% 半空禁追区' : '');
+      watch.push({...plan, watchTag: `连续在榜 ${popDays} 天（未满 ${minPopDays} 天持续一周要求）${ovTag}${extra}`});
+      continue;
+    }
+
+    if (plan.verdictCode === 'blocked') {
+      avoid.push({...plan, avoidTag: plan.blockedReasons[0]});
+      if (!activeOverlap) blockedSectorCores.push({row, plan});
+      continue;
+    }
+
+    if (activeOverlap) {
+      const tag = findOverlapSector(activeOverlap.row, row);
+      avoid.push({...plan, avoidTag: `同「${tag}」后排杂毛（已被更高人气 #${activeOverlap.row.rank} ${activeOverlap.row.name} 取代）`});
+      continue;
+    }
+
+    if (blockedOverlap) {
+      const tag = findOverlapSector(blockedOverlap.row, row);
+      plan.transitionNote = `同「${tag}」原核心 #${blockedOverlap.row.rank} ${blockedOverlap.row.name}（${blockedOverlap.plan.blockedReasons[0]}）`;
+      transition.push(plan);
+      activeSectorCores.push({row, plan});
+      continue;
+    }
+
+    primary.push(plan);
+    activeSectorCores.push({row, plan});
   }
 
   for (const row of rows) {
@@ -767,15 +835,16 @@ function classifyShanxiaBoard(rows, posMode = 'shanxia', riskOptions = DEFAULT_R
     }
   }
 
-  const emptyMode = primary.length === 0;
-  return {primary, transition, rebound, reboundWatch, avoid, emptyMode, top10};
+  const emptyMode = primary.length === 0 && transition.length === 0;
+  return {primary, transition, watch, rebound, reboundWatch, avoid, emptyMode, top10: pool, minPopDays};
 }
 
 if (typeof module !== 'undefined') {
   module.exports = {
     screenLeaders, positionPlan, allocatePositions, marketRegime,
     evaluateDiscipline, stopMetrics, leaderPriority, DEFAULT_RISK,
-    shanxiaLevels, buildShanxiaPlan, classifyShanxiaBoard
+    shanxiaLevels, buildShanxiaPlan, classifyShanxiaBoard,
+    sectorTags, primarySectorLabel, findOverlapSector, DEFAULT_SHANXIA_MIN_POP_DAYS
   };
 }
 
@@ -983,7 +1052,7 @@ function init() {
       leader: Number(raw.leader) || 2,
       ma: Number(raw.ma) || 0,
       maxStopPct: Number(raw.maxStopPct) || 0,
-      minPopDays: Number(raw.minPopDays) || 0,
+      minPopDays: raw.minPopDays === '' || raw.minPopDays == null ? DEFAULT_SHANXIA_MIN_POP_DAYS : Number(raw.minPopDays),
       longPop: raw.longPop === '1',
       flow: Number(raw.flow) || 5e7,
       mode: raw.mode || 'either',
@@ -1005,14 +1074,30 @@ function init() {
     });
 
     // Render hero daily recommendation section
-    $('boardDate').textContent = `${data.asOf} · 以今日收盘价推演明日执行价位`;
+    $('boardDate').textContent = `${data.asOf} · 同花顺前 ${options.rank} · 持续 ≥ ${options.minPopDays} 天在榜 · 同板块只取人气最高核心`;
     $('emptyBanner').hidden = !board.emptyMode;
     $('primaryCards').innerHTML = board.primary.length
-      ? board.primary.map(p => playbookCard(p, '★ 首选上车 · #1 核心总龙', 'badge-primary')).join('')
-      : '<p class="blank">今日 #1 核心总龙暂不满足可执行条件，宁可空仓等待，切勿降格追杂毛。</p>';
+      ? board.primary.map(p => playbookCard(p, `★ 推荐上车 · ${p.sectorLabel || '核心'} #1`, 'badge-primary')).join('')
+      : '<p class="blank">今日暂无同时满足「前 10 + 持续一周 + 模式内」的板块核心，宁可空仓等待。</p>';
     $('transitionCards').innerHTML = board.transition.length
-      ? board.transition.map(p => playbookCard(p, '过渡备选 · 仅 #1 控异动时切 #2', 'badge-transition')).join('')
-      : '<p class="blank">今日 #2 过渡备选暂不满足条件。</p>';
+      ? board.transition.map(p => playbookCard(p, `过渡备选 · ${p.transitionNote || p.sectorLabel || '同板块切换'}`, 'badge-transition')).join('')
+      : '<p class="blank">今日无同板块原核心受阻后的过渡备选。</p>';
+    if (board.watch.length) {
+      $('watchWrap').innerHTML = board.watch.map(p => {
+        const r = p.row;
+        const chg = Number.isFinite(r.change) ? `${r.change > 0 ? '+' : ''}${r.change.toFixed(2)}%` : '—';
+        return `<div class="avoid-row">
+          <span class="avoid-rank">#${r.rank}</span>
+          <span class="avoid-name">${esc(r.name || r.code)} <small>${esc(r.code)} · ${esc(p.sectorLabel || '')}</small></span>
+          <span class="avoid-chg ${r.change > 0 ? 'up' : r.change < 0 ? 'down' : ''}">${chg}</span>
+          <span>${r.popDays ? `${r.popDays}天` : '—'}</span>
+          <span>${(r.hits || []).length}次</span>
+          <span class="avoid-reason">${esc(p.watchTag)}</span>
+        </div>`;
+      }).join('');
+    } else {
+      $('watchWrap').innerHTML = '<div class="rebound-empty">前 10 主板标的全部已满足持续在榜天数要求。</div>';
+    }
 
     if (board.rebound.length) {
       $('reboundWrap').innerHTML = board.rebound.map(p => playbookCard(p, '一字跌停翘板 · 备用套利', 'badge-rebound')).join('');

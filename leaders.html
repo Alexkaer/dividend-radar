@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#080d12">
   <title>超短人气 · 山霞H 57篇策略 · 息壤 DIVIDEND RADAR</title>
   <link rel="stylesheet" href="style.css?v=20261104-visitors">
-  <link rel="stylesheet" href="leaders.css?v=20261223-sx1">
+  <link rel="stylesheet" href="leaders.css?v=20261223-sx2">
   <script src="strategy-live.js?v=20261217-v10" defer></script>
-  <script src="leaders.js?v=20261223-sx1" defer></script>
+  <script src="leaders.js?v=20261223-sx2" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -26,7 +26,7 @@
     <header><span><i class="dot"></i> SHORT TERM / 山霞H 57篇纯人气体系 · 同花顺 24h 热榜前 10</span><button id="reload">↻ 更新快照</button></header>
     <section class="intro">
       <div><div class="eyebrow">SHANXIA-H 57 NOTES / 04</div><h1>超短情绪<span> · </span><em>山霞H人气总龙</em></h1>
-      <p>完全按小红书博主「山霞H」全部 57 篇笔记策略拆解执行：<strong>人气占 80% 权重</strong>，只看同花顺 24h 热榜前 10，<strong>只做 #1 核心总龙（#2 仅作控异动过渡，零容忍后排杂毛）</strong>；自动给出明日低吸价位（<code>-2%～-3%</code> / <code>-7%～-8%</code>）、半空禁区（<code>+6%～+9%</code>）、炸板止盈线（<code>+7%</code>）、急杀止损线（<code>-6%</code>）及 10日/30日异动空间。</p></div>
+      <p>完全按小红书博主「山霞H」全部 57 篇笔记策略拆解执行：<strong>人气占 80% 权重</strong>，<strong>同花顺 24h 热榜前 10 且持续约 1 周在榜</strong>的标的均进入待选观察；<strong>同板块有多只票在榜时，只选该板块人气最高的核心 #1</strong>（同板块后排杂毛剔除，原核心受阻时才切同板块次高过渡）；符合模式的全部推荐，并给出 <code>-2%～-3%</code> / <code>-7%～-8%</code> 低吸、<code>+6%～+9%</code> 禁区、<code>+7%</code> 炸板止盈、<code>-6%</code> 急杀止损及 10日/30日异动空间。</p></div>
       <div class="stamp"><small id="phase">行情快照</small><strong id="date">—</strong><span id="stamp"></span></div>
     </section>
     <div id="notice" role="status">正在读取快照…</div>
@@ -52,17 +52,22 @@
           <a class="hot-jump" href="hot.html">核对同花顺实时榜单 ↗</a>
         </div>
         <div id="emptyBanner" class="empty-banner" hidden>
-          ⚠ <strong>鸡肋期空仓提示：</strong>当前无模式内可执行的「★ #1 核心总龙」，宁可空仓等待（不要倒在模式票出现以前，警惕打着“轻仓试错”幌子高频买杂毛）。
+          ⚠ <strong>鸡肋期空仓提示：</strong>当前前 10 持续在榜标的中无符合模式的板块核心，宁可空仓等待（不要倒在模式票出现以前，警惕打着“轻仓试错”幌子高频买杂毛）。
         </div>
 
         <div class="sx-group">
-          <div class="sx-group-head"><h3>★ 首选上车（同花顺 #1 核心总龙）</h3><small>人气唯一主角 · 走弱风险最小、走强收益最大</small></div>
+          <div class="sx-group-head"><h3>★ 推荐上车（各板块人气最高核心 #1）</h3><small>同花顺前 10 且持续在榜约 1 周 · 同板块只做人气最高的那一只，跨板块符合模式均推荐</small></div>
           <div id="primaryCards" class="pb-grid"></div>
         </div>
 
         <div class="sx-group">
-          <div class="sx-group-head"><h3>过渡备选（仅 #1 控异动/监管或退潮时切 #2）</h3><small>#1 控完异动立刻切回，平时严禁代替 #1</small></div>
+          <div class="sx-group-head"><h3>过渡备选（同板块原核心控异动 / 走弱 / 超低吸次数时切入）</h3><small>原核心恢复可做状态后切回，不与后排杂毛混淆</small></div>
           <div id="transitionCards" class="pb-grid"></div>
+        </div>
+
+        <div class="sx-group">
+          <div class="sx-group-head"><h3>待攒在榜天数（前 10 但连续在榜未满 1 周）</h3><small>先纳入观察持续跟踪热度累积，达标后再进入正式推荐</small></div>
+          <div id="watchWrap" class="sx-avoid"></div>
         </div>
 
         <div class="sx-group">
@@ -71,7 +76,7 @@
         </div>
 
         <details class="sx-avoid" open>
-          <summary>观察 / 禁追 / 已淘汰（#3～#10 后排杂毛与模式外标的）<b id="avoidCount">0 只</b></summary>
+          <summary>同板块后排杂毛 / 已淘汰 / 范围外<b id="avoidCount">0 只</b></summary>
           <div class="avoid-head"><span>排名</span><span>股票</span><span>涨跌幅</span><span>在榜</span><span>20日板</span><span>未推荐原因 / 纪律提示</span></div>
           <div id="avoidList"></div>
         </details>
@@ -84,7 +89,7 @@
           <label>选股模式<select name="strategyMode"><option value="shanxia" selected>山霞H纯人气模式（前10核心）</option><option value="strict">叠加多头 + 资金过滤（旧严格模式）</option></select></label>
           <label>仓位口径<select name="posMode"><option value="shanxia" selected>山霞H实盘（30%～40%，上限60%）</option><option value="safe">稳健护城河（10W · 1/2凯利 · ≤20%）</option></select></label>
           <label>24h 人气排名<select name="rank"><option value="10" selected>前 10（山霞H铁律）</option><option value="20">前 20</option><option value="30">前 30</option><option value="50">前 50</option></select></label>
-          <label>连续在榜天数<select name="minPopDays"><option value="3" selected>连续 ≥ 3 天在榜</option><option value="2">连续 ≥ 2 天</option><option value="0">不限天数</option></select></label>
+          <label>连续在榜天数<select name="minPopDays"><option value="5" selected>连续 ≥ 5 天（持续约 1 周）</option><option value="3">连续 ≥ 3 天在榜</option><option value="2">连续 ≥ 2 天</option><option value="0">不限天数</option></select></label>
           <div id="strictOnlyControls" class="strict-controls" hidden>
             <label>20 日涨停<select name="hits"><option value="2">≥ 2 次</option><option value="3" selected>≥ 3 次</option><option value="4">≥ 4 次</option><option value="5">≥ 5 次</option><option value="7">≥ 7 次</option></select></label>
             <label>板块排名<select name="leader"><option value="2">前 2</option><option value="1">仅第一</option></select></label>
@@ -116,7 +121,7 @@
         <div class="manual-grid">
           <div class="manual-item">
             <h3>1. 选股公理：人气唯一论</h3>
-            <p>80% 权重看<strong>同花顺 24h 热榜前 10</strong>（不看东财趋势失真）；重视<strong>持续约 1 周累积</strong>与<strong>热度断档（≥1.5×第2）</strong>。只做 <strong>#1 核心暖男</strong>，零容忍 #2/#3 杂毛；仅在 #1 停下来控异动时临时用 #2 过渡，控完立刻切回。高换手抬高成本，“恐高/出货”是散户毒理论。</p>
+            <p>80% 权重看<strong>同花顺 24h 热榜前 10</strong>（不看东财趋势失真）且<strong>持续约 1 周在榜累积</strong>。<strong>同板块有多只票在榜时，只做该板块人气最高的核心 #1</strong>（零容忍同板块后排杂毛）；跨板块符合模式的核心均可推荐。仅当同板块原核心控异动/走弱/模式外时，才临时切同板块次高过渡。高换手抬高成本，“恐高/出货”是散户毒理论。</p>
           </div>
           <div class="manual-item">
             <h3>2. 什么时候买 / 低吸</h3>

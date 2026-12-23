@@ -204,32 +204,45 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   assert.equal(lv.limitUp, 11.0);
 
   const sxRows = [
-    {rank: 1, code: '000158', name: '核心一', price: 10.0, change: 0.5, low: 9.8, hits: ['2026-12-20'], popDays: 8, trend: false, signals: [], flow: null, leaders: [], recentDips: 1, weakStreak: 0, headroom10d: 120},
-    {rank: 2, code: '002242', name: '过渡二', price: 12.0, change: 10.0, low: 11.0, hits: ['2026-12-23'], popDays: 8, sealed: true, trend: false, signals: [], flow: null, leaders: [], recentDips: 0, weakStreak: 0, headroom10d: 90},
-    {rank: 3, code: '002086', name: '跟风三', price: 8.0, change: 7.5, low: 7.4, hits: ['2026-12-22'], popDays: 6, trend: false, signals: [], flow: null, leaders: [], recentDips: 1, weakStreak: 0, headroom10d: 80},
-    {rank: 4, code: '002467', name: '连弱四', price: 9.0, change: -8.8, low: 8.9, hits: ['2026-12-17'], popDays: 7, trend: false, signals: [], flow: null, leaders: [], recentDips: 2, weakStreak: 2, headroom10d: 60},
-    {rank: 15, code: '000999', name: '翘板样本', price: 7.8, change: -3.7, low: 7.29, hits: [], popDays: 3, unsealedLimitDown: true, trend: false, signals: [], flow: null, leaders: [], recentDips: 0, weakStreak: 3, headroom10d: 100},
+    {rank: 1, code: '000158', name: '华为老龙', price: 10.0, change: 0.5, low: 9.8, hits: ['2026-12-20'], popDays: 8, trend: false, signals: [], flow: null, concepts: ['华为昇腾', '华为盘古'], leaders: [], recentDips: 1, weakStreak: 0, headroom10d: 120},
+    {rank: 2, code: '002242', name: '家电核心', price: 12.0, change: 10.0, low: 11.0, hits: ['2026-12-23'], popDays: 8, sealed: true, trend: false, signals: [], flow: null, concepts: ['净水概念', '家用电器'], leaders: [], recentDips: 0, weakStreak: 0, headroom10d: 90},
+    {rank: 3, code: '002086', name: '预制菜核心', price: 8.0, change: 10.0, low: 7.4, hits: ['2026-12-23'], popDays: 8, sealed: true, trend: false, signals: [], flow: null, concepts: ['预制菜'], leaders: [], recentDips: 0, weakStreak: 0, headroom10d: 80},
+    {rank: 4, code: '002642', name: '华为跟风', price: 9.0, change: -2.0, low: 8.8, hits: ['2026-12-22'], popDays: 7, trend: false, signals: [], flow: null, concepts: ['华为鲲鹏'], leaders: [{name: '华为昇腾', rank: 2}], recentDips: 1, weakStreak: 1, headroom10d: 60},
+    {rank: 5, code: '000721', name: '预制菜跟风', price: 7.0, change: 2.0, low: 6.8, hits: ['2026-12-20'], popDays: 8, trend: false, signals: [], flow: null, concepts: ['预制菜', '职业教育'], leaders: [], recentDips: 1, weakStreak: 0, headroom10d: 60},
+    {rank: 6, code: '002583', name: '新进观察', price: 11.0, change: 3.0, low: 10.5, hits: ['2026-12-22'], popDays: 4, trend: false, signals: [], flow: null, concepts: ['量子科技'], leaders: [], recentDips: 1, weakStreak: 0, headroom10d: 60},
+    {rank: 15, code: '000999', name: '翘板样本', price: 7.8, change: -3.7, low: 7.29, hits: [], popDays: 3, unsealedLimitDown: true, trend: false, signals: [], flow: null, concepts: [], leaders: [], recentDips: 0, weakStreak: 3, headroom10d: 100},
   ];
+  // Multi-sector cores all qualify; same-sector followers are eliminated; <5 popDays goes to watch
   const sxBoard = classifyShanxiaBoard(sxRows, 'shanxia');
   assert.equal(sxBoard.emptyMode, false);
-  assert.equal(sxBoard.primary.length, 1);
-  assert.equal(sxBoard.primary[0].row.code, '000158');
-  assert.equal(sxBoard.transition.length, 1);
-  assert.equal(sxBoard.transition[0].row.code, '002242');
+  assert.deepEqual(sxBoard.primary.map(p => p.row.code), ['000158', '002242', '002086']);
+  assert.equal(sxBoard.transition.length, 0);
+  assert.deepEqual(sxBoard.watch.map(p => p.row.code), ['002583']);
   assert.equal(sxBoard.rebound.length, 1);
   assert.equal(sxBoard.rebound[0].row.code, '000999');
-  assert.equal(sxBoard.avoid.length, 2);
-  assert.match(sxBoard.avoid[0].avoidTag, /半空/);
-  assert.match(sxBoard.avoid[1].avoidTag, /走弱/);
+  assert.deepEqual(sxBoard.avoid.map(p => p.row.code), ['002642', '000721']);
+  assert.match(sxBoard.avoid[0].avoidTag, /华为昇腾/);
+  assert.match(sxBoard.avoid[1].avoidTag, /预制菜/);
 
-  // Blocked #1 triggers emptyMode (鸡肋期空仓等待)
-  const blockedTop = classifyShanxiaBoard([{...sxRows[0], weakStreak: 2}, sxRows[1]], 'shanxia');
+  // Blocked sector core promotes next same-sector stock to transition
+  const sxTransition = classifyShanxiaBoard([
+    {...sxRows[0], recentDips: 5},
+    sxRows[1],
+    sxRows[3],
+  ], 'shanxia');
+  assert.equal(sxTransition.emptyMode, false);
+  assert.deepEqual(sxTransition.primary.map(p => p.row.code), ['002242']);
+  assert.deepEqual(sxTransition.transition.map(p => p.row.code), ['002642']);
+  assert.match(sxTransition.transition[0].transitionNote, /华为昇腾/);
+
+  // All cores blocked triggers emptyMode (鸡肋期空仓等待)
+  const blockedTop = classifyShanxiaBoard([{...sxRows[0], weakStreak: 2}], 'shanxia');
   assert.equal(blockedTop.emptyMode, true);
   assert.match(blockedTop.avoid[0].whenDip, /严禁低吸/);
 
-  // ShanxiaH screenLeaders keeps #1 even without MA trend or flow
-  const sxScreen = screenLeaders(sxRows, {strategyMode: 'shanxia', rank: 10, minPopDays: 3});
-  assert.deepEqual(sxScreen.selected.map(r => r.rank), [1, 2]);
+  // ShanxiaH screenLeaders deduplicates same-sector followers and requires >=5 popDays
+  const sxScreen = screenLeaders(sxRows, {strategyMode: 'shanxia', rank: 10, minPopDays: 5});
+  assert.deepEqual(sxScreen.selected.map(r => r.rank), [1, 2, 3]);
 
   // 3rd dip lockout & safe vs shanxia position modes
   const dip3Plan = buildShanxiaPlan({...sxRows[0], recentDips: 3}, 'safe', DEFAULT_RISK);
