@@ -15,9 +15,10 @@
     const avgLine=avgVal>0?`<line x1="${left}" x2="${width-right}" y1="${y(avgVal).toFixed(1)}" y2="${y(avgVal).toFixed(1)}" stroke="#f5c85b" stroke-width="1.2" stroke-dasharray="6 5" opacity=".55"/>`:'';
     const bars=days.map((r,i)=>{
       const x=left+step*i+step*.2,barWidth=step*.6,by=y(r.amount),mv=ma5[i];
-      const labelY=(mv!=null&&y(mv)<=by+6&&y(mv)>=by-20)?Math.min(by,y(mv))-12:by-10;
+      const my=mv==null?null:y(mv);
+      const labelY=(my!=null&&my>=by-28&&my<=by+12)?Math.min(by,my)-16:by-10;
       const maText=mv==null?'':' · 5日均量 '+fmt(mv/1e8)+'亿元';
-      return `<g><title>${esc(r.date)}：${fmt(r.amount/1e8)}亿元${maText}</title><rect x="${x}" y="${by}" width="${barWidth}" height="${height-bottom-by}" fill="${i===days.length-1?'#dcff75':'#7dfbd3'}" opacity="${i===days.length-1?1:.35+i*.05}"/><text x="${x+barWidth/2}" y="${labelY}" text-anchor="middle" font-size="13" fill="#c2ddd3">${fmt(r.amount/1e12,2)}</text><text x="${x+barWidth/2}" y="${height-bottom+27}" text-anchor="middle" font-size="12" fill="#8da7b0">${r.date.slice(5).replace('-','/')}</text></g>`;
+      return `<g><title>${esc(r.date)}：${fmt(r.amount/1e8)}亿元${maText}</title><rect x="${x}" y="${by}" width="${barWidth}" height="${height-bottom-by}" fill="${i===days.length-1?'#dcff75':'#7dfbd3'}" opacity="${i===days.length-1?1:.35+i*.05}"/><text x="${x+barWidth/2}" y="${labelY}" text-anchor="middle" font-size="13" fill="#c2ddd3" paint-order="stroke" stroke="#0d171e" stroke-width="4" stroke-linejoin="round">${fmt(r.amount/1e12,2)}</text><text x="${x+barWidth/2}" y="${height-bottom+27}" text-anchor="middle" font-size="12" fill="#8da7b0">${r.date.slice(5).replace('-','/')}</text></g>`;
     }).join('');
     const maDots=ma5.map((v,i)=>{
       if(v==null)return '';
@@ -67,11 +68,12 @@
   $('sectorPeriods').onclick=e=>{const b=e.target.closest('[data-period]');if(b){sectorPeriod=b.dataset.period;renderSectors()}};
 
   let current=null,busy=false;
+  const hasFullMa5=d=>d?.turnover?.days?.length===10&&d.turnover.days.every(r=>Number.isFinite(Number(r.ma5))&&Number(r.ma5)>0);
   function isCompleteTodayClose(d){
     if(!d||d.partialSource||d.session==='盘中快照')return false;
     const now=new Date(),today=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
     const hm=now.toLocaleTimeString('en-GB',{timeZone:'Asia/Shanghai',hour12:false}).slice(0,5);
-    return hm>='15:05'&&d.asOf===today&&d.turnover?.days?.at(-1)?.date===today&&d.sectors?.items?.[0]?.endDate===today&&d.breadth?.total>0;
+    return hm>='15:05'&&d.asOf===today&&d.turnover?.days?.at(-1)?.date===today&&hasFullMa5(d)&&d.sectors?.items?.[0]?.endDate===today&&d.breadth?.total>0;
   }
   async function refresh(auto=false){
     if(busy)return;
@@ -88,8 +90,9 @@
       const response=await fetch('./data/market.json',{cache:'no-store',signal:AbortSignal.timeout(5000)});
       if(!response.ok)throw Error('快照暂不可用');
       const published=await response.json();
-      if(!current||published.asOf>current.asOf||published.asOf===current.asOf&&Date.parse(published.updatedAt)>Date.parse(current.updatedAt)){
-        render(published);current=published;
+      const upgradeMa5=!hasFullMa5(current)&&hasFullMa5(published);
+      if(!current||published.asOf>current.asOf||published.asOf===current.asOf&&(upgradeMa5||Date.parse(published.updatedAt)>Date.parse(current.updatedAt))){
+        render(published);current=published;window.RadarLive.cache.put('market',published);
       }
     }catch{}
     window.RadarLive.onVisit(()=>refresh(true));
