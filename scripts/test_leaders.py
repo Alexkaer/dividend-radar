@@ -110,6 +110,37 @@ class LeaderTests(unittest.TestCase):
         self.assertEqual(strategy.hot_streak('000001', days, 50)[0], 1)
         self.assertEqual(strategy.hot_streak('000002', days, 50)[0], 2)
 
+    def test_shanxia_signals(self):
+        # 31-bar history for 30d +200% headroom, ending with 2 consecutive weak days
+        extra = [10.0] * 10
+        bars = [
+            (f'2026-11-{i + 1:02d}', 10.0 + i * 0.2, 10.1 + i * 0.2, 10.3 + i * 0.2, 9.9 + i * 0.2, 1000)
+            for i in range(19)
+        ]
+        bars.append(('2026-12-22', 14.0, 13.0, 14.1, 12.9, 1200))
+        bars.append(('2026-12-23', 12.9, 12.5, 13.0, 12.4, 1300))
+        closes = [b[2] for b in bars]
+        info = strategy.technicals(closes, bars[-1][4], bars, ['2026-12-10'], extra_closes=extra + closes)
+        self.assertEqual(info['weakStreak'], 2)
+        self.assertEqual(info['gain30d'], 25.0)
+        self.assertEqual(info['trigger30d'], 30.0)
+        self.assertGreater(info['headroom30d'], 100)
+        self.assertEqual(info['prevClose'], 13.0)
+
+        # Limit-up today resets round dip counter to 0
+        bars_lu = bars[:-1] + [('2026-12-23', 13.1, 14.3, 14.3, 13.0, 1500)]
+        info_lu = strategy.technicals([b[2] for b in bars_lu], 13.0, bars_lu, ['2026-12-23'])
+        self.assertEqual(info_lu['recentDips'], 0)
+        self.assertEqual(info_lu['weakStreak'], 0)
+
+        # One-word limit-down rebound detection (2 consecutive limit-downs incl. 1 one-word, then unsealed today)
+        ld_bars = [(f'2026-11-{i + 1:02d}', 10.0, 10.0, 10.0, 10.0, 1000) for i in range(18)]
+        ld_bars.append(('2026-12-21', 9.0, 9.0, 9.0, 9.0, 200))      # one-word limit-down
+        ld_bars.append(('2026-12-22', 8.1, 8.1, 8.1, 8.1, 300))      # one-word limit-down
+        ld_bars.append(('2026-12-23', 7.3, 7.8, 7.9, 7.29, 2500))    # unsealed rebound
+        info_ld = strategy.technicals([b[2] for b in ld_bars], 7.29, ld_bars, [])
+        self.assertTrue(info_ld['unsealedLimitDown'])
+
 
 if __name__ == '__main__':
     unittest.main()

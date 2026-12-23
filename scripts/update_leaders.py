@@ -56,7 +56,8 @@ def sectors(pools):
     return hits, leaders, themes, '题材' if use_themes else '行业'
 
 
-def technicals(closes, low, bars=None, hits=None):
+def technicals(closes, low, bars=None, hits=None, extra_closes=None):
+    all_closes = extra_closes if extra_closes and len(extra_closes) >= len(closes) else closes
     now = {n: fmean(closes[-n:]) for n in (5, 10, 20)}
     prev = {n: fmean(closes[-n-1:-1]) for n in now}
     trend = now[5] > now[10] > now[20] and all(now[n] > prev[n] for n in now)
@@ -73,11 +74,22 @@ def technicals(closes, low, bars=None, hits=None):
             continue
         signals.append(dict(ma=n, kind=kind, gap=round(100 * (closes[-1] / line - 1), 2)))
     recent_high = round(max(b[3] for b in bars[-20:]), 3) if bars else round(max(closes[-20:]), 3)
+    prev_close = round(closes[-2], 3) if len(closes) >= 2 else None
+    bar_open = round(bars[-1][1], 3) if bars else closes[-1]
+    bar_high = round(bars[-1][3], 3) if bars else closes[-1]
     stabilize_low = None
     stabilize_date = None
+    regular_dips = 0
+    deep_dips = 0
     dip_count = 0
+    weak_streak = 0
+    down_streak = 0
+    one_word_down_streak = 0
+    is_limit_down = False
+    unsealed_limit_down = False
     if bars:
         total = len(bars)
+        hit_set = set(hits or [])
         for idx in range(total - 1, max(-1, total - 6), -1):
             day, op, close, _, bar_low, _ = bars[idx]
             ma10 = fmean(b[2] for b in bars[max(0, idx - 9):idx + 1])
@@ -85,31 +97,102 @@ def technicals(closes, low, bars=None, hits=None):
                 stabilize_low = round(bar_low, 3)
                 stabilize_date = day
                 break
-        hit_set = set(hits or [])
-        if hit_set:
-            first_hit = min(hit_set)
-            for idx in range(max(1, total - 5), total):
-                day, _, _, _, bar_low, _ = bars[idx]
-                if day <= first_hit or day in hit_set:
+        # Count current-round dips strictly after the most recent limit-up day (ShanxiaH rule:
+        # max 1 regular dip + 1 deep dip per round; today sealing a limit-up resets the round to 0).
+        last_hit = max(hit_set) if hit_set else None
+        last_day = bars[-1][0]
+        if last_hit != last_day:
+            start_idx = max(1, total - 10)
+            for idx in range(start_idx, total):
+                day, _, close_i, _, bar_low, _ = bars[idx]
+                if last_hit and day <= last_hit:
                     continue
-                ma5 = fmean(b[2] for b in bars[max(0, idx - 4):idx + 1])
-                prev_close = bars[idx - 1][2]
-                if bar_low <= ma5 * 1.01 or (prev_close > 0 and bar_low <= prev_close * 0.97):
-                    dip_count += 1
+                if day in hit_set:
+                    continue
+                pc = bars[idx - 1][2]
+                # Match ShanxiaH exact dip trigger levels: <= -7% deep dip, <= -2% regular dip.
+                if pc > 0 and bar_low <= pc * 0.93:
+                    deep_dips += 1
+                elif pc > 0 and bar_low <= pc * 0.98:
+                    regular_dips += 1
+            dip_count = regular_dips + deep_dips
+
+        # Consecutive weak days ending today ("996" lifecycle: 1 weak day allowed, >=2 eliminate)
+        for idx in range(total - 1, 0, -1):
+            day, op_i, cl_i, hi_i, lo_i, _ = bars[idx]
+            pc = bars[idx - 1][2]
+            if day in hit_set:
+                break
+            is_weak = pc > 0 and cl_i < pc and (cl_i <= pc * 0.98 or cl_i < op_i)
+            if is_weak:
+                weak_streak += 1
+            else:
+                break
+
+        # Limit-down & one-word limit-down rebound detection (备选套利模板: 一字跌停翘板)
+        def _is_ld(idx):
+            if idx < 1:
+                return False, False
+            _, _, cl_i, hi_i, lo_i, _ = bars[idx]
+            pc = bars[idx - 1][2]
+            tol = max(0.02, pc * 0.005)
+            ld = pc > 0 and cl_i <= pc * 0.906 and abs(cl_i - lo_i) <= tol
+            one_word = ld and abs(hi_i - lo_i) <= tol
+            return ld, one_word
+
+        is_limit_down, _ = _is_ld(total - 1)
+        for idx in range(total - 1, 0, -1):
+            ld, ow = _is_ld(idx)
+            if ld:
+                down_streak += 1
+                if ow:
+                    one_word_down_streak += 1
+            else:
+                break
+        if total >= 4:
+            prev_ld_count = 0
+            prev_ow_count = 0
+            for idx in range(total - 2, max(0, total - 6), -1):
+                ld, ow = _is_ld(idx)
+                if ld:
+                    prev_ld_count += 1
+                    if ow:
+                        prev_ow_count += 1
+                else:
+                    break
+            today_pc = bars[-2][2]
+            today_low = bars[-1][4]
+            today_high = bars[-1][3]
+            today_close = bars[-1][2]
+            if prev_ld_count >= 2 and prev_ow_count >= 1 and today_pc > 0 and today_low <= today_pc * 0.91:
+                if today_close > today_low * 1.01 or today_high > today_low * 1.03:
+                    unsealed_limit_down = True
+
     gain10d = round((closes[-1] / closes[-11] - 1) * 100, 2) if len(closes) >= 11 and closes[-11] > 0 else None
     gain20d = round((closes[-1] / closes[-21] - 1) * 100, 2) if len(closes) >= 21 and closes[-21] > 0 else None
+    gain30d = round((all_closes[-1] / all_closes[-31] - 1) * 100, 2) if len(all_closes) >= 31 and all_closes[-31] > 0 else None
     # Next trading session (T+1) 10-day rolling +100% trigger uses closes[-10] as base.
     trigger10d = round(closes[-10] * 2.0, 2) if len(closes) >= 10 and closes[-10] > 0 else None
     headroom10d = round((trigger10d / closes[-1] - 1) * 100, 1) if trigger10d and closes[-1] > 0 else None
     boards_left10d = (max(0, int(math.log(trigger10d / closes[-1], 1.10)))
                       if trigger10d and trigger10d > closes[-1] > 0 else (0 if trigger10d else None))
-    return dict(price=closes[-1], low=low, trend=trend, signals=signals,
+    # Next trading session (T+1) 30-day rolling +200% trigger uses all_closes[-30] as base.
+    trigger30d = round(all_closes[-30] * 3.0, 2) if len(all_closes) >= 30 and all_closes[-30] > 0 else None
+    headroom30d = round((trigger30d / all_closes[-1] - 1) * 100, 1) if trigger30d and all_closes[-1] > 0 else None
+    boards_left30d = (max(0, int(math.log(trigger30d / all_closes[-1], 1.10)))
+                      if trigger30d and trigger30d > all_closes[-1] > 0 else (0 if trigger30d else None))
+    return dict(price=closes[-1], prevClose=prev_close, open=bar_open, high=bar_high, low=low,
+                trend=trend, signals=signals,
                 averages=[round(v, 3) for v in now.values()],
                 change=round((closes[-1] / closes[-2] - 1) * 100, 2),
                 recentHigh=recent_high, stabilizeLow=stabilize_low, stabilizeDate=stabilize_date,
-                gain10d=gain10d, gain20d=gain20d,
+                gain10d=gain10d, gain20d=gain20d, gain30d=gain30d,
                 trigger10d=trigger10d, headroom10d=headroom10d, boardsLeft10d=boards_left10d,
-                recentDips=dip_count)
+                trigger30d=trigger30d, headroom30d=headroom30d, boardsLeft30d=boards_left30d,
+                recentDips=dip_count, regularDips=regular_dips, deepDips=deep_dips,
+                weakStreak=weak_streak, isLimitDown=is_limit_down,
+                downStreak=down_streak, oneWordDownStreak=one_word_down_streak,
+                unsealedLimitDown=unsealed_limit_down)
 
 
 def get_pool(day, current):
@@ -203,6 +286,7 @@ def build(now):
         rank, code = item[0], item[1]
         heat = item[2] if len(item) >= 3 else None
         pop_tag = item[3] if len(item) >= 4 else ''
+        concepts = item[4] if len(item) >= 5 else []
         heat_ratio = None
         if heat and heat > 0:
             if rank == 1 and second_heat and second_heat > 0:
@@ -210,21 +294,24 @@ def build(now):
             elif rank > 1 and top_heat and top_heat > 0:
                 heat_ratio = round(heat / top_heat, 2)
         pop_days, pop_trail = hot_streak(code, hot_days, 50)
-        row = dict(rank=rank, code=code, heat=heat, heatRatio=heat_ratio, popularityTag=pop_tag or None,
+        row = dict(rank=rank, code=code, heat=heat, heatRatio=heat_ratio,
+                   popularityTag=pop_tag or None, concepts=concepts,
                    popDays=pop_days, popTrail=pop_trail,
                    hits=hits.get(code, []), leaders=leaders.get(code, []),
                    institution=buys.get(code), flow=None, flowSource=None)
         if not eligible(code, 'A'):
             return dict(row, excluded=True)
         try:
-            (name, bars), source = daily(code, dates, after_close=now.time() >= dt.time(15, 5))
+            (name, full_bars), source = daily(code, dates, after_close=now.time() >= dt.time(15, 5), return_extra=True)
         except ValueError:
             return dict(row, missing=True)
         if not eligible(code, name):
             return dict(row, name=name, excluded=True)
+        bars = full_bars[-21:]
         closes = [b[2] for b in bars]
+        extra_closes = [b[2] for b in full_bars]
         low = bars[-1][4]
-        row.update(name=name, source=source, **technicals(closes, low, bars, row['hits']))
+        row.update(name=name, source=source, **technicals(closes, low, bars, row['hits'], extra_closes=extra_closes))
         row['sealed'] = dates[-1] in row['hits']
         if len(row['hits']) >= 2:
             try:

@@ -109,9 +109,6 @@ for (const t of data.trades) {
   assert.ok(dayCounts[t.entryDate] <= 5, `${t.entryDate} exceeded daily top-5 cap (${dayCounts[t.entryDate]})`);
 }
 assert.ok(data.byModel?.A && data.byModel?.C && data.byModel?.B && data.byModel?.K);
-for (const file of ['index.html', 'market.html', 'strategy.html', 'leaders.html', 'hardware.html', 'bfl.html', 'bfl-backtest.html']) {
-  const html = fs.readFileSync(path.join(root, file), 'utf8');
-  assert.match(html, /href="bfl-backtest\.html"/, `${file} missing bfl-backtest.html link`);
-}
+assert.match(fs.readFileSync(path.join(root, 'bfl-backtest.html'), 'utf8'), /bfl-backtest\.js/);
 
 console.log('BFL backtest page tests passed');

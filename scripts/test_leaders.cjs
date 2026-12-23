@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, stopMetrics, leaderPriority, DEFAULT_RISK} = require('../leaders.js');
+const {screenLeaders, positionPlan, allocatePositions, marketRegime, evaluateDiscipline, stopMetrics, leaderPriority, shanxiaLevels, buildShanxiaPlan, classifyShanxiaBoard, DEFAULT_RISK} = require('../leaders.js');
 const options = {rank: 20, hits: 3, leader: 2, ma: 0, flow: 5e7, mode: 'either'};
 const base = {rank: 1, hits: [1,2,3], leaders: [{rank: 2}], signals: [{ma: 10}],
   trend: true, flow: 5e7, institution: null};
@@ -190,6 +190,57 @@ for (const patch of [{missing:true}, {excluded:true}, {trend:false},
   assert.equal(optRes.selected[0].rank, 35);
   assert.ok(optRes.selected[0].stopCheck.best.pct <= 5);
   assert.ok(leaderPriority(ma20Row) > leaderPriority({...ma20Row, popularityTag: '', popDays: 1, rank: 45}));
+
+  // ShanxiaH 57-note pure popularity system checks
+  const lv = shanxiaLevels(10.0);
+  assert.equal(lv.dipRegularLow, 9.7);
+  assert.equal(lv.dipRegularHigh, 9.8);
+  assert.equal(lv.dipDeepLow, 9.2);
+  assert.equal(lv.dipDeepHigh, 9.3);
+  assert.equal(lv.midAirLow, 10.6);
+  assert.equal(lv.midAirHigh, 10.9);
+  assert.equal(lv.boardBreakExit, 10.7);
+  assert.equal(lv.killStop, 9.4);
+  assert.equal(lv.limitUp, 11.0);
+
+  const sxRows = [
+    {rank: 1, code: '000158', name: '核心一', price: 10.0, change: 0.5, low: 9.8, hits: ['2026-12-20'], popDays: 8, trend: false, signals: [], flow: null, leaders: [], recentDips: 1, weakStreak: 0, headroom10d: 120},
+    {rank: 2, code: '002242', name: '过渡二', price: 12.0, change: 10.0, low: 11.0, hits: ['2026-12-23'], popDays: 8, sealed: true, trend: false, signals: [], flow: null, leaders: [], recentDips: 0, weakStreak: 0, headroom10d: 90},
+    {rank: 3, code: '002086', name: '跟风三', price: 8.0, change: 7.5, low: 7.4, hits: ['2026-12-22'], popDays: 6, trend: false, signals: [], flow: null, leaders: [], recentDips: 1, weakStreak: 0, headroom10d: 80},
+    {rank: 4, code: '002467', name: '连弱四', price: 9.0, change: -8.8, low: 8.9, hits: ['2026-12-17'], popDays: 7, trend: false, signals: [], flow: null, leaders: [], recentDips: 2, weakStreak: 2, headroom10d: 60},
+    {rank: 15, code: '000999', name: '翘板样本', price: 7.8, change: -3.7, low: 7.29, hits: [], popDays: 3, unsealedLimitDown: true, trend: false, signals: [], flow: null, leaders: [], recentDips: 0, weakStreak: 3, headroom10d: 100},
+  ];
+  const sxBoard = classifyShanxiaBoard(sxRows, 'shanxia');
+  assert.equal(sxBoard.emptyMode, false);
+  assert.equal(sxBoard.primary.length, 1);
+  assert.equal(sxBoard.primary[0].row.code, '000158');
+  assert.equal(sxBoard.transition.length, 1);
+  assert.equal(sxBoard.transition[0].row.code, '002242');
+  assert.equal(sxBoard.rebound.length, 1);
+  assert.equal(sxBoard.rebound[0].row.code, '000999');
+  assert.equal(sxBoard.avoid.length, 2);
+  assert.match(sxBoard.avoid[0].avoidTag, /半空/);
+  assert.match(sxBoard.avoid[1].avoidTag, /走弱/);
+
+  // Blocked #1 triggers emptyMode (鸡肋期空仓等待)
+  const blockedTop = classifyShanxiaBoard([{...sxRows[0], weakStreak: 2}, sxRows[1]], 'shanxia');
+  assert.equal(blockedTop.emptyMode, true);
+  assert.match(blockedTop.avoid[0].whenDip, /严禁低吸/);
+
+  // ShanxiaH screenLeaders keeps #1 even without MA trend or flow
+  const sxScreen = screenLeaders(sxRows, {strategyMode: 'shanxia', rank: 10, minPopDays: 3});
+  assert.deepEqual(sxScreen.selected.map(r => r.rank), [1, 2]);
+
+  // 3rd dip lockout & safe vs shanxia position modes
+  const dip3Plan = buildShanxiaPlan({...sxRows[0], recentDips: 3}, 'safe', DEFAULT_RISK);
+  assert.equal(dip3Plan.verdictCode, 'blocked');
+  assert.match(dip3Plan.whenDip, /模式外/);
+  assert.equal(dip3Plan.positionAdvice.mode, 'safe');
+
+  // 30d +200% abnormal-move trigger
+  const reg30 = evaluateDiscipline({...sxRows[0], gain30d: 205.0, headroom30d: -1.5, boardsLeft30d: 0});
+  assert.equal(reg30.regulation.level, 'danger');
+  assert.match(reg30.regulation.label, /30 日/);
 
   const ma20Plan = positionPlan(ma20Row, {...DEFAULT_RISK, stopBasis: 'ma20', targetMode: '2'});
   assert.equal(ma20Plan.stopKey, 'ma20');

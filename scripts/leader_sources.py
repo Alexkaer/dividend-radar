@@ -68,6 +68,21 @@ def popularity(limit=50):
                                    marketType='', pageNo=1, pageSize=100))
         return validate((int(r['rk']), r['sc'][-6:], None, '') for r in result['data'])
 
+    def ths_dq():
+        result = request('https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock',
+                         params=dict(stock_type='a', type='day', list_type='normal'))
+        rows = []
+        for r in result['data']['stock_list']:
+            try:
+                heat = float(r.get('rate')) if r.get('rate') not in (None, '') else None
+            except (TypeError, ValueError):
+                heat = None
+            tag_obj = r.get('tag') or {}
+            tag = tag_obj.get('popularity_tag') or ''
+            concepts = [str(c) for c in (tag_obj.get('concept_tag') or []) if c]
+            rows.append((int(r['order']), str(r['code']).zfill(6), heat, str(tag), concepts))
+        return validate(rows)
+
     def ths():
         result = request('https://eq.10jqka.com.cn/open/api/hot_list/v1/hot_stock/a/day/data.txt')
         rows = []
@@ -76,14 +91,16 @@ def popularity(limit=50):
                 heat = float(r.get('rate')) if r.get('rate') not in (None, '') else None
             except (TypeError, ValueError):
                 heat = None
-            tag = (r.get('tag') or {}).get('popularity_tag') or ''
-            rows.append((int(r['order']), str(r['code']).zfill(6), heat, str(tag)))
+            tag_obj = r.get('tag') or {}
+            tag = tag_obj.get('popularity_tag') or ''
+            concepts = [str(c) for c in (tag_obj.get('concept_tag') or []) if c]
+            rows.append((int(r['order']), str(r['code']).zfill(6), heat, str(tag), concepts))
         return validate(rows)
 
-    return first('人气', (THS, ths), (EM, east))
+    return first('人气', (THS, ths_dq), (THS, ths), (EM, east))
 
 
-def daily(code=None, dates=None, today=None, *, after_close=False):
+def daily(code=None, dates=None, today=None, *, after_close=False, return_extra=False):
     """Use an index calendar. Require 21 consecutive, tradable, adjusted stock bars."""
     ticker = symbol(code) if code else 'sh000001'
 
@@ -95,10 +112,11 @@ def daily(code=None, dates=None, today=None, *, after_close=False):
             require(0 <= (today - days[-1]).days <= 10 and
                     (days[-1] == today or today.weekday() >= 5), '交易日历滞后')
             return [d.isoformat() for d in days[-21:]]
-        bars = bars[-21:]
-        require(name and [r[0] for r in bars] == dates, '个股缺失交易日')
+        tail = bars[-21:]
+        require(name and [r[0] for r in tail] == dates, '个股缺失交易日')
+        source_bars = bars if return_extra else tail
         normalized = []
-        for row in bars:
+        for row in source_bars:
             if len(row) >= 6:
                 day, op, close, high, low, volume = row[:6]
                 require(0 < low <= min(op, close) and max(op, close) <= high and volume > 0 and
