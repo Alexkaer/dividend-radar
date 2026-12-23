@@ -1,0 +1,34 @@
+name: Hourly hot boards recorder
+on:
+  schedule:
+    # Beijing time 09:30, 10:30, 11:30, 13:30, 14:30, 15:30, 18:30, 21:30 (Mon-Fri)
+    - cron: '30 1,2,3,5,6,7,10,13 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hot-boards-recorder
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Record THS (1h / 24h / skyrocket) and Eastmoney popularity boards
+        run: python scripts/update_hot_boards.py
+      - name: Commit updated hot boards ledger
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/hot-boards.json data/hot-history.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'data: record hourly hot boards snapshot'
+            git pull --rebase origin main
+            git push origin main
+          fi

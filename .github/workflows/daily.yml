@@ -39,6 +39,7 @@ jobs:
           python scripts/test_market.py
           python scripts/test_leaders.py
           python scripts/test_bfl_backtest.py
+          python scripts/test_hot_boards.py
           node scripts/test_leaders.cjs
       - name: Validate browser scripts
         run: |
@@ -59,10 +60,12 @@ jobs:
           node --check strategy-ranking.js
           node --check bfl.js
           node --check bfl-backtest.js
+          node --check hot.js
           node scripts/test_strategy_ranking.cjs
           node scripts/test_strategy_live.cjs
           node scripts/test_bfl.cjs
           node scripts/test_bfl_backtest.cjs
+          node scripts/test_hot_boards.cjs
           python scripts/test_strategy.py
           node scripts/test_strategy_crypto.cjs
       - name: Refresh complete market data
@@ -152,7 +155,8 @@ jobs:
           cp index.html style.css app.js share.js live-data.js market.html market.css market.js hardware.html hardware.css hardware.js hardware-metrics.js visitor-count.js dialog-dismiss.js _site/
           cp leaders.html leaders.css leaders.js _site/
           cp bfl.html bfl.css bfl.js bfl-backtest.html bfl-backtest.css bfl-backtest.js _site/
-          cp data/leaders.json data/hot-history.json data/bfl-backtest.json _site/data/
+          cp hot.html hot.css hot.js _site/
+          cp data/leaders.json data/hot-history.json data/hot-boards.json data/bfl-backtest.json _site/data/
           cp strategy.html strategy.css strategy.js strategy-live.js strategy-ranking.js _site/
           cp data/stocks.json data/market.json data/hardware.json data/hardware-universe.json _site/data/
           if [ -f data/strategies.json ]; then cp data/strategies.json _site/data/; fi

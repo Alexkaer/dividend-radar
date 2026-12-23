@@ -13,13 +13,14 @@ assert.equal(screen({...row,f124:row.f124-86400},1).length,0);
 assert.throws(()=>market.breadth([], 'test'));
 assert.equal(market.sentiment({advanceShare:.5},{up:null,down:2},[]).score,null);
 assert.throws(()=>market.validateIndices([],day));
-for (const page of ['index','leaders','market','strategy','hardware','bfl','bfl-backtest']) {
+for (const page of ['index','leaders','market','strategy','hardware','bfl','bfl-backtest','hot']) {
   const html = fs.readFileSync(path.join(__dirname,'..',page+'.html'),'utf8');
   const nav = html.split('<aside>')[1].split('</aside>')[0];
   assert.doesNotMatch(nav,/我的观察|硬件AI科技/);
   assert.match(nav,/大盘概览/);
   assert.match(nav,/84宝丰隆低吸/);
   assert.match(nav,/策略数据回测/);
-  assert.equal(nav.match(/class="nav/g).length,6);
+  assert.match(nav,/人气榜单/);
+  assert.equal(nav.match(/class="nav/g).length,7);
 }
 console.log('Live market and dividend tests passed');
