@@ -267,6 +267,11 @@ function makeHistory() {
     assert.equal(live.mechLowMatch(below), null);
   }
 
+  // Reject if MA10 <= MA20 on any of the last 5 sessions
+  const badMa = bars.map(b => ({...b}));
+  for (let i = 16; i < 26; i++) badMa[i].close = 18.0;
+  assert.equal(live.mechLowMatch(badMa), null);
+
   // Branch 1b: strong M5 trend first pullback to M10 (+/-3%)
   const trend = makeHistory();
   let px = 10;

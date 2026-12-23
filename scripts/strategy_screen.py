@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
 BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10'
-MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v3'
+MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v4'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
@@ -594,8 +594,8 @@ def bfl_pullback_match(bars):
 
 
 def mech_low_match(bars):
-    """机械低吸策略 v3（分两大情况：低吸 / 企稳不破）：
-    通用前提：近20个交易日至少3次真实涨停，不追当日涨停板，收盘严格守住20日均线（破20日线不考虑）。
+    """机械低吸策略 v4（分两大情况：低吸 / 企稳不破）：
+    通用前提：近20个交易日至少3次真实涨停，不追当日涨停板，收盘严格守住20日均线（破20日线不考虑），最近一周（5个交易日）每天满足 MA10 > MA20。
     - 情况一【低吸】：
       1) 大跌回踩M20：近3日或自近5日高点出现大跌回撤后，股价回到20日线上3%内（0% ≤ 偏离 ≤ 3%）；
       2) 趋势首踩M10：此前连续>=5日收盘站在5日线以上且未回踩10日线的趋势股（M10>M20且向上），首次回踩10日线附近（±3%）且不破M20。
@@ -623,6 +623,12 @@ def mech_low_match(bars):
     m20 = sum(closes[-20:]) / 20
     if not (c > 0 and m5 > 0 and m10 > 0 and m20 > 0):
         return None
+    # 最近一周（5个交易日）每天必须满足 MA10 > MA20
+    for idx in range(len(bars) - 5, len(bars)):
+        m10_i = sum(closes[idx - 9:idx + 1]) / 10
+        m20_i = sum(closes[idx - 19:idx + 1]) / 20
+        if not (m10_i > m20_i):
+            return None
 
     gap5 = (c - m5) / m5 * 100
     gap10 = (c - m10) / m10 * 100
@@ -918,7 +924,7 @@ def evaluate(bars):
             recommendedPosition=mech['recommendedPosition'],
             action=mech['action'],
             ruleVersion=mech['ruleVersion'],
-            confirmation='分两类执行：【低吸】大跌后回到M20上方3%内（破M20不考虑）或趋势首踩M10(±3%)轻仓试错；【企稳不破】守住M20前提下小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
+            confirmation='硬前提：收盘≥M20且近5日每天MA10>MA20。【低吸】大跌后回到M20上方3%内（破M20不考虑）或趋势首踩M10(±3%)轻仓试错；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
             exit='收盘跌破M20或防守位（企稳K低点、缺口下沿）止损；达2:1目标或放量滞涨分批止盈。',
         )
     if len(bars)<35 or last.get('amount',0)<=1e8:

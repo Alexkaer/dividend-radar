@@ -346,6 +346,23 @@ class StrategyTests(unittest.TestCase):
         only_two[-10]['limit'] = 0
         self.assertIsNone(strategy.mech_low_match(only_two))
 
+        # Reject if any of the last 5 trading days had MA10 <= MA20
+        ma_cross = copy.deepcopy(bars)
+        for i in range(-15, -10):
+            ma_cross[i]['close'] = 25.0
+        # Force earlier bars high enough so MA20 >= MA10 around -5..-2 while current close stays >= M20
+        m20_c = sum(b['close'] for b in ma_cross[-20:]) / 20
+        ma_cross[-1]['close'] = round(m20_c * 1.01, 2)
+        m10_5 = sum(b['close'] for b in ma_cross[-14:-4]) / 10
+        m20_5 = sum(b['close'] for b in ma_cross[-24:-4]) / 20
+        if m10_5 <= m20_5:
+            self.assertIsNone(strategy.mech_low_match(ma_cross))
+        else:
+            bad_ma = copy.deepcopy(bars)
+            for i in range(len(bad_ma) - 24, len(bad_ma) - 14):
+                bad_ma[i]['close'] = 18.0
+            self.assertIsNone(strategy.mech_low_match(bad_ma))
+
         # Case 2 (低吸 · 趋势首踩M10): strong uptrend riding above M5 >=5d without touching M10, first pullback to M10 (+/-3%)
         trend = history()
         px = 10.0

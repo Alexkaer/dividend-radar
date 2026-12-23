@@ -3,7 +3,7 @@
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
   const BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10';
-  const MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v3';
+  const MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v4';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'mechLow', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
@@ -363,6 +363,12 @@
     const m10Prev = sum(closes.slice(-11, -1)) / 10;
     const m20 = sum(closes.slice(-20)) / 20;
     if (!(c > 0 && m5 > 0 && m10 > 0 && m20 > 0)) return null;
+    // 最近一周（5个交易日）每天必须满足 MA10 > MA20
+    for (let idx = bars.length - 5; idx < bars.length; idx++) {
+      const m10i = sum(closes.slice(idx - 9, idx + 1)) / 10;
+      const m20i = sum(closes.slice(idx - 19, idx + 1)) / 20;
+      if (!(m10i > m20i)) return null;
+    }
 
     const gap5 = (c - m5) / m5 * 100;
     const gap10 = (c - m10) / m10 * 100;
@@ -679,7 +685,7 @@
         recommendedPosition: mech.recommendedPosition,
         action: mech.action,
         ruleVersion: mech.ruleVersion,
-        confirmation: '分两类执行：【低吸】大跌后回到M20上方3%内（破M20不考虑）或趋势首踩M10(±3%)轻仓试错；【企稳不破】守住M20前提下小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
+        confirmation: '硬前提：收盘≥M20且近5日每天MA10>MA20。【低吸】大跌后回到M20上方3%内（破M20不考虑）或趋势首踩M10(±3%)轻仓试错；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
         exit: '收盘跌破M20或防守位（企稳K低点、缺口下沿）止损；达2:1目标或放量滞涨分批止盈。'
       });
     }
