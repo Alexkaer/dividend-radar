@@ -321,7 +321,7 @@ class StrategyTests(unittest.TestCase):
         for i, b in enumerate(bars):
             px = round(10.0 + i * 0.05, 2)
             b.update(open=px, high=px + 0.1, low=px - 0.1, close=px, change=0.5, limit=0)
-        bars[-10]['limit'] = bars[-9]['limit'] = bars[-8]['limit'] = 1
+        bars[-10]['limit'] = bars[-9]['limit'] = bars[-5]['limit'] = 1
         m20_base = sum(b['close'] for b in bars[-20:-1]) / 19
         # Simulate big drop (-4.5%) landing at +1.0% above M20 (within 0% to +3%) -> passes 低吸
         bars[-2].update(close=round(m20_base * 1.06, 2), high=round(m20_base * 1.07, 2), open=round(m20_base * 1.05, 2), low=round(m20_base * 1.04, 2))
@@ -372,7 +372,7 @@ class StrategyTests(unittest.TestCase):
             elif i < 39:
                 px = round(px * 1.035, 2)
             b.update(open=round(px * 0.995, 2), high=round(px * 1.03, 2), low=round(px * 0.99, 2), close=px, change=3.5, limit=0)
-        trend[-12]['limit'] = trend[-10]['limit'] = trend[-8]['limit'] = 1
+        trend[-12]['limit'] = trend[-10]['limit'] = trend[-5]['limit'] = 1
         m10_est = sum(b['close'] for b in trend[-10:-1]) / 9
         dip_px = round(m10_est * 0.985, 2)
         trend[-1].update(open=round(dip_px * 1.02, 2), high=round(dip_px * 1.03, 2), low=round(dip_px * 0.99, 2), close=dip_px, change=-4.0)
@@ -399,23 +399,42 @@ class StrategyTests(unittest.TestCase):
         self.assertIn('重心上移(高低点抬高)', s_item['stabilizeTags'])
         self.assertIn('长下影线回踩', s_item['stabilizeTags'])
 
-        # Case 4 (企稳不破 · 回踩向上跳空缺口不破)
+        # Case 4 (企稳不破 · 回踩向上跳空缺口不破 — 首次命中；重复回踩被拒；再次涨停后重置)
         gap_bars = history()
         for i, b in enumerate(gap_bars):
             px = round(10.0 + i * 0.05, 2)
             b.update(open=px, high=px + 0.08, low=px - 0.08, close=px, change=0.5, limit=0)
-        gap_bars[-10]['limit'] = gap_bars[-9]['limit'] = gap_bars[-8]['limit'] = 1
-        # Form an unfilled upward gap at [-5] (prev high=11.8, gap low=12.2)
-        gap_bars[-6].update(open=11.6, high=11.8, low=11.5, close=11.75)
-        gap_bars[-5].update(open=12.3, high=12.8, low=12.2, close=12.7, change=8.0)
-        gap_bars[-4].update(open=12.7, high=13.0, low=12.5, close=12.8, change=0.8)
-        gap_bars[-3].update(open=12.8, high=12.9, low=12.4, close=12.5, change=-2.3)
-        gap_bars[-2].update(open=12.5, high=12.6, low=12.25, close=12.35, change=-1.2)
-        gap_bars[-1].update(open=12.3, high=12.4, low=12.05, close=12.15, change=-1.6)
+        gap_bars[-10]['limit'] = gap_bars[-9]['limit'] = 1
+        # Gap-up limit-up at [-5] (prev high=11.8, gap low=12.2); stay above gap until [-1] without triggering prior stabilization
+        gap_bars[-6].update(open=11.65, high=11.8, low=11.6, close=11.75)
+        gap_bars[-5].update(open=12.3, high=12.8, low=12.2, close=12.7, change=8.0, limit=1)
+        gap_bars[-4].update(open=12.7, high=12.78, low=12.5, close=12.75, change=0.4)
+        gap_bars[-3].update(open=12.75, high=12.8, low=12.5, close=12.65, change=-0.8)
+        gap_bars[-2].update(open=12.65, high=12.75, low=12.5, close=12.6, change=-0.4)
+        gap_bars[-1].update(open=12.55, high=12.6, low=12.05, close=12.15, change=-3.5)
         g_item = strategy.mech_low_match(gap_bars)
         self.assertIsNotNone(g_item)
+        self.assertEqual(g_item['daysSinceLimit'], 4)
+        self.assertEqual(g_item['pullbackWindow'], '黄金3-5天')
         self.assertIn('企稳不破', g_item['categories'])
         self.assertTrue(any('回踩缺口' in t for t in g_item['stabilizeTags']))
+
+        # Reject if > 5 trading days since latest limit-up (popularity faded)
+        stale_lu = copy.deepcopy(gap_bars)
+        stale_lu[-5]['limit'] = 0
+        stale_lu[-7]['limit'] = 1  # 6 days ago
+        self.assertIsNone(strategy.mech_low_match(stale_lu))
+
+        # 2nd gap pullback without a new limit-up must be rejected
+        gap_repeat = copy.deepcopy(gap_bars)
+        gap_repeat.append(dict(date='2026-10-16', open=12.2, high=12.3, low=12.0, close=12.1, volume=1000, change=-0.4, limit=0))
+        self.assertIsNone(strategy.mech_low_match(gap_repeat))
+
+        # A new limit-up resets the round so the next pullback qualifies again
+        gap_reset = copy.deepcopy(gap_bars)
+        gap_reset.append(dict(date='2026-10-16', open=12.2, high=13.37, low=12.2, close=13.37, volume=1500, change=10.0, limit=1))
+        gap_reset.append(dict(date='2026-10-19', open=13.2, high=13.3, low=12.05, close=12.2, volume=1200, change=-8.75, limit=0))
+        self.assertIsNotNone(strategy.mech_low_match(gap_reset))
 
     def test_delayed_close_skips_when_latest_session_already_closed(self):
         # Saturday morning run for Friday's close should not fail when Friday close is already present.

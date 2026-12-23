@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
 BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10'
-MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v4'
+MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v6'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
@@ -593,60 +593,39 @@ def bfl_pullback_match(bars):
     )
 
 
-def mech_low_match(bars):
-    """机械低吸策略 v4（分两大情况：低吸 / 企稳不破）：
-    通用前提：近20个交易日至少3次真实涨停，不追当日涨停板，收盘严格守住20日均线（破20日线不考虑），最近一周（5个交易日）每天满足 MA10 > MA20。
-    - 情况一【低吸】：
-      1) 大跌回踩M20：近3日或自近5日高点出现大跌回撤后，股价回到20日线上3%内（0% ≤ 偏离 ≤ 3%）；
-      2) 趋势首踩M10：此前连续>=5日收盘站在5日线以上且未回踩10日线的趋势股（M10>M20且向上），首次回踩10日线附近（±3%）且不破M20。
-    - 情况二【企稳不破】（收盘严格≥M20）：
-      1) 企稳小阳站上M5：回调破M5后收企稳小阳线重新站上5日线（离M5<=5%）；
-      2) 重心上移：回调后连续低点抬高、高点抬高、K线重心上移；
-      3) 长下影线回踩：长下影线回踩M5/M10/M20附近收回；
-      4) 回踩缺口：回踩近15日未封闭的向上跳空缺口且收盘守住缺口下沿不破。"""
-    if len(bars) < 25 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
-        return None
-    recent = bars[-20:]
-    limit_count = sum(b['limit'] == 1 for b in recent)
-    last, prev, prev2 = bars[-1], bars[-2], bars[-3]
-    if limit_count < 3 or last['limit'] == 1:
-        return None
-    latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
-
-    closes = [float(b['close']) for b in bars]
-    c = closes[-1]
+def _mech_signals_at(bars, closes, idx):
+    """Evaluate mechLow pullback (低吸) and stabilization (企稳不破) signals at a single bar index."""
+    if idx < 19:
+        return [], [], None, False, False, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+    last, prev, prev2 = bars[idx], bars[idx - 1], bars[idx - 2]
+    c = closes[idx]
     o, h, l = float(last['open']), float(last['high']), float(last['low'])
-    m5 = sum(closes[-5:]) / 5
-    m5_prev = sum(closes[-6:-1]) / 5
-    m10 = sum(closes[-10:]) / 10
-    m10_prev = sum(closes[-11:-1]) / 10
-    m20 = sum(closes[-20:]) / 20
+    m5 = sum(closes[idx - 4:idx + 1]) / 5
+    m5_prev = sum(closes[idx - 5:idx]) / 5
+    m10 = sum(closes[idx - 9:idx + 1]) / 10
+    m10_prev = sum(closes[idx - 10:idx]) / 10
+    m20 = sum(closes[idx - 19:idx + 1]) / 20
     if not (c > 0 and m5 > 0 and m10 > 0 and m20 > 0):
-        return None
-    # 最近一周（5个交易日）每天必须满足 MA10 > MA20
-    for idx in range(len(bars) - 5, len(bars)):
-        m10_i = sum(closes[idx - 9:idx + 1]) / 10
-        m20_i = sum(closes[idx - 19:idx + 1]) / 20
-        if not (m10_i > m20_i):
-            return None
+        return [], [], None, False, False, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
 
     gap5 = (c - m5) / m5 * 100
     gap10 = (c - m10) / m10 * 100
     gap20 = (c - m20) / m20 * 100
+    if c < m20 - 1e-9:
+        return [], [], None, False, False, 0, 0, m5, m10, m20, gap5, gap10, gap20
 
     # --- 情况一：低吸 ---
     low_dip_tags = []
-    high5 = max(float(b['high']) for b in bars[-6:-1])
+    high5_slice = bars[max(0, idx - 5):idx]
+    high5 = max(float(b['high']) for b in high5_slice) if high5_slice else 0.0
     drawdown_h5 = ((high5 - c) / high5 * 100) if high5 > 0 else 0.0
-    chg3_sum = ((c / closes[-4] - 1) * 100) if len(closes) >= 4 and closes[-4] > 0 else 0.0
+    chg3_sum = ((c / closes[idx - 3] - 1) * 100) if idx >= 3 and closes[idx - 3] > 0 else 0.0
     big_drop = (
         float(last.get('change') or 0) <= -3.5
-        or any(float(b.get('change') or 0) <= -5.0 for b in bars[-3:])
+        or any(float(b.get('change') or 0) <= -5.0 for b in bars[max(0, idx - 2):idx + 1])
         or chg3_sum <= -6.0
         or drawdown_h5 >= 8.0
     )
-    if c < m20 - 1e-9:
-        return None
     hit_m20 = big_drop and (0.0 - 1e-9 <= gap20 <= 3.0 + 1e-9)
     if hit_m20:
         low_dip_tags.append('大跌回踩M20')
@@ -654,22 +633,26 @@ def mech_low_match(bars):
     hit_m10 = False
     above_m5_streak = 0
     dip_len = 0
-    if abs(gap10) <= 3.0 + 1e-9 and m10 > m20 and m10 >= m10_prev and c >= m20 - 1e-9:
-        n = len(bars)
-        ma5_arr = [sum(closes[i - 4:i + 1]) / 5 if i >= 4 else None for i in range(n)]
-        ma10_arr = [sum(closes[i - 9:i + 1]) / 10 if i >= 9 else None for i in range(n)]
-        dip_start = n - 1
-        while dip_start > 10 and (n - dip_start) < 3:
+    pulled_to_m10 = float(last.get('change') or 0) <= -0.5 or c < m5 or l <= m10 * 1.01
+    if pulled_to_m10 and abs(gap10) <= 3.0 + 1e-9 and m10 > m20 and m10 >= m10_prev and c >= m20 - 1e-9:
+        dip_start = idx
+        while dip_start > 10 and (idx - dip_start) < 2:
             prev_i = dip_start - 1
-            if closes[prev_i] < ma5_arr[prev_i]:
+            m5_pi = sum(closes[prev_i - 4:prev_i + 1]) / 5
+            if closes[prev_i] < m5_pi:
                 dip_start = prev_i
             else:
                 break
-        dip_len = n - dip_start
+        dip_len = idx - dip_start + 1
         k = dip_start - 1
-        while k >= 9 and closes[k] >= ma5_arr[k] and float(bars[k]['low']) > ma10_arr[k]:
-            above_m5_streak += 1
-            k -= 1
+        while k >= 9:
+            m5_k = sum(closes[k - 4:k + 1]) / 5
+            m10_k = sum(closes[k - 9:k + 1]) / 10
+            if closes[k] >= m5_k and float(bars[k]['low']) > m10_k:
+                above_m5_streak += 1
+                k -= 1
+            else:
+                break
         if above_m5_streak >= 5 and dip_len <= 3:
             hit_m10 = True
             low_dip_tags.append(f'趋势首踩M10(连站M5 {above_m5_streak}日)')
@@ -677,56 +660,101 @@ def mech_low_match(bars):
     # --- 情况二：企稳不破（收盘严格守住20日线） ---
     stabilize_tags = []
     gap_bottom = None
-    if c >= m20 - 1e-9:
-        def broke_m5(lookback):
-            for i in range(max(4, len(bars) - lookback), len(bars)):
-                mi = sum(closes[i - 4:i + 1]) / 5
-                if float(bars[i]['low']) < mi or closes[i] < mi:
-                    return True
-            return False
 
-        rng = max(h - l, 1e-6)
-        body = abs(c - o)
-        body_pct = body / c * 100
-        lower_shadow = min(o, c) - l
+    def broke_m5(lookback):
+        for i in range(max(4, idx - lookback + 1), idx + 1):
+            mi = sum(closes[i - 4:i + 1]) / 5
+            if float(bars[i]['low']) < mi or closes[i] < mi:
+                return True
+        return False
 
-        # 2a. 企稳小阳站上5日线
-        if (broke_m5(4) and c > o and body_pct <= 5.0 and float(last.get('change') or 0) <= 6.0
-                and c >= m5 - 1e-9 and gap5 <= 5.0 + 1e-9
-                and (float(prev['close']) < m5_prev or l <= m5 * 1.015)):
-            stabilize_tags.append('企稳小阳站上M5')
+    rng = max(h - l, 1e-6)
+    body = abs(c - o)
+    body_pct = body / c * 100
+    lower_shadow = min(o, c) - l
 
-        # 2b. 连续低点抬高、高点抬高、重心上移（当日不收大阴）
-        def center(b):
-            return (float(b['open']) + float(b['close']) + float(b['high']) + float(b['low'])) / 4
+    # 2a. 企稳小阳站上5日线
+    if (broke_m5(4) and c > o and body_pct <= 5.0 and float(last.get('change') or 0) <= 6.0
+            and c >= m5 - 1e-9 and gap5 <= 5.0 + 1e-9
+            and (float(prev['close']) < m5_prev or l <= m5 * 1.015)):
+        stabilize_tags.append('企稳小阳站上M5')
 
-        if (l > float(prev['low']) and float(prev['low']) >= float(prev2['low'])
-                and h > float(prev['high'])
-                and center(last) > center(prev) > center(prev2)
-                and (c >= o or float(last.get('change') or 0) >= -1.5)
-                and broke_m5(6)
-                and min(abs(gap5), abs(gap10), abs(gap20)) <= 6.0):
-            stabilize_tags.append('重心上移(高低点抬高)')
+    # 2b. 连续低点抬高、高点抬高、重心上移（当日不收大阴）
+    def center(b):
+        return (float(b['open']) + float(b['close']) + float(b['high']) + float(b['low'])) / 4
 
-        # 2c. 长下影线回踩均线
-        if (lower_shadow >= max(body * 1.5, c * 0.015) and (lower_shadow / rng) >= 0.45
-                and (l <= m5 * 1.015 or l <= m10 * 1.02 or l <= m20 * 1.03)):
-            stabilize_tags.append('长下影线回踩')
+    if (l > float(prev['low']) and float(prev['low']) >= float(prev2['low'])
+            and h > float(prev['high'])
+            and center(last) > center(prev) > center(prev2)
+            and (c >= o or float(last.get('change') or 0) >= -1.5)
+            and broke_m5(6)
+            and min(abs(gap5), abs(gap10), abs(gap20)) <= 6.0):
+        stabilize_tags.append('重心上移(高低点抬高)')
 
-        # 2d. 回踩向上跳空缺口不破（缺口至少2日前形成且此前未封闭，今日回踩缺口附近并守住下沿）
-        for g in range(len(bars) - 3, max(1, len(bars) - 16), -1):
-            g_bot = float(bars[g - 1]['high'])
-            g_top = float(bars[g]['low'])
-            if g_top > g_bot * 1.003:
-                prior_min_close = min(float(b['close']) for b in bars[g:len(bars) - 1])
-                if prior_min_close >= g_bot * 0.995:
-                    if l <= g_top * 1.02 and c >= g_bot * 0.995 and c <= g_top * 1.05:
-                        gap_bottom = g_bot
-                        stabilize_tags.append(f"回踩缺口({bars[g]['date'][5:]})")
-                        break
+    # 2c. 长下影线回踩均线
+    if (lower_shadow >= max(body * 1.5, c * 0.015) and (lower_shadow / rng) >= 0.45
+            and (l <= m5 * 1.015 or l <= m10 * 1.02 or l <= m20 * 1.03)):
+        stabilize_tags.append('长下影线回踩')
 
+    # 2d. 回踩向上跳空缺口不破（缺口至少2日前形成且此前未封闭，今日回踩缺口附近并守住下沿）
+    for g in range(idx - 2, max(1, idx - 15), -1):
+        g_bot = float(bars[g - 1]['high'])
+        g_top = float(bars[g]['low'])
+        if g_top > g_bot * 1.003:
+            prior_min_close = min(float(b['close']) for b in bars[g:idx])
+            if prior_min_close >= g_bot * 0.995:
+                if l <= g_top * 1.02 and c >= g_bot * 0.995 and c <= g_top * 1.05:
+                    gap_bottom = g_bot
+                    stabilize_tags.append(f"回踩缺口({bars[g]['date'][5:]})")
+                    break
+
+    return low_dip_tags, stabilize_tags, gap_bottom, hit_m20, hit_m10, above_m5_streak, dip_len, m5, m10, m20, gap5, gap10, gap20
+
+
+def mech_low_match(bars):
+    """机械低吸策略 v6（分两大情况：低吸 / 企稳不破）：
+    通用前提：近20个交易日至少3次真实涨停，不追当日涨停板，收盘严格守住20日均线（破20日线不考虑），
+    最近一周（5个交易日）每天满足 MA10 > MA20，距最近一次涨停回调不超过5个交易日（3-5天最佳），
+    且回踩或企稳必须是最近一次涨停之后的首次（再次涨停则重置）。"""
+    if len(bars) < 25 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
+        return None
+    recent = bars[-20:]
+    limit_count = sum(b['limit'] == 1 for b in recent)
+    last = bars[-1]
+    if limit_count < 3 or last['limit'] == 1:
+        return None
+    latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
+    days_since_limit = (len(bars) - 1) - latest_limit_idx
+    if days_since_limit < 1 or days_since_limit > 5:
+        return None
+
+    closes = [float(b['close']) for b in bars]
+    c = closes[-1]
+    l = float(last['low'])
+    # 最近一周（5个交易日）每天必须满足 MA10 > MA20
+    for idx in range(len(bars) - 5, len(bars)):
+        m10_i = sum(closes[idx - 9:idx + 1]) / 10
+        m20_i = sum(closes[idx - 19:idx + 1]) / 20
+        if not (m10_i > m20_i):
+            return None
+
+    (low_dip_tags, stabilize_tags, gap_bottom, hit_m20, hit_m10,
+     above_m5_streak, dip_len, m5, m10, m20, gap5, gap10, gap20) = _mech_signals_at(bars, closes, len(bars) - 1)
     if not (low_dip_tags or stabilize_tags):
         return None
+
+    # 涨停之后的首次回踩或首次企稳（再次涨停则重置，自 latest_limit_idx + 1 起算）
+    for prior_idx in range(max(19, latest_limit_idx + 1), len(bars) - 1):
+        p_low, p_stab = _mech_signals_at(bars, closes, prior_idx)[:2]
+        if p_low and low_dip_tags:
+            low_dip_tags = []
+            hit_m20 = False
+            hit_m10 = False
+        if p_stab and stabilize_tags:
+            stabilize_tags = []
+            gap_bottom = None
+        if not (low_dip_tags or stabilize_tags):
+            return None
 
     categories = []
     if low_dip_tags:
@@ -785,6 +813,8 @@ def mech_low_match(bars):
     return dict(
         event=bars[latest_limit_idx],
         limitCount20=limit_count,
+        daysSinceLimit=days_since_limit,
+        pullbackWindow='黄金3-5天' if days_since_limit >= 3 else f'刚断板{days_since_limit}天',
         categories=categories,
         lowDipTags=low_dip_tags,
         stabilizeTags=stabilize_tags,
@@ -897,11 +927,13 @@ def evaluate(bars):
         event = mech['event']
         record('mechLow', event, mech['stopPrice'], mech['entryRange'],
             mech['status'],
-            f"近20日{mech['limitCount20']}次涨停 · 【{'/'.join(mech['categories'])}】{' / '.join(mech['branches'])} · 距M5 {mech['gap5']:+.2f}% / M10 {mech['gap10']:+.2f}% / M20 {mech['gap20']:+.2f}% · 止损距{mech['riskPct']:.2f}%({mech['stopSource']})")
+            f"近20日{mech['limitCount20']}次涨停 · 距涨停第{mech['daysSinceLimit']}天({mech['pullbackWindow']}) · 【{'/'.join(mech['categories'])}】{' / '.join(mech['branches'])} · 距M5 {mech['gap5']:+.2f}% / M10 {mech['gap10']:+.2f}% / M20 {mech['gap20']:+.2f}% · 止损距{mech['riskPct']:.2f}%({mech['stopSource']})")
         found['mechLow'].update(
             signalDate=last['date'],
             latestLimitDate=event['date'],
             limitCount20=mech['limitCount20'],
+            daysSinceLimit=mech['daysSinceLimit'],
+            pullbackWindow=mech['pullbackWindow'],
             categories=mech['categories'],
             lowDipTags=mech['lowDipTags'],
             stabilizeTags=mech['stabilizeTags'],
@@ -924,7 +956,7 @@ def evaluate(bars):
             recommendedPosition=mech['recommendedPosition'],
             action=mech['action'],
             ruleVersion=mech['ruleVersion'],
-            confirmation='硬前提：收盘≥M20且近5日每天MA10>MA20。【低吸】大跌后回到M20上方3%内（破M20不考虑）或趋势首踩M10(±3%)轻仓试错；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
+            confirmation='硬前提：收盘≥M20、近5日每天MA10>MA20、距最近涨停≤5个交易日（3-5天最佳）、且须为首次回踩/企稳（再次涨停重置）。【低吸】M20上方3%内或首踩M10(±3%)；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口。',
             exit='收盘跌破M20或防守位（企稳K低点、缺口下沿）止损；达2:1目标或放量滞涨分批止盈。',
         )
     if len(bars)<35 or last.get('amount',0)<=1e8:

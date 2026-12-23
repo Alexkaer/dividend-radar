@@ -249,7 +249,7 @@ function makeHistory() {
     const px = Number((10 + i * 0.05).toFixed(2));
     Object.assign(b, {open: px, high: px + 0.1, low: px - 0.1, close: px, change: 0.5, limit: 0});
   });
-  bars[30].limit = bars[31].limit = bars[32].limit = 1;
+  bars[30].limit = bars[31].limit = bars[35].limit = 1;
   const m20Base = bars.slice(-20, -1).reduce((s, b) => s + b.close, 0) / 19;
   Object.assign(bars[38], {open: Number((m20Base * 1.05).toFixed(2)), high: Number((m20Base * 1.07).toFixed(2)), low: Number((m20Base * 1.04).toFixed(2)), close: Number((m20Base * 1.06).toFixed(2))});
   Object.assign(bars[39], {open: Number((m20Base * 1.05).toFixed(2)), high: Number((m20Base * 1.055).toFixed(2)), low: Number((m20Base * 1.005).toFixed(2)), close: Number((m20Base * 1.01).toFixed(2)), change: -4.7});
@@ -267,6 +267,11 @@ function makeHistory() {
     assert.equal(live.mechLowMatch(below), null);
   }
 
+  // Reject if > 5 trading days since latest limit-up (popularity faded)
+  const staleLu = bars.map(b => ({...b}));
+  staleLu[35].limit = 0; staleLu[33].limit = 1;
+  assert.equal(live.mechLowMatch(staleLu), null);
+
   // Reject if MA10 <= MA20 on any of the last 5 sessions
   const badMa = bars.map(b => ({...b}));
   for (let i = 16; i < 26; i++) badMa[i].close = 18.0;
@@ -279,7 +284,7 @@ function makeHistory() {
     px = i < 20 ? Number((10 + i * 0.05).toFixed(2)) : i < 39 ? Number((px * 1.035).toFixed(2)) : px;
     Object.assign(b, {open: Number((px * 0.995).toFixed(2)), high: Number((px * 1.03).toFixed(2)), low: Number((px * 0.99).toFixed(2)), close: px, change: 3.5, limit: 0});
   });
-  trend[28].limit = trend[30].limit = trend[32].limit = 1;
+  trend[28].limit = trend[30].limit = trend[35].limit = 1;
   const m10Est = trend.slice(-10, -1).reduce((s, b) => s + b.close, 0) / 9;
   trend[39].close = Number((m10Est * 0.985).toFixed(2));
   trend[39].change = -4.0;
@@ -289,17 +294,29 @@ function makeHistory() {
   assert.ok(tItem.aboveM5Streak >= 5);
   assert.ok(tItem.lowDipTags.some(s => s.includes('趋势首踩M10')));
 
-  // Branch 2: 企稳不破 (企稳小阳站上M5 + 重心上移 + 长下影线回踩)
+  // Branch 2: 企稳不破 (企稳小阳站上M5 + 重心上移 + 长下影线回踩 — 首次触发；重复触发被拒)
   const stab = bars.map(b => ({...b}));
+  stab[36].high = stab[35].high; // no prior stabilization before the pullback
   Object.assign(stab[37], {open: 11.3, high: 11.4, low: 11.0, close: 11.1, change: -3.0});
-  Object.assign(stab[38], {open: 11.2, high: 11.55, low: 11.12, close: 11.45, change: 3.15});
-  Object.assign(stab[39], {open: 11.65, high: 11.82, low: 11.22, close: 11.75, change: 2.6});
+  Object.assign(stab[38], {open: 11.15, high: 11.55, low: 11.08, close: 11.35, change: 2.25});
+  Object.assign(stab[39], {open: 11.65, high: 11.82, low: 11.22, close: 11.75, change: 3.5});
   const sItem = live.mechLowMatch(stab);
   assert.ok(sItem);
   assert.ok(sItem.categories.includes('企稳不破'));
   assert.ok(sItem.stabilizeTags.includes('企稳小阳站上M5'));
   assert.ok(sItem.stabilizeTags.includes('重心上移(高低点抬高)'));
   assert.ok(sItem.stabilizeTags.includes('长下影线回踩'));
+
+  // 2nd stabilization without a new limit-up must be rejected
+  const stabRepeat = stab.map(b => ({...b}));
+  stabRepeat.push({date: '2026-12-24', open: 11.75, high: 12.0, low: 11.45, close: 11.9, volume: 1000, change: 1.28, limit: 0});
+  assert.equal(live.mechLowMatch(stabRepeat), null);
+
+  // New limit-up resets the round
+  const stabReset = stab.map(b => ({...b}));
+  stabReset.push({date: '2026-12-24', open: 11.8, high: 12.93, low: 11.8, close: 12.93, volume: 1500, change: 10.0, limit: 1});
+  stabReset.push({date: '2026-12-25', open: 12.8, high: 12.85, low: 11.75, close: 11.8, volume: 1200, change: -8.74, limit: 0});
+  assert.ok(live.mechLowMatch(stabReset));
 
   const html = fs.readFileSync(path.join(__dirname, '..', 'strategy.html'), 'utf8');
   assert.match(html, /data-kind="mechLow"/);

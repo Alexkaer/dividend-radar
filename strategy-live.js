@@ -3,7 +3,7 @@
   'use strict';
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
   const BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10';
-  const MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v4';
+  const MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v6';
   const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'mechLow', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
@@ -341,70 +341,55 @@
     };
   }
 
-  function mechLowMatch(bars) {
-    if (bars.length < 25 || bars.slice(-20).some(b => b.limit !== 0 && b.limit !== 1)) return null;
-    const recent = bars.slice(-20);
-    const limitCount = recent.filter(b => b.limit === 1).length;
-    const last = bars[bars.length - 1];
-    const prev = bars[bars.length - 2];
-    const prev2 = bars[bars.length - 3];
-    if (limitCount < 3 || last.limit === 1) return null;
-    let latestLimitIdx = -1;
-    for (let i = bars.length - 20; i < bars.length; i++) {
-      if (bars[i].limit === 1) latestLimitIdx = i;
-    }
-
-    const closes = bars.map(b => Number(b.close));
-    const c = closes[closes.length - 1];
+  function mechSignalsAt(bars, closes, idx) {
+    if (idx < 19) return {lowDipTags: [], stabilizeTags: [], gapBottom: null, hitM20: false, hitM10: false, aboveM5Streak: 0, dipLen: 0};
+    const last = bars[idx], prev = bars[idx - 1], prev2 = bars[idx - 2];
+    const c = closes[idx];
     const o = Number(last.open), h = Number(last.high), l = Number(last.low);
-    const m5 = sum(closes.slice(-5)) / 5;
-    const m5Prev = sum(closes.slice(-6, -1)) / 5;
-    const m10 = sum(closes.slice(-10)) / 10;
-    const m10Prev = sum(closes.slice(-11, -1)) / 10;
-    const m20 = sum(closes.slice(-20)) / 20;
-    if (!(c > 0 && m5 > 0 && m10 > 0 && m20 > 0)) return null;
-    // 最近一周（5个交易日）每天必须满足 MA10 > MA20
-    for (let idx = bars.length - 5; idx < bars.length; idx++) {
-      const m10i = sum(closes.slice(idx - 9, idx + 1)) / 10;
-      const m20i = sum(closes.slice(idx - 19, idx + 1)) / 20;
-      if (!(m10i > m20i)) return null;
+    const m5 = sum(closes.slice(idx - 4, idx + 1)) / 5;
+    const m5Prev = sum(closes.slice(idx - 5, idx)) / 5;
+    const m10 = sum(closes.slice(idx - 9, idx + 1)) / 10;
+    const m10Prev = sum(closes.slice(idx - 10, idx)) / 10;
+    const m20 = sum(closes.slice(idx - 19, idx + 1)) / 20;
+    if (!(c > 0 && m5 > 0 && m10 > 0 && m20 > 0)) {
+      return {lowDipTags: [], stabilizeTags: [], gapBottom: null, hitM20: false, hitM10: false, aboveM5Streak: 0, dipLen: 0};
     }
-
     const gap5 = (c - m5) / m5 * 100;
     const gap10 = (c - m10) / m10 * 100;
     const gap20 = (c - m20) / m20 * 100;
+    if (c < m20 - 1e-9) {
+      return {lowDipTags: [], stabilizeTags: [], gapBottom: null, hitM20: false, hitM10: false, aboveM5Streak: 0, dipLen: 0, m5, m10, m20, gap5, gap10, gap20};
+    }
 
     // --- 情况一：低吸 ---
     const lowDipTags = [];
-    const high5 = Math.max(...bars.slice(-6, -1).map(b => Number(b.high)));
+    const high5Slice = bars.slice(Math.max(0, idx - 5), idx);
+    const high5 = high5Slice.length ? Math.max(...high5Slice.map(b => Number(b.high))) : 0;
     const drawdownH5 = high5 > 0 ? ((high5 - c) / high5) * 100 : 0;
-    const chg3Sum = closes.length >= 4 && closes[closes.length - 4] > 0
-      ? ((c / closes[closes.length - 4]) - 1) * 100 : 0;
+    const chg3Sum = idx >= 3 && closes[idx - 3] > 0 ? ((c / closes[idx - 3]) - 1) * 100 : 0;
     const bigDrop = (Number(last.change) || 0) <= -3.5 ||
-      bars.slice(-3).some(b => (Number(b.change) || 0) <= -5.0) ||
+      bars.slice(Math.max(0, idx - 2), idx + 1).some(b => (Number(b.change) || 0) <= -5.0) ||
       chg3Sum <= -6.0 || drawdownH5 >= 8.0;
-    if (c < m20 - 1e-9) return null;
     const hitM20 = bigDrop && gap20 >= 0.0 - 1e-9 && gap20 <= 3.0 + 1e-9;
     if (hitM20) lowDipTags.push('大跌回踩M20');
 
-    let hitM10 = false;
-    let aboveM5Streak = 0;
-    let dipLen = 0;
-    if (Math.abs(gap10) <= 3.0 + 1e-9 && m10 > m20 && m10 >= m10Prev && c >= m20 - 1e-9) {
-      const n = bars.length;
-      const ma5Arr = closes.map((_, i) => i >= 4 ? sum(closes.slice(i - 4, i + 1)) / 5 : null);
-      const ma10Arr = closes.map((_, i) => i >= 9 ? sum(closes.slice(i - 9, i + 1)) / 10 : null);
-      let dipStart = n - 1;
-      while (dipStart > 10 && (n - dipStart) < 3) {
+    let hitM10 = false, aboveM5Streak = 0, dipLen = 0;
+    const pulledToM10 = (Number(last.change) || 0) <= -0.5 || c < m5 || l <= m10 * 1.01;
+    if (pulledToM10 && Math.abs(gap10) <= 3.0 + 1e-9 && m10 > m20 && m10 >= m10Prev && c >= m20 - 1e-9) {
+      let dipStart = idx;
+      while (dipStart > 10 && (idx - dipStart) < 2) {
         const prevI = dipStart - 1;
-        if (closes[prevI] < ma5Arr[prevI]) dipStart = prevI;
+        const m5Pi = sum(closes.slice(prevI - 4, prevI + 1)) / 5;
+        if (closes[prevI] < m5Pi) dipStart = prevI;
         else break;
       }
-      dipLen = n - dipStart;
+      dipLen = idx - dipStart + 1;
       let k = dipStart - 1;
-      while (k >= 9 && closes[k] >= ma5Arr[k] && Number(bars[k].low) > ma10Arr[k]) {
-        aboveM5Streak++;
-        k--;
+      while (k >= 9) {
+        const m5K = sum(closes.slice(k - 4, k + 1)) / 5;
+        const m10K = sum(closes.slice(k - 9, k + 1)) / 10;
+        if (closes[k] >= m5K && Number(bars[k].low) > m10K) { aboveM5Streak++; k--; }
+        else break;
       }
       if (aboveM5Streak >= 5 && dipLen <= 3) {
         hitM10 = true;
@@ -415,60 +400,88 @@
     // --- 情况二：企稳不破（收盘严格守住20日线） ---
     const stabilizeTags = [];
     let gapBottom = null;
-    if (c >= m20 - 1e-9) {
-      const brokeM5 = lookback => {
-        const start = Math.max(4, bars.length - lookback);
-        for (let i = start; i < bars.length; i++) {
-          const mi = sum(closes.slice(i - 4, i + 1)) / 5;
-          if (Number(bars[i].low) < mi || closes[i] < mi) return true;
-        }
-        return false;
-      };
-
-      const rng = Math.max(h - l, 1e-6);
-      const body = Math.abs(c - o);
-      const bodyPct = (body / c) * 100;
-      const lowerShadow = Math.min(o, c) - l;
-
-      // 2a. 企稳小阳站上5日线
-      if (brokeM5(4) && c > o && bodyPct <= 5.0 && (Number(last.change) || 0) <= 6.0 &&
-        c >= m5 - 1e-9 && gap5 <= 5.0 + 1e-9 && (Number(prev.close) < m5Prev || l <= m5 * 1.015)) {
-        stabilizeTags.push('企稳小阳站上M5');
+    const brokeM5 = lookback => {
+      for (let i = Math.max(4, idx - lookback + 1); i <= idx; i++) {
+        const mi = sum(closes.slice(i - 4, i + 1)) / 5;
+        if (Number(bars[i].low) < mi || closes[i] < mi) return true;
       }
+      return false;
+    };
+    const rng = Math.max(h - l, 1e-6);
+    const body = Math.abs(c - o);
+    const bodyPct = (body / c) * 100;
+    const lowerShadow = Math.min(o, c) - l;
 
-      // 2b. 连续低点抬高、高点抬高、重心上移
-      const center = b => (Number(b.open) + Number(b.close) + Number(b.high) + Number(b.low)) / 4;
-      if (l > Number(prev.low) && Number(prev.low) >= Number(prev2.low) &&
-        h > Number(prev.high) &&
-        center(last) > center(prev) && center(prev) > center(prev2) &&
-        (c >= o || (Number(last.change) || 0) >= -1.5) &&
-        brokeM5(6) && Math.min(Math.abs(gap5), Math.abs(gap10), Math.abs(gap20)) <= 6.0) {
-        stabilizeTags.push('重心上移(高低点抬高)');
-      }
-
-      // 2c. 长下影线回踩均线
-      if (lowerShadow >= Math.max(body * 1.5, c * 0.015) && (lowerShadow / rng) >= 0.45 &&
-        (l <= m5 * 1.015 || l <= m10 * 1.02 || l <= m20 * 1.03)) {
-        stabilizeTags.push('长下影线回踩');
-      }
-
-      // 2d. 回踩向上跳空缺口不破
-      for (let g = bars.length - 3; g > Math.max(1, bars.length - 16); g--) {
-        const gBot = Number(bars[g - 1].high);
-        const gTop = Number(bars[g].low);
-        if (gTop > gBot * 1.003) {
-          let priorMinClose = Infinity;
-          for (let j = g; j < bars.length - 1; j++) priorMinClose = Math.min(priorMinClose, Number(bars[j].close));
-          if (priorMinClose >= gBot * 0.995 && l <= gTop * 1.02 && c >= gBot * 0.995 && c <= gTop * 1.05) {
-            gapBottom = gBot;
-            stabilizeTags.push(`回踩缺口(${String(bars[g].date).slice(5)})`);
-            break;
-          }
+    if (brokeM5(4) && c > o && bodyPct <= 5.0 && (Number(last.change) || 0) <= 6.0 &&
+      c >= m5 - 1e-9 && gap5 <= 5.0 + 1e-9 && (Number(prev.close) < m5Prev || l <= m5 * 1.015)) {
+      stabilizeTags.push('企稳小阳站上M5');
+    }
+    const center = b => (Number(b.open) + Number(b.close) + Number(b.high) + Number(b.low)) / 4;
+    if (l > Number(prev.low) && Number(prev.low) >= Number(prev2.low) &&
+      h > Number(prev.high) &&
+      center(last) > center(prev) && center(prev) > center(prev2) &&
+      (c >= o || (Number(last.change) || 0) >= -1.5) &&
+      brokeM5(6) && Math.min(Math.abs(gap5), Math.abs(gap10), Math.abs(gap20)) <= 6.0) {
+      stabilizeTags.push('重心上移(高低点抬高)');
+    }
+    if (lowerShadow >= Math.max(body * 1.5, c * 0.015) && (lowerShadow / rng) >= 0.45 &&
+      (l <= m5 * 1.015 || l <= m10 * 1.02 || l <= m20 * 1.03)) {
+      stabilizeTags.push('长下影线回踩');
+    }
+    for (let g = idx - 2; g > Math.max(1, idx - 15); g--) {
+      const gBot = Number(bars[g - 1].high);
+      const gTop = Number(bars[g].low);
+      if (gTop > gBot * 1.003) {
+        let priorMinClose = Infinity;
+        for (let j = g; j < idx; j++) priorMinClose = Math.min(priorMinClose, Number(bars[j].close));
+        if (priorMinClose >= gBot * 0.995 && l <= gTop * 1.02 && c >= gBot * 0.995 && c <= gTop * 1.05) {
+          gapBottom = gBot;
+          stabilizeTags.push(`回踩缺口(${String(bars[g].date).slice(5)})`);
+          break;
         }
       }
     }
+    return {lowDipTags, stabilizeTags, gapBottom, hitM20, hitM10, aboveM5Streak, dipLen, m5, m10, m20, gap5, gap10, gap20};
+  }
 
+  function mechLowMatch(bars) {
+    if (bars.length < 25 || bars.slice(-20).some(b => b.limit !== 0 && b.limit !== 1)) return null;
+    const recent = bars.slice(-20);
+    const limitCount = recent.filter(b => b.limit === 1).length;
+    const last = bars[bars.length - 1];
+    if (limitCount < 3 || last.limit === 1) return null;
+    let latestLimitIdx = -1;
+    for (let i = bars.length - 20; i < bars.length; i++) {
+      if (bars[i].limit === 1) latestLimitIdx = i;
+    }
+    const daysSinceLimit = (bars.length - 1) - latestLimitIdx;
+    if (daysSinceLimit < 1 || daysSinceLimit > 5) return null;
+
+    const closes = bars.map(b => Number(b.close));
+    const c = closes[closes.length - 1];
+    const l = Number(last.low);
+    // 最近一周（5个交易日）每天必须满足 MA10 > MA20
+    for (let idx = bars.length - 5; idx < bars.length; idx++) {
+      const m10i = sum(closes.slice(idx - 9, idx + 1)) / 10;
+      const m20i = sum(closes.slice(idx - 19, idx + 1)) / 20;
+      if (!(m10i > m20i)) return null;
+    }
+
+    let {lowDipTags, stabilizeTags, gapBottom, hitM20, hitM10, aboveM5Streak, dipLen, m5, m10, m20, gap5, gap10, gap20} =
+      mechSignalsAt(bars, closes, bars.length - 1);
     if (!(lowDipTags.length || stabilizeTags.length)) return null;
+
+    // 涨停之后的首次回踩或首次企稳（再次涨停则重置，自 latestLimitIdx + 1 起算）
+    for (let priorIdx = Math.max(19, latestLimitIdx + 1); priorIdx < bars.length - 1; priorIdx++) {
+      const priorSig = mechSignalsAt(bars, closes, priorIdx);
+      if (priorSig.lowDipTags.length && lowDipTags.length) {
+        lowDipTags = []; hitM20 = false; hitM10 = false;
+      }
+      if (priorSig.stabilizeTags.length && stabilizeTags.length) {
+        stabilizeTags = []; gapBottom = null;
+      }
+      if (!(lowDipTags.length || stabilizeTags.length)) return null;
+    }
 
     const categories = [];
     if (lowDipTags.length) categories.push('低吸');
@@ -523,6 +536,8 @@
     return {
       event: bars[latestLimitIdx],
       limitCount20: limitCount,
+      daysSinceLimit,
+      pullbackWindow: daysSinceLimit >= 3 ? '黄金3-5天' : `刚断板${daysSinceLimit}天`,
       categories,
       lowDipTags,
       stabilizeTags,
@@ -658,11 +673,13 @@
       const g20 = `${mech.gap20 >= 0 ? '+' : ''}${mech.gap20.toFixed(2)}%`;
       record('mechLow', mech.event, mech.stopPrice, mech.entryRange,
         mech.status,
-        `近20日${mech.limitCount20}次涨停 · 【${mech.categories.join('/')}】${mech.branches.join(' / ')} · 距M5 ${g5} / M10 ${g10} / M20 ${g20} · 止损距${mech.riskPct.toFixed(2)}%(${mech.stopSource})`);
+        `近20日${mech.limitCount20}次涨停 · 距涨停第${mech.daysSinceLimit}天(${mech.pullbackWindow}) · 【${mech.categories.join('/')}】${mech.branches.join(' / ')} · 距M5 ${g5} / M10 ${g10} / M20 ${g20} · 止损距${mech.riskPct.toFixed(2)}%(${mech.stopSource})`);
       Object.assign(found.mechLow, {
         signalDate: last.date,
         latestLimitDate: mech.event.date,
         limitCount20: mech.limitCount20,
+        daysSinceLimit: mech.daysSinceLimit,
+        pullbackWindow: mech.pullbackWindow,
         categories: mech.categories,
         lowDipTags: mech.lowDipTags,
         stabilizeTags: mech.stabilizeTags,
@@ -685,7 +702,7 @@
         recommendedPosition: mech.recommendedPosition,
         action: mech.action,
         ruleVersion: mech.ruleVersion,
-        confirmation: '硬前提：收盘≥M20且近5日每天MA10>MA20。【低吸】大跌后回到M20上方3%内（破M20不考虑）或趋势首踩M10(±3%)轻仓试错；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口确认承接。',
+        confirmation: '硬前提：收盘≥M20、近5日每天MA10>MA20、距最近涨停≤5个交易日（3-5天最佳）、且须为首次回踩/企稳（再次涨停重置）。【低吸】M20上方3%内或首踩M10(±3%)；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口。',
         exit: '收盘跌破M20或防守位（企稳K低点、缺口下沿）止损；达2:1目标或放量滞涨分批止盈。'
       });
     }
