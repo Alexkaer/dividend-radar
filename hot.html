@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080d12">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://dq.10jqka.com.cn https://eq.10jqka.com.cn https://emappdata.eastmoney.com https://qt.gtimg.cn; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://dq.10jqka.com.cn https://eq.10jqka.com.cn; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>人气榜单 · 高频追踪矩阵 · 息壤 DIVIDEND RADAR</title>
+  <title>人气榜单 · 同花顺热股与板块追踪 · 息壤 DIVIDEND RADAR</title>
   <link rel="stylesheet" href="style.css?v=20261104-visitors">
-  <link rel="stylesheet" href="hot.css?v=20261223-v1">
-  <script src="hot.js?v=20261223-v1" defer></script>
+  <link rel="stylesheet" href="hot.css?v=20261223-v2">
+  <script src="hot.js?v=20261223-v2" defer></script>
 </head>
 <body><div class="shell">
   <aside>
@@ -22,11 +22,11 @@
     <a class="nav" href="bfl.html">◇　84宝丰隆低吸 <span>05</span></a>
     <a class="nav" href="bfl-backtest.html">▤　策略数据回测 <span>06</span></a>
     <a class="nav active" href="hot.html" aria-current="page">★　人气榜单 <span>07</span></a>
-    <div class="side-bottom"><div class="orbit">★</div><p>高频追踪霸榜核心，<br>一眼看穿资金焦点。</p><small>HOT BOARDS<br>1H / 24H / SKYROCKET</small></div>
+    <div class="side-bottom"><div class="orbit">★</div><p>聚焦同花顺热榜，<br>追踪主线板块与龙头。</p><small>THS HOT BOARDS<br>STOCK / CONCEPT / INDUSTRY</small></div>
   </aside>
   <main>
     <header>
-      <span><i class="dot"></i> HOT BOARDS / 同花顺 1h · 24h · 飙升榜 &amp; 东财人气高频追踪</span>
+      <span><i class="dot"></i> THS HOT BOARDS / 同花顺热股（1h · 24h · 飙升）&amp; 板块（概念 · 行业）</span>
       <div class="hot-header-actions">
         <button id="refreshLive" type="button">↻ 刷新实时榜单</button>
         <button id="exportCsv" type="button">⬇ 导出 CSV</button>
@@ -36,34 +36,36 @@
     <section class="intro">
       <div>
         <div class="eyebrow">HOT BOARDS / 07</div>
-        <h1>人气榜单<span> · </span><em>高频追踪</em></h1>
-        <p>逐时段自动记录同花顺 <strong>1小时热榜</strong>、<strong>24小时热榜</strong>、<strong>飙升榜</strong> 与 <strong>东方财富人气榜</strong>，按上榜频次与排名轨迹一眼识别持续霸榜核心票。</p>
+        <h1>同花顺人气榜<span> · </span><em>高频追踪</em></h1>
+        <p>逐时段自动记录同花顺 <strong>1小时热榜</strong>、<strong>24小时热榜</strong>、<strong>飙升榜</strong> 以及 <strong>概念板块</strong>、<strong>行业板块</strong>，按上榜频次与排名轨迹锁定持续霸榜主线。</p>
       </div>
       <div class="stamp">
-        <small id="phase">实时 + 历史累计</small>
+        <small id="phase">同花顺官方接口</small>
         <strong id="date">—</strong>
         <span id="stamp">正在读取人气台账…</span>
       </div>
     </section>
 
-    <div id="notice" role="status">正在加载历史与实时人气榜单数据…</div>
+    <div id="notice" role="status">正在加载历史与实时同花顺榜单数据…</div>
 
     <div id="screen" hidden>
-      <!-- Top Bar: View Mode + Board Source Switch -->
+      <!-- Top Bar: View Mode + THS Board Switch -->
       <section class="hot-topbar">
         <div class="hot-view-tabs" role="tablist" aria-label="视图切换">
           <button type="button" role="tab" id="viewMatrix" data-view="matrix" aria-selected="true" class="active">高频矩阵</button>
           <button type="button" role="tab" id="viewLatest" data-view="latest" aria-selected="false">实时榜单 Top 50</button>
         </div>
-        <div class="hot-board-tabs" role="tablist" aria-label="榜单切换">
-          <button type="button" role="tab" data-board="day" aria-selected="true" class="active">同花顺 24h热榜</button>
-          <button type="button" role="tab" data-board="hour" aria-selected="false">同花顺 1h热榜</button>
-          <button type="button" role="tab" data-board="skyrocket" aria-selected="false">同花顺 飙升榜</button>
-          <button type="button" role="tab" data-board="eastmoney" aria-selected="false">东财人气榜</button>
+        <div class="hot-board-tabs" role="tablist" aria-label="同花顺榜单切换">
+          <button type="button" role="tab" data-board="day" aria-selected="true" class="active">24h热榜</button>
+          <button type="button" role="tab" data-board="hour" aria-selected="false">1h热榜</button>
+          <button type="button" role="tab" data-board="skyrocket" aria-selected="false">飙升榜</button>
+          <span class="hot-tab-sep" aria-hidden="true"></span>
+          <button type="button" role="tab" data-board="concept" aria-selected="false">概念板块</button>
+          <button type="button" role="tab" data-board="industry" aria-selected="false">行业板块</button>
         </div>
       </section>
 
-      <!-- Filter Panel matching reference screenshot -->
+      <!-- Filter Panel -->
       <section class="hot-panel" aria-label="榜单筛选面板">
         <div class="hot-row">
           <div class="hot-inline">
@@ -91,7 +93,7 @@
         </div>
 
         <div class="hot-row hot-search-row">
-          <input type="search" id="searchQuery" placeholder="搜代码 / 名称 / 题材概念（如：华为、东方海洋、机器人）" autocomplete="off">
+          <input type="search" id="searchQuery" placeholder="搜代码 / 名称 / 题材概念（如：华为、人形机器人、银行）" autocomplete="off">
           <span class="hot-slot-meta" id="slotMeta">—</span>
         </div>
 
@@ -122,32 +124,22 @@
         <!-- Live Latest Top 50 View -->
         <div id="latestPanel" class="hot-latest-wrap" hidden>
           <table class="hot-latest-table">
-            <thead>
-              <tr>
-                <th>排名</th>
-                <th>标的 / 代码</th>
-                <th>最新涨跌</th>
-                <th>热度值</th>
-                <th>上榜标签</th>
-                <th>核心题材</th>
-                <th>跨榜对比（1h / 24h / 飙升 / 东财）</th>
-              </tr>
-            </thead>
+            <thead id="latestHead"></thead>
             <tbody id="latestBody"></tbody>
           </table>
         </div>
       </section>
 
       <details class="method">
-        <summary>数据采集频率、历史矩阵与跨榜对照说明</summary>
-        <p><strong>数据来源</strong>：同花顺官方实时接口（<code>dq.10jqka.com.cn</code> / <code>eq.10jqka.com.cn</code>）同步采集 <strong>1小时热榜（hour）</strong>、<strong>24小时热榜（day）</strong> 与 <strong>飙升榜（skyrocket）</strong>，并同步对照<strong>东方财富人气榜</strong>（<code>emappdata.eastmoney.com</code>）。</p>
-        <p><strong>自动累计机制</strong>：GitHub Actions 每个交易日盘中与晚间分时段自动采集写入 <code>data/hot-boards.json</code>（保留最近 240 个时段快照）；同时你在浏览器打开本页或点击「刷新实时榜单」时，也会把当次最新实时榜单同步缓存在本地并与台账合并，越用越全。</p>
-        <p><strong>高亮规则</strong>：矩阵中每个格子代表一个时间切片的排名；进入「高光名次（默认前 10）」以珊瑚红胶囊高亮（前 3 名加重高亮），右侧汇总展示窗口内总上榜次数、当前同花顺排名与东方财富实时排名，一眼识别双平台共振霸榜龙头。</p>
+        <summary>同花顺数据采集频率、板块榜单与历史矩阵说明</summary>
+        <p><strong>数据来源</strong>：仅使用同花顺官方实时接口（<code>dq.10jqka.com.cn</code> / <code>eq.10jqka.com.cn</code>），同步采集热股 <strong>24小时热榜（day）</strong>、<strong>1小时热榜（hour）</strong>、<strong>飙升榜（skyrocket）</strong>，以及板块 <strong>概念板块（concept）</strong> 与 <strong>行业板块（industry）</strong>。</p>
+        <p><strong>自动累计机制</strong>：GitHub Actions 每个交易日盘中与晚间分时段自动采集写入 <code>data/hot-boards.json</code>（保留最近 240 个时段快照）；打开页面或点击「刷新实时榜单」也会把最新实时快照缓存在浏览器本地并与台账合并。</p>
+        <p><strong>高亮规则</strong>：矩阵中每个格子代表一个时间切片的排名；进入「高光名次（默认前 10）」以珊瑚红胶囊高亮（前 3 名加重高亮），右侧汇总窗口内上榜次数、当前排名与最新涨跌幅。</p>
       </details>
     </div>
 
     <footer>
-      <span>息壤 / HOT BOARDS</span>
+      <span>息壤 / THS HOT BOARDS</span>
       <a href="bfl.html">前往 84宝丰隆低吸 ↗</a>
       <a href="leaders.html">前往超短人气 ↗</a>
       <a href="strategy.html">前往策略工作台 ↗</a>

@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Record THS (1h / 24h / skyrocket) and Eastmoney popularity boards
+      - name: Record THS (24h / 1h / skyrocket / concept / industry) boards
         run: python scripts/update_hot_boards.py
       - name: Commit updated hot boards ledger
         run: |

@@ -1,4 +1,4 @@
-/* High-frequency popularity boards & ranking matrix (dark radar theme + coral highlight pills) */
+/* High-frequency THS popularity & sector boards matrix (dark radar theme + coral highlight pills) */
 .hot-header-actions {
   display: flex;
   gap: 8px;
@@ -33,12 +33,19 @@
 .hot-view-tabs,
 .hot-board-tabs {
   display: flex;
+  align-items: center;
   gap: 6px;
   flex-wrap: wrap;
   background: #0b141b;
   border: 1px solid #22353f;
   padding: 4px;
   border-radius: 6px;
+}
+.hot-tab-sep {
+  width: 1px;
+  height: 18px;
+  background: #27404c;
+  margin: 0 2px;
 }
 .hot-view-tabs button,
 .hot-board-tabs button {
@@ -61,6 +68,12 @@
   color: #b1f378;
   font-weight: 700;
   box-shadow: inset 0 0 0 1px #529c5a;
+}
+.hot-board-tabs button[data-board="concept"].active,
+.hot-board-tabs button[data-board="industry"].active {
+  background: #2e201b;
+  color: #ffab94;
+  box-shadow: inset 0 0 0 1px #c76246;
 }
 
 .hot-panel {
@@ -177,7 +190,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 780px;
+  min-width: 720px;
 }
 .hot-mhead,
 .hot-mrow {
@@ -207,7 +220,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  min-width: 150px;
+  min-width: 160px;
   white-space: nowrap;
 }
 .hot-m-idx {
@@ -287,7 +300,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
   font: 12px monospace;
 }
@@ -299,16 +312,17 @@
 }
 .hot-stat-ths {
   color: #ff9a85;
-  min-width: 66px;
+  min-width: 68px;
   text-align: right;
 }
-.hot-stat-em {
-  color: #7ccbff;
-  min-width: 58px;
+.hot-stat-extra {
+  color: #8ab2c4;
+  min-width: 82px;
   text-align: right;
+  font-size: 11px;
 }
 .hot-stat-chg {
-  min-width: 58px;
+  min-width: 60px;
   text-align: right;
   font-weight: 600;
 }
@@ -324,7 +338,7 @@
 .hot-latest-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 780px;
+  min-width: 760px;
 }
 .hot-latest-table th {
   font-size: 11px;
@@ -370,6 +384,15 @@
   border: 1px solid #8a4b3d;
   color: #ffb19e;
 }
+.hot-hottag-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  background: #182a23;
+  border: 1px solid #3c7056;
+  color: #9de2b8;
+}
 .hot-concept {
   display: inline-block;
   padding: 2px 6px;
@@ -379,12 +402,15 @@
   background: #112029;
   color: #8fb4c4;
 }
+.hot-etf-pill {
+  font: 11px monospace;
+  color: #9bb8c5;
+}
+.hot-etf-pill b.up { color: #ff7b6b; }
+.hot-etf-pill b.down { color: #5bd694; }
 .hot-cross {
   font: 11px monospace;
   color: #8da5b0;
-}
-.hot-cross b {
-  color: #d7eae4;
 }
 .hot-empty {
   text-align: center;

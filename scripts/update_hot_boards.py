@@ -1,4 +1,4 @@
-"""Record hourly/daily THS (1h, 24h, skyrocket) and Eastmoney popularity boards into data/hot-boards.json."""
+"""Record hourly/daily THS hot stock (1h, 24h, skyrocket) and plate (concept, industry) boards into data/hot-boards.json."""
 import datetime as dt
 import json
 from pathlib import Path
@@ -12,9 +12,10 @@ OUTPUT = ROOT / 'data' / 'hot-boards.json'
 HOT_HISTORY = ROOT / 'data' / 'hot-history.json'
 MAX_SNAPSHOTS = 240  # ~14 trading days of hourly/daily snapshots
 TOP_LIMIT = 50
+BOARDS = ('day', 'hour', 'skyrocket', 'concept', 'industry')
 
 
-def fetch_json(url, params=None, body=None, timeout=10):
+def fetch_json(url, params=None, timeout=10):
     if params:
         url += '?' + urlencode(params)
     headers = {
@@ -22,9 +23,7 @@ def fetch_json(url, params=None, body=None, timeout=10):
         'Referer': 'https://eq.10jqka.com.cn/',
         'Accept-Encoding': 'identity',
     }
-    if body is not None:
-        headers['Content-Type'] = 'application/json'
-    req = Request(url, json.dumps(body).encode('utf-8') if body is not None else None, headers)
+    req = Request(url, headers=headers)
     with urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode('utf-8'))
 
@@ -68,8 +67,61 @@ def parse_ths_list(payload, limit=TOP_LIMIT):
     return out
 
 
+def parse_ths_plate_list(payload, limit=TOP_LIMIT):
+    items = ((payload or {}).get('data') or {}).get('plate_list') or []
+    out = []
+    seen = set()
+    for idx, row in enumerate(items, 1):
+        code = str(row.get('code') or '').strip()
+        if not re.fullmatch(r'\d{6}', code) or code in seen:
+            continue
+        seen.add(code)
+        try:
+            order = int(row.get('order') or idx)
+        except (TypeError, ValueError):
+            order = idx
+        try:
+            rate = round(float(row.get('rate')), 1) if row.get('rate') not in (None, '') else None
+        except (TypeError, ValueError):
+            rate = None
+        try:
+            chg = round(float(row.get('rise_and_fall')), 2) if row.get('rise_and_fall') not in (None, '') else None
+        except (TypeError, ValueError):
+            chg = None
+        try:
+            etf_chg = round(float(row.get('etf_rise_and_fall')), 2) if row.get('etf_rise_and_fall') not in (None, '') else None
+        except (TypeError, ValueError):
+            etf_chg = None
+        try:
+            rank_chg = int(row.get('hot_rank_chg')) if row.get('hot_rank_chg') not in (None, '') else None
+        except (TypeError, ValueError):
+            rank_chg = None
+        tag = str(row.get('tag') or '').strip() or None
+        hot_tag = str(row.get('hot_tag') or '').strip() or None
+        etf_name = str(row.get('etf_name') or '').strip() or None
+        etf_code = str(row.get('etf_product_id') or '').strip() or None
+        out.append(dict(
+            order=order,
+            code=code,
+            name=str(row.get('name') or code).strip(),
+            change=chg,
+            rate=rate,
+            tag=tag,
+            hotTag=hot_tag,
+            rankChange=rank_chg,
+            etfName=etf_name,
+            etfCode=etf_code,
+            etfChange=etf_chg,
+            concepts=[],
+        ))
+        if len(out) >= limit:
+            break
+    out.sort(key=lambda x: x['order'])
+    return out
+
+
 def fetch_ths_board(board_type='hour', list_type='normal', limit=TOP_LIMIT):
-    """Fetch THS hot board via dq.10jqka.com.cn with eq.10jqka.com.cn fallback for normal boards."""
+    """Fetch THS hot stock board via dq.10jqka.com.cn with eq.10jqka.com.cn fallback for normal boards."""
     try:
         data = fetch_json(
             'https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock',
@@ -86,52 +138,21 @@ def fetch_ths_board(board_type='hour', list_type='normal', limit=TOP_LIMIT):
     return []
 
 
-def fetch_eastmoney_board(limit=TOP_LIMIT):
-    """Fetch Eastmoney popularity Top-N list (returns code + rank; names enriched via meta/quotes)."""
+def fetch_ths_plate(plate_type='concept', limit=TOP_LIMIT):
+    """Fetch THS hot concept or industry plate board via dq.10jqka.com.cn."""
     try:
-        payload = fetch_json(
-            'https://emappdata.eastmoney.com/stockrank/getAllCurrentList',
-            body=dict(
-                appId='appId01',
-                globalId='786e4c21-70dc-435a-93bb-38',
-                marketType='',
-                pageNo=1,
-                pageSize=limit,
-            ),
+        data = fetch_json(
+            'https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/plate',
+            params=dict(type=plate_type),
         )
+        return parse_ths_plate_list(data, limit=limit)
     except Exception:
         return []
-    out = []
-    seen = set()
-    for row in (payload or {}).get('data') or []:
-        sc = str(row.get('sc') or '')
-        code = sc[-6:]
-        if not re.fullmatch(r'\d{6}', code) or code in seen:
-            continue
-        seen.add(code)
-        try:
-            rk = int(row.get('rk'))
-        except (TypeError, ValueError):
-            continue
-        out.append(dict(
-            order=rk,
-            code=code,
-            name=None,
-            change=None,
-            rate=None,
-            hisRankChange=row.get('hisRc'),
-            tag=None,
-            concepts=[],
-        ))
-        if len(out) >= limit:
-            break
-    out.sort(key=lambda x: x['order'])
-    return out
 
 
 def fetch_tencent_quotes(codes):
-    """Batch fetch stock names and latest change% from qt.gtimg.cn for codes missing metadata."""
-    codes = sorted({c for c in codes if re.fullmatch(r'\d{6}', c)})
+    """Batch fetch stock names and latest change% from qt.gtimg.cn for historical codes missing metadata."""
+    codes = sorted({c for c in codes if re.fullmatch(r'\d{6}', c) and not c.startswith('88')})
     if not codes:
         return {}
     out = {}
@@ -191,11 +212,26 @@ def seed_from_hot_history(existing, hot_history_path=HOT_HISTORY):
             hour={},
             day={str(c).zfill(6): int(rk) for c, rk in ranks.items() if int(rk) <= TOP_LIMIT},
             skyrocket={},
-            eastmoney={},
+            concept={},
+            industry={},
         ))
     snaps.sort(key=lambda s: s.get('ts', ''))
     existing['snapshots'] = snaps
     return existing
+
+
+def normalize_snapshot(s):
+    return dict(
+        ts=s.get('ts', ''),
+        date=s.get('date', ''),
+        slot=s.get('slot', ''),
+        source=s.get('source', 'live'),
+        hour=dict(s.get('hour') or {}),
+        day=dict(s.get('day') or {}),
+        skyrocket=dict(s.get('skyrocket') or {}),
+        concept=dict(s.get('concept') or {}),
+        industry=dict(s.get('industry') or {}),
+    )
 
 
 def merge_snapshot(existing, snapshot, latest, meta_updates, now_iso):
@@ -209,39 +245,39 @@ def merge_snapshot(existing, snapshot, latest, meta_updates, now_iso):
                 prev[k] = v
         meta[code] = prev
 
-    snaps = list(data.get('snapshots') or [])
-    # Deduplicate same date + hour slot (e.g. two runs at 15:05 and 15:12 share 15:xx slot -> keep latest)
-    slot_key = (snapshot['date'], snapshot['slot'][:2])
+    snaps = [normalize_snapshot(s) for s in (data.get('snapshots') or [])]
+    norm_new = normalize_snapshot(snapshot)
+    slot_key = (norm_new['date'], norm_new['slot'][:2])
     replaced = False
     for idx, s in enumerate(snaps):
         if (s.get('date'), str(s.get('slot') or '')[:2]) == slot_key and s.get('source') != 'daily-backfill':
-            snaps[idx] = snapshot
+            snaps[idx] = norm_new
             replaced = True
             break
     if not replaced:
-        snaps.append(snapshot)
+        snaps.append(norm_new)
     snaps.sort(key=lambda s: s.get('ts', ''))
     if len(snaps) > MAX_SNAPSHOTS:
         snaps = snaps[-MAX_SNAPSHOTS:]
 
-    # Prune meta to codes still referenced in snapshots or latest
     referenced = set()
     for s in snaps:
-        for b in ('hour', 'day', 'skyrocket', 'eastmoney'):
+        for b in BOARDS:
             referenced.update((s.get(b) or {}).keys())
-    for b in ('hour', 'day', 'skyrocket', 'eastmoney'):
+    for b in BOARDS:
         for r in (latest.get(b) or []):
             referenced.add(r['code'])
     meta = {c: v for c, v in meta.items() if c in referenced}
 
+    clean_latest = {b: list(latest.get(b) or []) for b in BOARDS}
     return dict(
-        version=1,
-        asOf=snapshot['date'],
+        version=2,
+        asOf=norm_new['date'],
         updatedAt=now_iso,
         snapshotCount=len(snaps),
-        boards=['hour', 'day', 'skyrocket', 'eastmoney'],
+        boards=list(BOARDS),
         meta=meta,
-        latest=latest,
+        latest=clean_latest,
         snapshots=snaps,
     )
 
@@ -264,9 +300,10 @@ def update_boards(output_path=OUTPUT, hot_history_path=HOT_HISTORY, now=None):
     hour_rows = fetch_ths_board('hour', 'normal', TOP_LIMIT)
     day_rows = fetch_ths_board('day', 'normal', TOP_LIMIT)
     sky_rows = fetch_ths_board('day', 'skyrocket', TOP_LIMIT)
-    em_rows = fetch_eastmoney_board(TOP_LIMIT)
+    concept_rows = fetch_ths_plate('concept', TOP_LIMIT)
+    industry_rows = fetch_ths_plate('industry', TOP_LIMIT)
 
-    if not (hour_rows or day_rows or sky_rows):
+    if not (hour_rows or day_rows or sky_rows or concept_rows or industry_rows):
         raise RuntimeError('THS hot boards unavailable; preserving previous data/hot-boards.json')
 
     meta_updates = {}
@@ -278,18 +315,24 @@ def update_boards(output_path=OUTPUT, hot_history_path=HOT_HISTORY, now=None):
                 tag=r.get('tag'),
                 concepts=r.get('concepts') or [],
             )
+    for kind, rows in (('concept', concept_rows), ('industry', industry_rows)):
+        for r in rows:
+            meta_updates.setdefault(r['code'], {}).update(
+                name=r['name'],
+                change=r['change'],
+                tag=r.get('tag'),
+                hotTag=r.get('hotTag'),
+                etfName=r.get('etfName'),
+                etfChange=r.get('etfChange'),
+                plateType=kind,
+            )
 
-    # Enrich Eastmoney-only codes & any historical codes missing names/changes via Tencent batch quote
     existing_meta = existing.get('meta') or {}
     need_quotes = set()
-    for r in em_rows:
-        if r['code'] not in meta_updates or meta_updates[r['code']].get('change') is None:
-            need_quotes.add(r['code'])
     for s in existing.get('snapshots') or []:
         for c in (s.get('day') or {}):
             if c not in meta_updates and not (existing_meta.get(c) or {}).get('name'):
                 need_quotes.add(c)
-
     if need_quotes:
         quotes = fetch_tencent_quotes(need_quotes)
         for code, q in quotes.items():
@@ -301,32 +344,23 @@ def update_boards(output_path=OUTPUT, hot_history_path=HOT_HISTORY, now=None):
             if q.get('price') is not None:
                 entry['price'] = q['price']
 
-    for r in em_rows:
-        info = meta_updates.get(r['code']) or existing_meta.get(r['code']) or {}
-        if not r.get('name'):
-            r['name'] = info.get('name') or r['code']
-        if r.get('change') is None:
-            r['change'] = info.get('change')
-        if not r.get('tag'):
-            r['tag'] = info.get('tag')
-        if not r.get('concepts'):
-            r['concepts'] = info.get('concepts') or []
-
     latest = dict(
-        hour=hour_rows,
         day=day_rows,
+        hour=hour_rows,
         skyrocket=sky_rows,
-        eastmoney=em_rows,
+        concept=concept_rows,
+        industry=industry_rows,
     )
     snapshot = dict(
         ts=now_iso,
         date=today,
         slot=slot,
         source='live',
-        hour=to_rank_map(hour_rows),
         day=to_rank_map(day_rows),
+        hour=to_rank_map(hour_rows),
         skyrocket=to_rank_map(sky_rows),
-        eastmoney=to_rank_map(em_rows),
+        concept=to_rank_map(concept_rows),
+        industry=to_rank_map(industry_rows),
     )
 
     payload = merge_snapshot(existing, snapshot, latest, meta_updates, now_iso)
@@ -335,7 +369,6 @@ def update_boards(output_path=OUTPUT, hot_history_path=HOT_HISTORY, now=None):
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     tmp.replace(output_path)
 
-    # Also keep data/hot-history.json synchronized with today's 24h day board
     if day_rows and hot_history_path.exists():
         try:
             hh = json.loads(hot_history_path.read_text(encoding='utf-8'))
@@ -357,6 +390,7 @@ def update_boards(output_path=OUTPUT, hot_history_path=HOT_HISTORY, now=None):
 
 if __name__ == '__main__':
     res = update_boards()
-    print(f"Hot boards updated: asOf={res['asOf']}, snapshots={res['snapshotCount']}, "
-          f"hour={len(res['latest']['hour'])}, day={len(res['latest']['day'])}, "
-          f"skyrocket={len(res['latest']['skyrocket'])}, eastmoney={len(res['latest']['eastmoney'])}")
+    print(f"THS hot boards updated: asOf={res['asOf']}, snapshots={res['snapshotCount']}, "
+          f"day={len(res['latest']['day'])}, hour={len(res['latest']['hour'])}, "
+          f"skyrocket={len(res['latest']['skyrocket'])}, "
+          f"concept={len(res['latest']['concept'])}, industry={len(res['latest']['industry'])}")
