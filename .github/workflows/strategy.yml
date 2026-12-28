@@ -61,11 +61,8 @@ jobs:
         run: |
           umask 077
           mode="$QUERY_MODE"
-          case "$QUERY_SCHEDULE" in
-            '20 1 * * 1-5') mode=auction ;;
-            '30 6 * * 1-5') mode=intraday; QUERY_CUTOFF=14:30 ;;
-            '30 7 * * 1-5') mode=close ;;
-          esac
+          # Do not map delayed schedule crons to stale modes; let mode=auto use real Beijing time.
+          if [ -z "$mode" ]; then mode=auto; fi
           if [ -f data/strategies.json ]; then
             cp data/strategies.json "$RUNNER_TEMP/previous-strategy.json"
           else
