@@ -1,8 +1,6 @@
 name: Hourly hot boards recorder
 on:
-  schedule:
-    # Beijing time 09:00-22:00 every hour on the hour (Mon-Fri)
-    - cron: '0 1-14 * * 1-5'
+  # Triggered punctually by Cloudflare Worker (dividend-radar-cron) on Mon-Fri 09:00-22:00 CST.
   workflow_dispatch:
 permissions:
   contents: write

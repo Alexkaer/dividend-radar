@@ -2,9 +2,7 @@ name: Validate and deploy dividend radar
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '30 6 * * 1-5'
-    - cron: '30 9 * * 1-5'
+  # Triggered punctually by Cloudflare Worker (dividend-radar-cron) at Mon-Fri 17:30 CST.
   workflow_dispatch:
   workflow_run:
     workflows: ['Daily strategy screen']
@@ -69,7 +67,7 @@ jobs:
           python scripts/test_strategy.py
           node scripts/test_strategy_crypto.cjs
       - name: Refresh complete market data
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '30 9 * * 1-5')
+        if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 4
         id: refresh
         continue-on-error: true
@@ -80,7 +78,7 @@ jobs:
           echo '::warning::Refresh failed. Publishing last valid snapshot with its original timestamp.'
           test -f data/stocks.json
       - name: Refresh closing market overview
-        if: github.event.schedule == '30 9 * * 1-5' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
         id: market_refresh
         continue-on-error: true
         run: |
@@ -103,11 +101,11 @@ jobs:
           python scripts/update_hardware.py
           node scripts/refresh_hardware_details.cjs
       - name: Install optional daily bar providers
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
         continue-on-error: true
         run: python -m pip install akshare==1.20.42 baostock==0.9.4
       - name: Reuse verified historical limit-up pools
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
         uses: actions/cache@v4
         continue-on-error: true
         with:
@@ -115,7 +113,7 @@ jobs:
           key: leader-pools-v1-${{ github.run_id }}
           restore-keys: leader-pools-v1-
       - name: Refresh short-term leaders
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
         id: leaders
         continue-on-error: true
         timeout-minutes: 6
@@ -128,7 +126,7 @@ jobs:
           echo '::warning::Retaining the last verified leader snapshot.'
           test -f data/leaders.json
       - name: Update daily BFL strategy backtest ledger
-        if: (github.event_name == 'schedule' && github.event.schedule == '30 9 * * 1-5') || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch'
         id: bfl_backtest
         continue-on-error: true
         timeout-minutes: 5

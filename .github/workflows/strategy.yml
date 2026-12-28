@@ -1,9 +1,7 @@
 name: Daily strategy screen
 on:
-  schedule:
-    - cron: '20 1 * * 1-5'
-    - cron: '30 6 * * 1-5'
-    - cron: '30 7 * * 1-5'
+  # Triggered punctually by Cloudflare Worker (dividend-radar-cron):
+  # Mon-Fri 09:20 CST (auction), 14:30 & 15:30 CST (auto).
   workflow_dispatch:
     inputs:
       mode:
