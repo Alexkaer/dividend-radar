@@ -82,12 +82,12 @@ function makeHistory() {
     asOf: date,
     generatedAt,
     mode,
-    ruleVersions: {pullback: live.PULLBACK_RULE_VERSION, bflPullback: live.BFL_RULE_VERSION, mechLow: live.MECH_LOW_RULE_VERSION},
-    groups: {pullback: [], maPullback: [], bflPullback: [], mechLow: [], second: [], triple: []},
-    groupAsOf: {pullback: date, maPullback: date, bflPullback: date, mechLow: date, second: date, triple: date},
-    groupGeneratedAt: {pullback: generatedAt, maPullback: generatedAt, bflPullback: generatedAt, mechLow: generatedAt, second: generatedAt, triple: generatedAt},
+    ruleVersions: {pullback: live.PULLBACK_RULE_VERSION, bflPullback: live.BFL_RULE_VERSION, mechLow: live.MECH_LOW_RULE_VERSION, ma20Break: live.MA20_BREAK_RULE_VERSION},
+    groups: {pullback: [], maPullback: [], bflPullback: [], mechLow: [], ma20Break: [], second: [], triple: []},
+    groupAsOf: {pullback: date, maPullback: date, bflPullback: date, mechLow: date, ma20Break: date, second: date, triple: date},
+    groupGeneratedAt: {pullback: generatedAt, maPullback: generatedAt, bflPullback: generatedAt, mechLow: generatedAt, ma20Break: generatedAt, second: generatedAt, triple: generatedAt},
     groupStats: {
-      pullback: {mode}, maPullback: {mode}, bflPullback: {mode}, mechLow: {mode}, second: {mode}, triple: {mode}
+      pullback: {mode}, maPullback: {mode}, bflPullback: {mode}, mechLow: {mode}, ma20Break: {mode}, second: {mode}, triple: {mode}
     }
   });
 
@@ -320,8 +320,41 @@ function makeHistory() {
 
   const html = fs.readFileSync(path.join(__dirname, '..', 'strategy.html'), 'utf8');
   assert.match(html, /data-kind="mechLow"/);
+  assert.match(html, /data-kind="ma20Break"/);
   assert.match(html, /data-mech-cat="低吸"/);
   assert.match(html, /data-mech-cat="企稳不破"/);
+}
+
+// 10. ma20Break (回踩20日线: 当日回踩跌破20日线底仓低吸，次日不收回20日线走人)
+{
+  const bars = makeHistory();
+  bars.forEach((b, i) => {
+    const px = Number((10 + i * 0.05).toFixed(2));
+    Object.assign(b, {open: px, high: px + 0.1, low: px - 0.1, close: px, change: 0.5, limit: 0});
+  });
+  bars[30].limit = bars[31].limit = 1;
+  const m20Est = bars.slice(-20, -1).reduce((s, b) => s + b.close, 0) / 19;
+  Object.assign(bars[38], {open: Number((m20Est * 1.02).toFixed(2)), high: Number((m20Est * 1.04).toFixed(2)), low: Number((m20Est * 1.01).toFixed(2)), close: Number((m20Est * 1.03).toFixed(2)), change: 2.0});
+  Object.assign(bars[39], {open: Number((m20Est * 1.02).toFixed(2)), high: Number((m20Est * 1.025).toFixed(2)), low: Number((m20Est * 0.98).toFixed(2)), close: Number((m20Est * 0.985).toFixed(2)), change: -4.37});
+  const mb = live.evaluate(bars).ma20Break;
+  assert.ok(mb);
+  assert.equal(mb.limitCount20, 2);
+  assert.equal(mb.recommendedPosition, 10);
+  assert.ok(mb.gap20 < 0 && mb.gap20 >= -5.0);
+  assert.equal(mb.ruleVersion, live.MA20_BREAK_RULE_VERSION);
+  assert.match(mb.exit, /次日若不能收回20日线/);
+
+  const above = bars.map(b => ({...b}));
+  above[39].close = Number((m20Est * 1.01).toFixed(2));
+  assert.equal(live.ma20BreakMatch(above), null);
+
+  const alreadyBelow = bars.map(b => ({...b}));
+  alreadyBelow[38].close = Number((m20Est * 0.97).toFixed(2));
+  assert.equal(live.ma20BreakMatch(alreadyBelow), null);
+
+  const crash = bars.map(b => ({...b}));
+  crash[39].close = Number((m20Est * 0.93).toFixed(2));
+  assert.equal(live.ma20BreakMatch(crash), null);
 }
 
 console.log('Strategy live tests passed');

@@ -19,11 +19,13 @@ CACHE = Path(tempfile.gettempdir()) / 'dividend-strategy-private-cache'
 PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4'
 BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10'
 MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v6'
+MA20_BREAK_RULE_VERSION = '2026-12-29-ma20-break-v1'
 QUERIES = {
     'pullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，上市天数大于365天，最近20个交易日内涨停次数大于等于2次',
     'maPullback': 'A股，最近20个交易日内涨停次数大于等于2次',
     'bflPullback': '沪深主板A股，非ST，非创业板，非科创板，非北交所，最近20个交易日内涨停次数大于等于3次，5日日均成交额大于等于10亿元',
     'mechLow': 'A股，非ST，最近20个交易日内涨停次数大于等于3次',
+    'ma20Break': '沪深主板A股，非ST，非创业板，非科创板，非北交所，最近20个交易日内涨停次数大于等于2次',
     'second': 'A股，非ST，上市天数大于365天，最近30个交易日内连续涨停天数大于等于2天，今日涨跌幅小于5%，今日成交额大于1亿元',
     'triple': 'A股，非ST，上市天数大于365天，最近5个交易日内成交量环比增长率大于等于200%出现次数大于0，最近5个交易日内当日涨幅大于3%出现次数大于0，今日成交额大于1亿元',
 }
@@ -841,6 +843,76 @@ def mech_low_match(bars):
     )
 
 
+def ma20_break_match(bars):
+    """回踩20日线策略（当日首次回踩跌破20日线底仓低吸，次日不收回20日线直接走人）：
+    - 近20个交易日至少2次真实涨停，非涨停板、非一字跌停封死；
+    - 前一交易日收盘站在20日线上方（prev_close >= prev_m20），避免在MA20下方阴跌已久的弱股；
+    - 当日盘中跌破且收盘位于20日线下方 0%～5% 内（-5.0% <= gap20 < 0%）；
+    - 底仓轻仓低吸（建议 ≤10%），次日若不能收回20日线直接走人。"""
+    if len(bars) < 25 or any(b.get('limit') not in (0, 1) for b in bars[-20:]):
+        return None
+    recent = bars[-20:]
+    limit_count = sum(b['limit'] == 1 for b in recent)
+    last, prev = bars[-1], bars[-2]
+    if limit_count < 2 or last['limit'] == 1:
+        return None
+    closes = [float(b['close']) for b in bars]
+    c = closes[-1]
+    prev_c = closes[-2]
+    l = float(last['low'])
+    h = float(last['high'])
+    chg = float(last.get('change') or 0)
+    # 排除一字跌停封死无流动性的标的
+    if chg <= -9.5 and abs(h - l) <= max(0.02, c * 0.005):
+        return None
+    m5 = sum(closes[-5:]) / 5
+    m10 = sum(closes[-10:]) / 10
+    m20 = sum(closes[-20:]) / 20
+    m20_prev = sum(closes[-21:-1]) / 20
+    if not (c > 0 and prev_c > 0 and m20 > 0 and m20_prev > 0):
+        return None
+    # 前一日必须在20日线上方（确保是"当日回踩跌破"）
+    if prev_c < m20_prev - 1e-9:
+        return None
+    gap20 = (c - m20) / m20 * 100
+    # 当日回踩跌破20日线，且跌破幅度不超过5%（避免接深水暴跌刀子）
+    if not (l < m20 and -5.0 - 1e-9 <= gap20 < -1e-9):
+        return None
+    latest_limit_idx = max(i for i in range(len(bars) - 20, len(bars)) if bars[i]['limit'] == 1)
+    days_since_limit = (len(bars) - 1) - latest_limit_idx
+    stop_price = min(l, m20 * 0.96)
+    if stop_price >= c:
+        stop_price = c * 0.97
+    first_target = max(m5, m20 * 1.05)
+    if first_target <= c:
+        first_target = c * 1.05
+    entry_low = c
+    entry_high = m20
+    mid_entry = (entry_low + entry_high) / 2
+    stop_dist = c - stop_price
+    risk_pct = (stop_dist / c) * 100
+    rr = (first_target - mid_entry) / max(mid_entry - stop_price, 1e-6)
+    depth_tag = '轻破MA20' if gap20 >= -2.0 else '深踩MA20'
+    return dict(
+        event=bars[latest_limit_idx],
+        limitCount20=limit_count,
+        daysSinceLimit=days_since_limit,
+        m5=round(m5, 3),
+        m10=round(m10, 3),
+        m20=round(m20, 3),
+        gap20=round(gap20, 2),
+        riskPct=round(risk_pct, 2),
+        stopPrice=round(stop_price, 3),
+        firstTarget=round(first_target, 3),
+        entryRange=[round(entry_low, 3), round(entry_high, 3)],
+        rewardRisk=round(rr, 2),
+        recommendedPosition=10,
+        status=f'当日破MA20({gap20:.2f}%) · {depth_tag} · 底仓低吸',
+        action='底仓低吸（次日不收回MA20走人）',
+        ruleVersion=MA20_BREAK_RULE_VERSION,
+    )
+
+
 def evaluate(bars):
     """Mechanical closing-bar checks only; intraday/sector acceptance remains unknown."""
     found = {}
@@ -959,6 +1031,32 @@ def evaluate(bars):
             confirmation='硬前提：收盘≥M20、近5日每天MA10>MA20、距最近涨停≤5个交易日（3-5天最佳）、且须为首次回踩/企稳（再次涨停重置）。【低吸】M20上方3%内或首踩M10(±3%)；【企稳不破】小阳站上M5/重心上移/长下影/回踩缺口。',
             exit='收盘跌破M20或防守位（企稳K低点、缺口下沿）止损；达2:1目标或放量滞涨分批止盈。',
         )
+    mb = ma20_break_match(bars)
+    if mb:
+        event = mb['event']
+        record('ma20Break', event, mb['stopPrice'], mb['entryRange'],
+            mb['status'],
+            f"近20日{mb['limitCount20']}次涨停 · 距涨停{mb['daysSinceLimit']}日 · 昨收在MA20上方 · 今日跌破MA20({mb['m20']:.2f}) {mb['gap20']:+.2f}% · 硬止损距{mb['riskPct']:.2f}%")
+        found['ma20Break'].update(
+            signalDate=last['date'],
+            latestLimitDate=event['date'],
+            limitCount20=mb['limitCount20'],
+            daysSinceLimit=mb['daysSinceLimit'],
+            m5=mb['m5'],
+            m10=mb['m10'],
+            m20=mb['m20'],
+            gap20=mb['gap20'],
+            riskPct=mb['riskPct'],
+            entryRange=mb['entryRange'],
+            stopPrice=mb['stopPrice'],
+            firstTarget=mb['firstTarget'],
+            rewardRisk=mb['rewardRisk'],
+            recommendedPosition=mb['recommendedPosition'],
+            action=mb['action'],
+            ruleVersion=mb['ruleVersion'],
+            confirmation=f"底仓低吸（≤10% 试错，勿一次性重仓）；次日重点观察是否收回20日线（¥{mb['m20']:.2f}）。",
+            exit=f"核心纪律：次日若不能收回20日线（¥{mb['m20']:.2f}）直接走人；收回后以MA20作防守，上看5日线或+5%附近分批止盈。",
+        )
     if len(bars)<35 or last.get('amount',0)<=1e8:
         return found
     # Historical official limit status is independent of price adjustment.
@@ -1033,7 +1131,7 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
     today=now.date()
     in_market_before_close=today.weekday()<5 and (9,30)<=(now.hour,now.minute)<(15,0)
     end=(today-dt.timedelta(days=1)).isoformat() if (mode=='auction' or (mode=='close' and in_market_before_close)) else today.isoformat()
-    history=40 if ('second' in selected or 'bflPullback' in selected) else 21
+    history=40 if ('second' in selected or 'bflPullback' in selected or 'mechLow' in selected or 'ma20Break' in selected) else 21
     window=30 if 'second' in selected else 20
     dates=sorted(tencent_daily('sh000001',end,history))[-window:]
     if len(dates)!=window:
@@ -1160,11 +1258,11 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
             for kind in eligible:
                 if 'ST' in name.upper() or '退' in name:
                     continue
-                if kind in ('pullback', 'bflPullback') and (code not in flags or not pullback_security_allowed(code,name)):
+                if kind in ('pullback', 'bflPullback', 'ma20Break') and (code not in flags or not pullback_security_allowed(code,name)):
                     continue
                 if (kind in ('second', 'mechLow') and code not in flags) or (kind=='triple' and code not in triple_codes):
                     continue
-                if kind in ('bflPullback', 'mechLow'):
+                if kind in ('bflPullback', 'mechLow', 'ma20Break'):
                     item=candidates[kind]
                     item.update(code=code,name=name,provisional=mode!='close')
                     if mode=='auction': item['status']='竞价观察 · '+item['status']
@@ -1224,6 +1322,8 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
             ))
         elif kind == 'mechLow':
             matches.sort(key=lambda item:(-item.get('limitCount20',0), item.get('anchorGap',99), item['code']))
+        elif kind == 'ma20Break':
+            matches.sort(key=lambda item:(-item.get('limitCount20',0), abs(item.get('gap20',99)), item['code']))
         else:
             matches.sort(key=lambda item:(-item.get('limitCount20',0),-item.get('rewardRisk',0),item['code']))
         report.setdefault('groups',{})[kind]=matches
@@ -1241,6 +1341,8 @@ def public_ma_pullback(previous, mode, selected=('maPullback',)):
             report.setdefault('ruleVersions',{})[kind]=BFL_RULE_VERSION
         elif kind=='mechLow':
             report.setdefault('ruleVersions',{})[kind]=MECH_LOW_RULE_VERSION
+        elif kind=='ma20Break':
+            report.setdefault('ruleVersions',{})[kind]=MA20_BREAK_RULE_VERSION
         updated=True
         print(f'Public {kind}: {session} ({mode}); matches={len(matches)}; verified={verified}/{len(universe)}; pool days={len(available)}/{len(dates)}')
     if not updated:
@@ -1261,7 +1363,7 @@ def main():
     selection.add_argument('--pullback-only',action='store_true')
     selection.add_argument('--ma-pullback-only',action='store_true')
     selection.add_argument('--public-ma-pullback',action='store_true')
-    selection.add_argument('--public-pullback',choices=('pullback','maPullback','bflPullback','mechLow','both','all'))
+    selection.add_argument('--public-pullback',choices=('pullback','maPullback','bflPullback','mechLow','ma20Break','both','all'))
     parser.add_argument('--cutoff',help='Intraday cutoff in China time, for example 14:30')
     args=parser.parse_args()
     output=Path(args.output).resolve()

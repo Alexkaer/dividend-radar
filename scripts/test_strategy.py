@@ -436,6 +436,44 @@ class StrategyTests(unittest.TestCase):
         gap_reset.append(dict(date='2026-10-19', open=13.2, high=13.3, low=12.05, close=12.2, volume=1200, change=-8.75, limit=0))
         self.assertIsNotNone(strategy.mech_low_match(gap_reset))
 
+    def test_ma20_break_entry_and_rejections(self):
+        bars = history()
+        for i, b in enumerate(bars):
+            px = round(10.0 + i * 0.05, 2)
+            b.update(open=px, high=px + 0.1, low=px - 0.1, close=px, change=0.5, limit=0)
+        bars[-10]['limit'] = bars[-9]['limit'] = 1
+        m20_est = sum(b['close'] for b in bars[-20:-1]) / 19
+        # Yesterday closed cleanly above MA20; today breaks down to ~-1.5% below MA20
+        bars[-2].update(open=round(m20_est * 1.02, 2), high=round(m20_est * 1.04, 2), low=round(m20_est * 1.01, 2), close=round(m20_est * 1.03, 2), change=2.0)
+        bars[-1].update(open=round(m20_est * 1.02, 2), high=round(m20_est * 1.025, 2), low=round(m20_est * 0.98, 2), close=round(m20_est * 0.985, 2), change=-4.37)
+        mb = strategy.ma20_break_match(bars)
+        self.assertIsNotNone(mb)
+        self.assertEqual(mb['limitCount20'], 2)
+        self.assertEqual(mb['recommendedPosition'], 10)
+        self.assertLess(mb['gap20'], 0)
+        self.assertGreaterEqual(mb['gap20'], -5.0)
+        self.assertIn('ma20Break', evaluate(bars))
+
+        # Reject if still closing above MA20
+        above = copy.deepcopy(bars)
+        above[-1]['close'] = round(m20_est * 1.01, 2)
+        self.assertIsNone(strategy.ma20_break_match(above))
+
+        # Reject if already below MA20 yesterday (not today's break)
+        already_below = copy.deepcopy(bars)
+        already_below[-2]['close'] = round(m20_est * 0.97, 2)
+        self.assertIsNone(strategy.ma20_break_match(already_below))
+
+        # Reject if broke > 5% below MA20
+        crash = copy.deepcopy(bars)
+        crash[-1]['close'] = round(m20_est * 0.93, 2)
+        self.assertIsNone(strategy.ma20_break_match(crash))
+
+        # Reject if < 2 limit-ups in 20d
+        few_lu = copy.deepcopy(bars)
+        few_lu[-10]['limit'] = 0
+        self.assertIsNone(strategy.ma20_break_match(few_lu))
+
     def test_delayed_close_skips_when_latest_session_already_closed(self):
         # Saturday morning run for Friday's close should not fail when Friday close is already present.
         saturday=dt.datetime(2026,12,12,8,40,tzinfo=dt.timezone(dt.timedelta(hours=8)))

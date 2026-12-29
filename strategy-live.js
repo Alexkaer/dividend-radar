@@ -4,7 +4,8 @@
   const PULLBACK_RULE_VERSION = '2026-11-10-mainboard-reclaim-v4';
   const BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10';
   const MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v6';
-  const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'mechLow', 'second'];
+  const MA20_BREAK_RULE_VERSION = '2026-12-29-ma20-break-v1';
+  const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'mechLow', 'ma20Break', 'second'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
   const HOT_CACHE_KEY = 'radar-live-ths-hot24-v2';
@@ -565,6 +566,62 @@
     };
   }
 
+  function ma20BreakMatch(bars) {
+    if (bars.length < 25 || bars.slice(-20).some(b => b.limit !== 0 && b.limit !== 1)) return null;
+    const recent = bars.slice(-20);
+    const limitCount = recent.filter(b => b.limit === 1).length;
+    const last = bars[bars.length - 1];
+    if (limitCount < 2 || last.limit === 1) return null;
+    const closes = bars.map(b => Number(b.close));
+    const c = closes[closes.length - 1];
+    const prevC = closes[closes.length - 2];
+    const l = Number(last.low);
+    const h = Number(last.high);
+    const chg = Number(last.change) || 0;
+    if (chg <= -9.5 && Math.abs(h - l) <= Math.max(0.02, c * 0.005)) return null;
+    const m5 = sum(closes.slice(-5)) / 5;
+    const m10 = sum(closes.slice(-10)) / 10;
+    const m20 = sum(closes.slice(-20)) / 20;
+    const m20Prev = sum(closes.slice(-21, -1)) / 20;
+    if (!(c > 0 && prevC > 0 && m20 > 0 && m20Prev > 0)) return null;
+    if (prevC < m20Prev - 1e-9) return null;
+    const gap20 = (c - m20) / m20 * 100;
+    if (!(l < m20 && gap20 >= -5.0 - 1e-9 && gap20 < -1e-9)) return null;
+    let latestLimitIdx = -1;
+    for (let i = bars.length - 20; i < bars.length; i++) {
+      if (bars[i].limit === 1) latestLimitIdx = i;
+    }
+    const daysSinceLimit = (bars.length - 1) - latestLimitIdx;
+    let stopPrice = Math.min(l, m20 * 0.96);
+    if (stopPrice >= c) stopPrice = c * 0.97;
+    let firstTarget = Math.max(m5, m20 * 1.05);
+    if (firstTarget <= c) firstTarget = c * 1.05;
+    const entryLow = c;
+    const entryHigh = m20;
+    const midEntry = (entryLow + entryHigh) / 2;
+    const riskPct = ((c - stopPrice) / c) * 100;
+    const rr = (firstTarget - midEntry) / Math.max(midEntry - stopPrice, 1e-6);
+    const depthTag = gap20 >= -2.0 ? '轻破MA20' : '深踩MA20';
+    return {
+      event: bars[latestLimitIdx],
+      limitCount20: limitCount,
+      daysSinceLimit,
+      m5: roundTo(m5, 3),
+      m10: roundTo(m10, 3),
+      m20: roundTo(m20, 3),
+      gap20: roundTo(gap20, 2),
+      riskPct: roundTo(riskPct, 2),
+      stopPrice: roundTo(stopPrice, 3),
+      firstTarget: roundTo(firstTarget, 3),
+      entryRange: [roundTo(entryLow, 3), roundTo(entryHigh, 3)],
+      rewardRisk: roundTo(rr, 2),
+      recommendedPosition: 10,
+      status: `当日破MA20(${gap20.toFixed(2)}%) · ${depthTag} · 底仓低吸`,
+      action: '底仓低吸（次日不收回MA20走人）',
+      ruleVersion: MA20_BREAK_RULE_VERSION
+    };
+  }
+
   function evaluate(bars) {
     const found = {};
     if (!bars?.length) return found;
@@ -707,6 +764,33 @@
       });
     }
 
+    const mb = ma20BreakMatch(bars);
+    if (mb) {
+      record('ma20Break', mb.event, mb.stopPrice, mb.entryRange,
+        mb.status,
+        `近20日${mb.limitCount20}次涨停 · 距涨停${mb.daysSinceLimit}日 · 昨收在MA20上方 · 今日跌破MA20(${mb.m20.toFixed(2)}) ${mb.gap20 >= 0 ? '+' : ''}${mb.gap20.toFixed(2)}% · 硬止损距${mb.riskPct.toFixed(2)}%`);
+      Object.assign(found.ma20Break, {
+        signalDate: last.date,
+        latestLimitDate: mb.event.date,
+        limitCount20: mb.limitCount20,
+        daysSinceLimit: mb.daysSinceLimit,
+        m5: mb.m5,
+        m10: mb.m10,
+        m20: mb.m20,
+        gap20: mb.gap20,
+        riskPct: mb.riskPct,
+        entryRange: mb.entryRange,
+        stopPrice: mb.stopPrice,
+        firstTarget: mb.firstTarget,
+        rewardRisk: mb.rewardRisk,
+        recommendedPosition: mb.recommendedPosition,
+        action: mb.action,
+        ruleVersion: mb.ruleVersion,
+        confirmation: `底仓低吸（≤10% 试错，勿一次性重仓）；次日重点观察是否收回20日线（¥${mb.m20.toFixed(2)}）。`,
+        exit: `核心纪律：次日若不能收回20日线（¥${mb.m20.toFixed(2)}）直接走人；收回后以MA20作防守，上看5日线或+5%附近分批止盈。`
+      });
+    }
+
     if (bars.length < 35 || !(last.amount > 1e8)) return found;
     if (last.change >= 5) {
       if (found.pullback) found.pullback.status = '涨幅≥5% · 仅观察不追涨';
@@ -772,11 +856,12 @@
 
   function isGroupFresh(report, kind, clock, now = Date.now()) {
     if (!report?.groups || !clock?.session) return false;
-    const asOf = report.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback') ? null : report.asOf);
+    const asOf = report.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback' || kind === 'mechLow' || kind === 'ma20Break') ? null : report.asOf);
     if (!asOf || asOf < clock.session) return false;
     if (kind === 'pullback' && report.ruleVersions?.pullback !== PULLBACK_RULE_VERSION) return false;
     if (kind === 'bflPullback' && report.ruleVersions?.bflPullback !== BFL_RULE_VERSION) return false;
     if (kind === 'mechLow' && report.ruleVersions?.mechLow !== MECH_LOW_RULE_VERSION) return false;
+    if (kind === 'ma20Break' && report.ruleVersions?.ma20Break !== MA20_BREAK_RULE_VERSION) return false;
     const mode = report.groupStats?.[kind]?.mode || report.mode;
     if (clock.phase === 'close') return mode === 'close';
     if (mode !== 'intraday' && mode !== 'close') return false;
@@ -815,8 +900,8 @@
     };
     const keys = new Set([...Object.keys(primary.groups || {}), ...Object.keys(secondary.groups || {})]);
     for (const kind of keys) {
-      const aDate = primary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback' || kind === 'mechLow') ? '' : primary.asOf || '');
-      const bDate = secondary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback' || kind === 'mechLow') ? '' : secondary.asOf || '');
+      const aDate = primary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback' || kind === 'mechLow' || kind === 'ma20Break') ? '' : primary.asOf || '');
+      const bDate = secondary.groupAsOf?.[kind] || ((kind === 'maPullback' || kind === 'bflPullback' || kind === 'mechLow' || kind === 'ma20Break') ? '' : secondary.asOf || '');
       const aMode = modeRank(primary.groupStats?.[kind]?.mode || primary.mode);
       const bMode = modeRank(secondary.groupStats?.[kind]?.mode || secondary.mode);
       const aGen = Date.parse(primary.groupGeneratedAt?.[kind] || primary.generatedAt || '') || 0;
@@ -1047,7 +1132,7 @@
             if (!pullbackSecurityAllowed(code, name)) continue;
             const ageRes = await fetchTencentKline(symbol, 5, ageCutoff, '');
             if (!ageRes.rows.some(r => r[0] <= ageCutoff)) continue;
-          } else if (kind === 'bflPullback') {
+          } else if (kind === 'bflPullback' || kind === 'ma20Break') {
             if (!pullbackSecurityAllowed(code, name)) continue;
           } else if (kind === 'mechLow') {
             if (/ST|退/i.test(name)) continue;
@@ -1139,6 +1224,8 @@
         });
       } else if (kind === 'mechLow') {
         matches.sort((a, b) => (b.limitCount20 || 0) - (a.limitCount20 || 0) || (a.anchorGap ?? 99) - (b.anchorGap ?? 99) || a.code.localeCompare(b.code));
+      } else if (kind === 'ma20Break') {
+        matches.sort((a, b) => (b.limitCount20 || 0) - (a.limitCount20 || 0) || Math.abs(a.gap20 ?? 99) - Math.abs(b.gap20 ?? 99) || a.code.localeCompare(b.code));
       } else {
         matches.sort((a, b) => (b.limitCount20 || 0) - (a.limitCount20 || 0) || (b.rewardRisk || 0) - (a.rewardRisk || 0) || a.code.localeCompare(b.code));
       }
@@ -1162,6 +1249,7 @@
       if (kind === 'pullback') report.ruleVersions[kind] = PULLBACK_RULE_VERSION;
       if (kind === 'bflPullback') report.ruleVersions[kind] = BFL_RULE_VERSION;
       if (kind === 'mechLow') report.ruleVersions[kind] = MECH_LOW_RULE_VERSION;
+      if (kind === 'ma20Break') report.ruleVersions[kind] = MA20_BREAK_RULE_VERSION;
     }
     report.asOf = session;
     report.generatedAt = stamp;
@@ -1358,6 +1446,7 @@
     PULLBACK_RULE_VERSION,
     BFL_RULE_VERSION,
     MECH_LOW_RULE_VERSION,
+    MA20_BREAK_RULE_VERSION,
     LIVE_GROUPS,
     pullbackSecurityAllowed,
     bullishAverages,
@@ -1365,6 +1454,7 @@
     maPullbackPlan,
     bflPullbackMatch,
     mechLowMatch,
+    ma20BreakMatch,
     evaluate,
     classifyPhase,
     marketClock,
