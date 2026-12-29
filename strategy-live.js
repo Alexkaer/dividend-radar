@@ -5,7 +5,7 @@
   const BFL_RULE_VERSION = '2026-12-17-bfl-stabilize6-v10';
   const MECH_LOW_RULE_VERSION = '2026-12-23-mech-low-v6';
   const MA20_BREAK_RULE_VERSION = '2026-12-29-ma20-break-v1';
-  const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'mechLow', 'ma20Break', 'second'];
+  const LIVE_GROUPS = ['pullback', 'maPullback', 'bflPullback', 'mechLow', 'ma20Break'];
   const INTRADAY_TTL_MS = 5 * 60 * 1000;
   const POOL_CACHE_KEY = 'radar-live-zt-pools-v1';
   const HOT_CACHE_KEY = 'radar-live-ths-hot24-v2';
