@@ -427,3 +427,126 @@
     padding: 14px;
   }
 }
+
+@media (max-width: 760px) {
+  .hot-header-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .hot-header-actions button {
+    flex: 1;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .hot-topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hot-view-tabs,
+  .hot-board-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .hot-view-tabs::-webkit-scrollbar,
+  .hot-board-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .hot-view-tabs button,
+  .hot-board-tabs button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 34px;
+    padding: 6px 12px;
+  }
+  .hot-panel {
+    padding: 12px;
+  }
+  .hot-row {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hot-range-pills {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .hot-range-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .hot-range-pills .hot-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 34px;
+  }
+  .hot-dates {
+    width: 100%;
+    margin-left: 0;
+    gap: 6px;
+  }
+  .hot-panel input[type="date"] {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .hot-panel input[type="number"] {
+    min-height: 36px;
+    font-size: 16px;
+    width: 58px;
+  }
+  .hot-search-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .hot-search-row input[type="search"] {
+    min-width: 0;
+    width: 100%;
+    font-size: 16px;
+    min-height: 40px;
+  }
+  .hot-slot-meta {
+    white-space: normal;
+    font-size: 11px;
+  }
+  .hot-sort-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .hot-matrix-wrap,
+  .hot-latest-wrap {
+    -webkit-overflow-scrolling: touch;
+    margin: 8px -4px 0;
+    padding: 0 4px 4px;
+  }
+  .hot-m-stock {
+    min-width: 132px;
+  }
+  .hot-m-name {
+    font-size: 12.5px;
+  }
+  .hot-cell,
+  .hot-m-slot-hd {
+    width: 30px;
+  }
+  .hot-cell {
+    height: 24px;
+    font-size: 10.5px;
+  }
+  .hot-latest-table {
+    min-width: 680px;
+  }
+  .hot-latest-table th,
+  .hot-latest-table td {
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+}

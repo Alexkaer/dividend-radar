@@ -212,3 +212,29 @@ footer{font-size:11px;margin-top:26px;display:flex;gap:18px;flex-wrap:wrap;justi
   #checks div{grid-template-columns:26px 1fr 1fr 1.5fr;font-size:11px}
   .method,#audit{padding:13px}
 }
+/* Mobile UI adaptation overrides (<=760px) */
+@media(max-width:760px){
+  aside{gap:6px}
+  header{flex-wrap:wrap;gap:8px;padding:12px 0}
+  header>button{min-height:34px;font-size:12px}
+  .intro{padding:18px 0 14px}
+  .intro h1{font-size:26px}
+  .pb-verdict{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 12px;font-size:12.5px}
+  .pb-levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pb-levels div{padding:8px}
+  .pb-levels b{font-size:12.5px}
+  .manual-grid{grid-template-columns:1fr}
+  .sx-avoid{padding:12px}
+  .sx-avoid summary{flex-wrap:wrap;gap:6px 12px}
+  .avoid-row{grid-template-columns:38px minmax(0,1fr) auto;gap:4px 8px;padding:8px 2px}
+  .avoid-row .avoid-reason{padding-left:38px}
+  #filters,.risk-controls,.strict-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #filters label,.risk-controls label,.strict-controls label{min-width:0;width:100%}
+  #filters select,#filters input,.risk-controls select,.risk-controls input,.strict-controls select,.strict-controls input{width:100%;min-width:0;min-height:40px;height:auto;font-size:16px;padding:6px 8px}
+  .hot-jump{min-height:34px;display:inline-flex;align-items:center}
+  .position-plan{padding:12px}
+  .position-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .position-grid b{font-size:15px}
+  .regime-head a{margin-left:0}
+  #checks div{grid-template-columns:28px minmax(0,1fr) auto;gap:4px 8px}
+}
