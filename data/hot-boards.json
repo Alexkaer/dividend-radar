@@ -1,8 +1,8 @@
 {
   "version": 2,
   "asOf": "2026-12-30",
-  "updatedAt": "2026-12-30T13:00:34+08:00",
-  "snapshotCount": 34,
+  "updatedAt": "2026-12-30T14:00:40+08:00",
+  "snapshotCount": 35,
   "boards": [
     "day",
     "hour",
@@ -13,7 +13,7 @@
   "meta": {
     "000158": {
       "name": "常山北明",
-      "change": -6.55,
+      "change": -6.1,
       "tag": "持续上榜",
       "concepts": [
         "华为昇腾",
@@ -22,7 +22,7 @@
     },
     "002242": {
       "name": "九阳股份",
-      "change": -8.86,
+      "change": -10.0,
       "tag": "持续上榜",
       "concepts": [
         "净水概念",
@@ -31,7 +31,7 @@
     },
     "002086": {
       "name": "东方海洋",
-      "change": -7.51,
+      "change": -10.01,
       "tag": "持续上榜",
       "concepts": [
         "预制菜",
@@ -40,7 +40,7 @@
     },
     "002467": {
       "name": "二六三",
-      "change": -8.01,
+      "change": -9.31,
       "tag": "持续上榜",
       "concepts": [
         "云办公",
@@ -58,7 +58,7 @@
     },
     "002583": {
       "name": "海能达",
-      "change": -7.24,
+      "change": -7.04,
       "tag": "2天1板",
       "concepts": [
         "量子科技",
@@ -67,7 +67,7 @@
     },
     "300308": {
       "name": "中际旭创",
-      "change": -4.52,
+      "change": -3.79,
       "concepts": [
         "共封装光学(CPO)",
         "F5G概念"
@@ -75,7 +75,7 @@
     },
     "002268": {
       "name": "电科网安",
-      "change": -2.5,
+      "change": -0.44,
       "tag": "持续上榜",
       "concepts": [
         "数字货币",
@@ -84,7 +84,7 @@
     },
     "000721": {
       "name": "西安饮食",
-      "change": 8.07,
+      "change": 1.61,
       "tag": "2天1板",
       "concepts": [
         "预制菜",
@@ -93,7 +93,7 @@
     },
     "002368": {
       "name": "太极股份",
-      "change": 4.67,
+      "change": 3.98,
       "tag": "6天3板",
       "concepts": [
         "DRG/DIP",
@@ -102,7 +102,7 @@
     },
     "000888": {
       "name": "峨眉山A",
-      "change": -6.29,
+      "change": -10.01,
       "tag": "2天1板",
       "concepts": [
         "冰雪产业",
@@ -111,7 +111,7 @@
     },
     "002969": {
       "name": "嘉美包装",
-      "change": -6.67,
+      "change": -7.94,
       "tag": "4天2板",
       "concepts": [
         "海峡两岸",
@@ -120,7 +120,7 @@
     },
     "300502": {
       "name": "新易盛",
-      "change": -4.31,
+      "change": -3.09,
       "concepts": [
         "共封装光学(CPO)",
         "5G"
@@ -128,7 +128,7 @@
     },
     "600410": {
       "name": "华胜天成",
-      "change": -7.06,
+      "change": -5.82,
       "concepts": [
         "华为鲲鹏",
         "网络安全"
@@ -145,7 +145,7 @@
     },
     "002017": {
       "name": "东信和平",
-      "change": 0.19,
+      "change": -0.8,
       "tag": "4天2板",
       "concepts": [
         "电子身份证",
@@ -154,7 +154,7 @@
     },
     "000795": {
       "name": "英洛华",
-      "change": 0.94,
+      "change": 2.48,
       "tag": "2天1板",
       "concepts": [
         "稀土永磁",
@@ -172,7 +172,7 @@
     },
     "605179": {
       "name": "一鸣食品",
-      "change": -7.14,
+      "change": -9.17,
       "concepts": [
         "乳业",
         "三胎概念"
@@ -197,7 +197,7 @@
     },
     "000678": {
       "name": "襄阳轴承",
-      "change": 1.96,
+      "change": -9.8,
       "concepts": [
         "减速器",
         "农机"
@@ -205,7 +205,7 @@
     },
     "002384": {
       "name": "东山精密",
-      "change": -4.8,
+      "change": -3.5,
       "concepts": [
         "共封装光学(CPO)",
         "光纤概念"
@@ -246,7 +246,7 @@
     },
     "000573": {
       "name": "粤宏远A",
-      "change": -6.71,
+      "change": -10.0,
       "tag": "10天5板",
       "concepts": [
         "广东自贸区",
@@ -255,7 +255,7 @@
     },
     "002045": {
       "name": "国光电器",
-      "change": -7.98,
+      "change": -9.4,
       "tag": "10天5板",
       "concepts": [
         "智能音箱",
@@ -264,7 +264,7 @@
     },
     "000066": {
       "name": "中国长城",
-      "change": -2.1,
+      "change": -1.88,
       "concepts": [
         "量子科技",
         "国产操作系统"
@@ -290,7 +290,7 @@
     },
     "000555": {
       "name": "神州信息",
-      "change": -5.22,
+      "change": -2.85,
       "concepts": [
         "数字货币",
         "跨境支付(CIPS)"
@@ -299,7 +299,7 @@
     },
     "300394": {
       "name": "天孚通信",
-      "change": -2.59,
+      "change": -1.88,
       "concepts": [
         "共封装光学(CPO)",
         "光纤概念"
@@ -332,7 +332,7 @@
     },
     "603232": {
       "name": "格尔软件",
-      "change": -1.92,
+      "change": -0.6,
       "concepts": [
         "电子身份证",
         "数字货币"
@@ -341,7 +341,7 @@
     },
     "601360": {
       "name": "三六零",
-      "change": -0.1,
+      "change": 0.5,
       "concepts": [
         "国产操作系统",
         "数据安全"
@@ -358,7 +358,7 @@
     },
     "002104": {
       "name": "恒宝股份",
-      "change": -7.28,
+      "change": -7.59,
       "tag": "8天4板",
       "concepts": [
         "电子身份证",
@@ -367,7 +367,7 @@
     },
     "688825": {
       "name": "长鑫科技",
-      "change": -2.02,
+      "change": -1.25,
       "concepts": [
         "国家大基金持股",
         "存储芯片"
@@ -753,7 +753,7 @@
     },
     "688795": {
       "name": "摩尔线程",
-      "change": 3.05,
+      "change": 2.95,
       "concepts": [
         "芯片概念",
         "人形机器人"
@@ -852,7 +852,7 @@
     },
     "002212": {
       "name": "天融信",
-      "change": 2.83,
+      "change": 1.46,
       "price": 7.0,
       "tag": "5天4板",
       "concepts": [
@@ -887,7 +887,7 @@
     },
     "002594": {
       "name": "比亚迪",
-      "change": 4.85,
+      "change": 5.36,
       "price": 74.95,
       "concepts": [
         "同花顺漂亮100",
@@ -896,7 +896,7 @@
     },
     "002708": {
       "name": "光洋股份",
-      "change": 4.31,
+      "change": 2.01,
       "price": 26.84,
       "tag": "2天1板",
       "concepts": [
@@ -911,7 +911,7 @@
     },
     "300369": {
       "name": "绿盟科技",
-      "change": -2.87,
+      "change": -1.85,
       "price": 14.54,
       "concepts": [
         "MLOps概念",
@@ -971,7 +971,7 @@
     },
     "600519": {
       "name": "贵州茅台",
-      "change": 1.9,
+      "change": 2.56,
       "price": 1535.84,
       "concepts": [
         "超级品牌",
@@ -1015,7 +1015,7 @@
     },
     "603169": {
       "name": "兰石重装",
-      "change": 0.58,
+      "change": 2.32,
       "price": 6.17,
       "tag": "3天2板",
       "concepts": [
@@ -1100,65 +1100,65 @@
     },
     "886069": {
       "name": "人形机器人",
-      "change": -3.4,
+      "change": -2.57,
       "tag": "2家涨停",
       "hotTag": "连续54天上榜",
       "etfName": "机器人ETF",
-      "etfChange": -4.14,
+      "etfChange": -3.34,
       "plateType": "concept"
     },
     "886054": {
       "name": "光刻机",
-      "change": -3.94,
+      "change": -2.46,
       "tag": "1家涨停",
       "hotTag": "连续12天上榜",
-      "etfName": "半导体设备ETF",
-      "etfChange": -1.26,
+      "etfName": "科创半导体设备ETF",
+      "etfChange": -0.14,
       "plateType": "concept"
     },
     "885343": {
       "name": "稀土永磁",
-      "change": -0.94,
+      "change": 0.57,
       "tag": "2家涨停",
       "etfName": "稀土ETF",
-      "etfChange": -0.6,
+      "etfChange": 0.86,
       "plateType": "concept",
       "hotTag": "7天7次上榜"
     },
     "885730": {
       "name": "量子科技",
-      "change": -2.38,
-      "tag": "1家涨停",
+      "change": -1.28,
+      "tag": "2家涨停",
       "hotTag": "连续22天上榜",
       "etfName": "云计算ETF",
-      "etfChange": -1.52,
+      "etfChange": -0.14,
       "plateType": "concept"
     },
     "885517": {
       "name": "机器人概念",
-      "change": -3.16,
-      "tag": "4家涨停",
+      "change": -2.13,
+      "tag": "5家涨停",
       "hotTag": "连续53天上榜",
       "etfName": "机器人ETF",
-      "etfChange": -4.05,
+      "etfChange": -2.25,
       "plateType": "concept"
     },
     "885459": {
       "name": "网络安全",
-      "change": -1.94,
-      "tag": "7家涨停",
+      "change": -0.9,
+      "tag": "8家涨停",
       "hotTag": "连续23天上榜",
       "etfName": "云计算ETF",
-      "etfChange": -1.52,
+      "etfChange": -0.14,
       "plateType": "concept"
     },
     "886008": {
       "name": "减速器",
-      "change": -3.73,
+      "change": -3.41,
       "tag": "2家涨停",
       "hotTag": "10天9次上榜",
       "etfName": "机器人ETF",
-      "etfChange": -2.7,
+      "etfChange": -2.25,
       "plateType": "concept"
     },
     "886072": {
@@ -1181,12 +1181,12 @@
     },
     "886058": {
       "name": "华为昇腾",
-      "change": -2.87,
+      "change": -1.43,
       "hotTag": "连续25天上榜",
       "etfName": "软件ETF",
-      "etfChange": -1.08,
+      "etfChange": 0.21,
       "plateType": "concept",
-      "tag": "2家涨停"
+      "tag": "4家涨停"
     },
     "885864": {
       "name": "光刻胶",
@@ -1199,17 +1199,17 @@
     },
     "886033": {
       "name": "共封装光学(CPO)",
-      "change": -3.91,
+      "change": -2.34,
       "hotTag": "连续362天上榜",
-      "etfName": "科创创业人工智能ETF",
-      "etfChange": -2.37,
+      "etfName": "创业板人工智能ETF",
+      "etfChange": -1.27,
       "plateType": "concept",
       "tag": "3家涨停"
     },
     "885699": {
       "name": "ST板块",
-      "change": -2.49,
-      "tag": "4家涨停",
+      "change": -1.68,
+      "tag": "6家涨停",
       "hotTag": "连续14天上榜",
       "plateType": "concept"
     },
@@ -1241,10 +1241,10 @@
     },
     "886015": {
       "name": "创新药",
-      "change": -2.06,
+      "change": -0.78,
       "hotTag": "连续192天上榜",
       "etfName": "科创创新药ETF",
-      "etfChange": -1.67,
+      "etfChange": -0.46,
       "plateType": "concept",
       "tag": "1家涨停"
     },
@@ -1267,33 +1267,33 @@
     },
     "885525": {
       "name": "白酒概念",
-      "change": -0.74,
+      "change": -0.1,
       "tag": "1家涨停",
       "hotTag": "10天8次上榜",
-      "etfName": "消费50ETF",
-      "etfChange": 0.84,
+      "etfName": "食品饮料ETF",
+      "etfChange": 1.84,
       "plateType": "concept"
     },
     "881155": {
       "name": "银行",
-      "change": 0.06,
+      "change": 1.06,
       "hotTag": "连续998天上榜",
       "etfName": "银行ETF",
-      "etfChange": 0.49,
+      "etfChange": 1.26,
       "plateType": "industry"
     },
     "881121": {
       "name": "半导体",
-      "change": -3.25,
+      "change": -1.78,
       "tag": "1家涨停",
       "hotTag": "连续998天上榜",
       "etfName": "芯片ETF",
-      "etfChange": -1.39,
+      "etfChange": 0.0,
       "plateType": "industry"
     },
     "881157": {
       "name": "证券",
-      "change": -0.32,
+      "change": 0.28,
       "hotTag": "连续998天上榜",
       "etfName": "证券ETF",
       "etfChange": 0.11,
@@ -1301,19 +1301,19 @@
     },
     "881153": {
       "name": "房地产",
-      "change": -2.56,
+      "change": -1.5,
       "tag": "2家涨停",
       "hotTag": "连续25天上榜",
       "etfName": "房地产ETF",
-      "etfChange": -2.34,
+      "etfChange": -1.28,
       "plateType": "industry"
     },
     "881273": {
       "name": "白酒",
-      "change": 1.14,
+      "change": 1.3,
       "hotTag": "连续609天上榜",
       "etfName": "消费ETF",
-      "etfChange": 0.75,
+      "etfChange": 1.25,
       "plateType": "industry"
     },
     "881126": {
@@ -1327,37 +1327,37 @@
     },
     "881145": {
       "name": "电力",
-      "change": -0.94,
+      "change": 0.11,
       "hotTag": "连续239天上榜",
       "etfName": "电力ETF",
-      "etfChange": 0.23,
+      "etfChange": 0.84,
       "plateType": "industry",
       "tag": "2家涨停"
     },
     "881158": {
       "name": "零售",
-      "change": -2.39,
+      "change": -0.95,
       "hotTag": "连续98天上榜",
       "etfName": "旅游ETF",
-      "etfChange": -1.33,
+      "etfChange": -0.95,
       "plateType": "industry",
       "tag": "1家涨停"
     },
     "881160": {
       "name": "旅游及酒店",
-      "change": -2.17,
+      "change": -1.86,
       "tag": "1家涨停",
       "hotTag": "连续18天上榜",
       "etfName": "旅游ETF",
-      "etfChange": -1.33,
+      "etfChange": -0.95,
       "plateType": "industry"
     },
     "881270": {
       "name": "元件",
-      "change": -4.02,
+      "change": -1.96,
       "hotTag": "连续185天上榜",
       "etfName": "消费电子ETF",
-      "etfChange": -2.0,
+      "etfChange": -1.45,
       "plateType": "industry",
       "tag": "1家涨停"
     },
@@ -1372,19 +1372,19 @@
     },
     "881129": {
       "name": "通信设备",
-      "change": -3.15,
+      "change": -1.77,
       "tag": "1家涨停",
       "hotTag": "连续222天上榜",
       "etfName": "通信ETF",
-      "etfChange": -2.29,
+      "etfChange": -1.6,
       "plateType": "industry"
     },
     "881156": {
       "name": "保险",
-      "change": 1.15,
+      "change": 1.61,
       "hotTag": "10天8次上榜",
       "etfName": "证券保险ETF",
-      "etfChange": 0.17,
+      "etfChange": 0.6,
       "plateType": "industry"
     },
     "884229": {
@@ -1405,37 +1405,38 @@
     },
     "881281": {
       "name": "电池",
-      "change": 1.03,
+      "change": 2.04,
       "hotTag": "连续15天上榜",
-      "etfName": "电池ETF",
-      "etfChange": 1.17,
+      "etfName": "储能电池ETF",
+      "etfChange": 0.72,
       "plateType": "industry",
-      "tag": "5家涨停"
+      "tag": "6家涨停"
     },
     "881272": {
       "name": "软件开发",
-      "change": -2.32,
+      "change": -1.09,
       "hotTag": "连续25天上榜",
       "etfName": "软件ETF",
-      "etfChange": -0.97,
+      "etfChange": 0.0,
       "plateType": "industry",
-      "tag": "1家涨停"
+      "tag": "2家涨停"
     },
     "881148": {
       "name": "港口航运",
-      "change": 0.74,
-      "etfName": "交运ETF",
-      "etfChange": 1.11,
+      "change": 1.91,
+      "etfName": "交通运输ETF",
+      "etfChange": 1.49,
       "plateType": "industry",
-      "hotTag": "7天6次上榜"
+      "hotTag": "7天6次上榜",
+      "tag": "1家涨停"
     },
     "881271": {
       "name": "IT服务",
-      "change": -2.93,
+      "change": -1.52,
       "tag": "2家涨停",
       "hotTag": "连续34天上榜",
-      "etfName": "软件ETF",
-      "etfChange": -1.37,
+      "etfName": "计算机ETF",
+      "etfChange": -0.5,
       "plateType": "industry"
     },
     "881164": {
@@ -1577,7 +1578,7 @@
     },
     "002245": {
       "name": "蔚蓝锂芯",
-      "change": 2.66,
+      "change": 3.23,
       "concepts": [
         "固态电池",
         "MiniLED"
@@ -1725,11 +1726,11 @@
     },
     "885942": {
       "name": "数据安全",
-      "change": -2.17,
-      "tag": "4家涨停",
+      "change": -1.08,
+      "tag": "5家涨停",
       "hotTag": "10天8次上榜",
       "etfName": "云计算ETF",
-      "etfChange": -1.5,
+      "etfChange": -0.14,
       "plateType": "concept"
     },
     "885975": {
@@ -1743,11 +1744,11 @@
     },
     "885959": {
       "name": "PCB概念",
-      "change": -3.63,
+      "change": -2.03,
       "tag": "1家涨停",
       "hotTag": "连续185天上榜",
       "etfName": "消费电子ETF",
-      "etfChange": -2.02,
+      "etfChange": -1.45,
       "plateType": "concept"
     },
     "885866": {
@@ -1777,11 +1778,11 @@
     },
     "881274": {
       "name": "影视院线",
-      "change": -1.96,
+      "change": 0.67,
       "tag": "1家涨停",
       "hotTag": "连续59天上榜",
       "etfName": "传媒ETF",
-      "etfChange": -0.83,
+      "etfChange": 0.42,
       "plateType": "industry"
     },
     "881112": {
@@ -1829,7 +1830,7 @@
     },
     "000837": {
       "name": "秦川机床",
-      "change": -2.92,
+      "change": -4.98,
       "tag": "5天3板",
       "concepts": [
         "减速器",
@@ -2043,7 +2044,7 @@
     },
     "600392": {
       "name": "盛和资源",
-      "change": 3.58,
+      "change": 7.22,
       "tag": "2天1板",
       "concepts": [
         "稀土永磁",
@@ -2052,8 +2053,8 @@
     },
     "002439": {
       "name": "启明星辰",
-      "change": 7.9,
-      "tag": "4天2板",
+      "change": 10.02,
+      "tag": "4天3板",
       "concepts": [
         "数据安全",
         "电子身份证"
@@ -2070,7 +2071,7 @@
     },
     "601398": {
       "name": "工商银行",
-      "change": 0.45,
+      "change": 1.01,
       "concepts": [
         "证金持股",
         "同花顺中特估100"
@@ -2086,7 +2087,7 @@
     },
     "300340": {
       "name": "科恒股份",
-      "change": 13.37,
+      "change": 15.35,
       "tag": "首板涨停",
       "concepts": [
         "钠离子电池",
@@ -2121,7 +2122,7 @@
     },
     "601288": {
       "name": "农业银行",
-      "change": 1.16,
+      "change": 1.55,
       "concepts": [
         "证金持股",
         "同花顺中特估100"
@@ -2129,7 +2130,7 @@
     },
     "000568": {
       "name": "泸州老窖",
-      "change": 2.49,
+      "change": 2.32,
       "concepts": [
         "超级品牌",
         "证金持股"
@@ -2145,7 +2146,7 @@
     },
     "600120": {
       "name": "浙江东方",
-      "change": -7.59,
+      "change": -6.26,
       "tag": "4天2板",
       "concepts": [
         "量子科技",
@@ -2187,7 +2188,7 @@
     },
     "002235": {
       "name": "安妮股份",
-      "change": 1.62,
+      "change": 2.74,
       "tag": "4天2板",
       "concepts": [
         "Web3.0",
@@ -2246,7 +2247,7 @@
     },
     "300750": {
       "name": "宁德时代",
-      "change": 3.77,
+      "change": 4.25,
       "concepts": [
         "钠离子电池",
         "同花顺漂亮100"
@@ -2254,7 +2255,7 @@
     },
     "600152": {
       "name": "维科技术",
-      "change": 1.47,
+      "change": 1.91,
       "tag": "2天1板",
       "concepts": [
         "钠离子电池",
@@ -2279,19 +2280,19 @@
     },
     "886032": {
       "name": "固态电池",
-      "change": -1.2,
-      "tag": "5家涨停",
+      "change": -0.02,
+      "tag": "6家涨停",
       "hotTag": "连续12天上榜",
-      "etfName": "储能电池ETF",
-      "etfChange": -0.52,
+      "etfName": "电池ETF",
+      "etfChange": 1.67,
       "plateType": "concept"
     },
     "885573": {
       "name": "猪肉",
-      "change": -2.08,
+      "change": -0.94,
       "hotTag": "连续19天上榜",
       "etfName": "养殖ETF",
-      "etfChange": -1.1,
+      "etfChange": -0.33,
       "plateType": "concept"
     },
     "886042": {
@@ -2312,11 +2313,11 @@
     },
     "881170": {
       "name": "小金属",
-      "change": -0.54,
-      "tag": "1家涨停",
-      "hotTag": "5天4次上榜",
-      "etfName": "工业有色ETF",
-      "etfChange": -0.46,
+      "change": 2.8,
+      "tag": "3家涨停",
+      "hotTag": "7天7次上榜",
+      "etfName": "有色金属ETF",
+      "etfChange": 1.74,
       "plateType": "industry"
     },
     "600868": {
@@ -2474,10 +2475,10 @@
     },
     "884215": {
       "name": "稀土",
-      "change": 1.26,
+      "change": 3.61,
       "hotTag": "7天7次上榜",
       "etfName": "稀土ETF",
-      "etfChange": -0.59,
+      "etfChange": 1.0,
       "plateType": "industry"
     },
     "600105": {
@@ -2515,7 +2516,7 @@
     },
     "002058": {
       "name": "紫竹高科",
-      "change": 4.22,
+      "change": 4.0,
       "concepts": [
         "固态电池",
         "锂电池概念"
@@ -2582,7 +2583,7 @@
     },
     "002709": {
       "name": "天赐材料",
-      "change": 4.43,
+      "change": 6.36,
       "concepts": [
         "钠离子电池",
         "固态电池"
@@ -2789,11 +2790,11 @@
     },
     "886065": {
       "name": "可控核聚变",
-      "change": -2.42,
-      "tag": "2家涨停",
+      "change": -1.01,
+      "tag": "1家涨停",
       "hotTag": "10天8次上榜",
       "etfName": "电网设备ETF",
-      "etfChange": -1.48,
+      "etfChange": -0.21,
       "plateType": "concept"
     },
     "881280": {
@@ -2815,7 +2816,7 @@
     },
     "002491": {
       "name": "通鼎互联",
-      "change": -2.81,
+      "change": -1.85,
       "tag": "3天2板",
       "concepts": [
         "光纤概念",
@@ -2832,7 +2833,7 @@
     },
     "002520": {
       "name": "日发精机",
-      "change": 0.8,
+      "change": -4.13,
       "tag": "3天2板",
       "concepts": [
         "减速器",
@@ -2922,7 +2923,7 @@
     },
     "301053": {
       "name": "远信工业",
-      "change": 16.44,
+      "change": 18.04,
       "tag": "3天2板",
       "concepts": [
         "专精特新",
@@ -2976,7 +2977,7 @@
     },
     "002269": {
       "name": "美邦服饰",
-      "change": -9.09,
+      "change": -8.89,
       "concepts": [
         "三胎概念",
         "IP经济(谷子经济)"
@@ -3070,10 +3071,10 @@
     },
     "885710": {
       "name": "锂电池概念",
-      "change": -1.9,
-      "tag": "6家涨停",
-      "etfName": "电池ETF",
-      "etfChange": 0.83,
+      "change": -0.64,
+      "tag": "8家涨停",
+      "etfName": "储能电池ETF",
+      "etfChange": 0.52,
       "plateType": "concept",
       "hotTag": "5天4次上榜"
     },
@@ -3144,7 +3145,7 @@
     },
     "002396": {
       "name": "星网锐捷",
-      "change": 3.31,
+      "change": 5.97,
       "tag": "2天1板",
       "concepts": [
         "F5G概念",
@@ -3213,7 +3214,7 @@
     },
     "002819": {
       "name": "东方中科",
-      "change": 0.73,
+      "change": 1.56,
       "tag": "2天1板",
       "concepts": [
         "数字水印",
@@ -3230,7 +3231,7 @@
     },
     "000938": {
       "name": "紫光股份",
-      "change": 2.8,
+      "change": 4.66,
       "concepts": [
         "WiFi 6",
         "液冷服务器"
@@ -3387,7 +3388,7 @@
     },
     "688489": {
       "name": "三未信安",
-      "change": 11.11,
+      "change": 8.96,
       "concepts": [
         "量子科技",
         "数字货币"
@@ -3686,7 +3687,7 @@
     },
     "000995": {
       "name": "皇台酒业",
-      "change": 3.49,
+      "change": 2.6,
       "concepts": [
         "白酒概念",
         "乡村振兴"
@@ -3839,16 +3840,16 @@
       "name": "汽车整车",
       "etfName": "智能汽车ETF",
       "plateType": "industry",
-      "change": -0.26,
-      "etfChange": -1.71
+      "change": 0.51,
+      "etfChange": -0.53
     },
     "885741": {
       "name": "中字头股票",
-      "change": 0.69,
-      "tag": "3家涨停",
+      "change": 1.83,
+      "tag": "5家涨停",
       "hotTag": "首次上榜",
-      "etfName": "航空ETF",
-      "etfChange": -2.18,
+      "etfName": "一带一路ETF",
+      "etfChange": 1.68,
       "plateType": "concept"
     },
     "885697": {
@@ -3900,7 +3901,7 @@
     },
     "300374": {
       "name": "中铁装配",
-      "change": 16.38,
+      "change": 19.95,
       "tag": "首板涨停",
       "concepts": [
         "雄安新区",
@@ -3918,11 +3919,12 @@
     },
     "002812": {
       "name": "恩捷股份",
-      "change": 7.73,
+      "change": 10.01,
       "concepts": [
         "钠离子电池",
         "固态电池"
-      ]
+      ],
+      "tag": "首板涨停"
     },
     "601800": {
       "name": "中国交建",
@@ -3958,7 +3960,7 @@
     },
     "601106": {
       "name": "中国一重",
-      "change": 6.13,
+      "change": 9.96,
       "tag": "首板涨停",
       "concepts": [
         "国产航母",
@@ -4008,7 +4010,7 @@
     },
     "600150": {
       "name": "中国船舶",
-      "change": 2.39,
+      "change": 3.69,
       "concepts": [
         "航运概念",
         "同花顺中特估100"
@@ -4016,7 +4018,7 @@
     },
     "600026": {
       "name": "中远海能",
-      "change": 5.95,
+      "change": 7.42,
       "concepts": [
         "航运概念",
         "俄乌冲突概念"
@@ -4032,7 +4034,7 @@
     },
     "601318": {
       "name": "中国平安",
-      "change": 1.25,
+      "change": 1.74,
       "concepts": [
         "证金持股",
         "同花顺中特估100"
@@ -4057,11 +4059,12 @@
     },
     "886045": {
       "name": "同花顺中特估100",
-      "change": 0.87,
+      "change": 1.72,
       "hotTag": "首次上榜",
-      "etfName": "央企回报ETF",
-      "etfChange": 1.54,
-      "plateType": "concept"
+      "etfName": "自由现金流ETF",
+      "etfChange": 1.67,
+      "plateType": "concept",
+      "tag": "1家涨停"
     },
     "002805": {
       "name": "丰元股份",
@@ -4074,7 +4077,7 @@
     },
     "000858": {
       "name": "五粮液",
-      "change": 1.77,
+      "change": 2.05,
       "concepts": [
         "超级品牌",
         "证金持股"
@@ -4082,7 +4085,7 @@
     },
     "300073": {
       "name": "当升科技",
-      "change": 7.31,
+      "change": 7.77,
       "concepts": [
         "钠离子电池",
         "动力电池回收"
@@ -4090,7 +4093,7 @@
     },
     "600809": {
       "name": "山西汾酒",
-      "change": 3.13,
+      "change": 1.96,
       "concepts": [
         "白酒概念",
         "同花顺漂亮100"
@@ -4120,6 +4123,41 @@
         "减速器",
         "人形机器人"
       ]
+    },
+    "002116": {
+      "name": "中国海诚",
+      "change": 10.05,
+      "tag": "首板涨停",
+      "concepts": [
+        "参股券商",
+        "央企国企改革"
+      ]
+    },
+    "603876": {
+      "name": "鼎胜新材",
+      "change": 10.04,
+      "tag": "首板涨停",
+      "concepts": [
+        "钠离子电池",
+        "固态电池"
+      ]
+    },
+    "000151": {
+      "name": "中成股份",
+      "change": 10.0,
+      "tag": "首板涨停",
+      "concepts": [
+        "中俄贸易概念",
+        "虚拟电厂"
+      ]
+    },
+    "884310": {
+      "name": "电池化学品",
+      "change": 4.13,
+      "hotTag": "首次上榜",
+      "etfName": "电池ETF",
+      "etfChange": 2.97,
+      "plateType": "industry"
     }
   },
   "latest": {
@@ -4128,8 +4166,8 @@
         "order": 1,
         "code": "002086",
         "name": "东方海洋",
-        "change": -7.51,
-        "rate": 6255537.0,
+        "change": -10.01,
+        "rate": 6245650.0,
         "tag": "持续上榜",
         "concepts": [
           "预制菜",
@@ -4140,8 +4178,8 @@
         "order": 2,
         "code": "002212",
         "name": "天融信",
-        "change": 2.83,
-        "rate": 5811577.0,
+        "change": 1.46,
+        "rate": 6101092.0,
         "tag": "5天4板",
         "concepts": [
           "电子身份证",
@@ -4152,8 +4190,8 @@
         "order": 3,
         "code": "000888",
         "name": "峨眉山A",
-        "change": -6.29,
-        "rate": 4812313.0,
+        "change": -10.01,
+        "rate": 4892581.0,
         "tag": "2天1板",
         "concepts": [
           "冰雪产业",
@@ -4162,10 +4200,22 @@
       },
       {
         "order": 4,
+        "code": "002439",
+        "name": "启明星辰",
+        "change": 10.02,
+        "rate": 4772836.0,
+        "tag": "4天3板",
+        "concepts": [
+          "数据安全",
+          "电子身份证"
+        ]
+      },
+      {
+        "order": 5,
         "code": "002268",
         "name": "电科网安",
-        "change": -2.5,
-        "rate": 4601803.0,
+        "change": -0.44,
+        "rate": 4338039.0,
         "tag": "持续上榜",
         "concepts": [
           "数字货币",
@@ -4173,23 +4223,11 @@
         ]
       },
       {
-        "order": 5,
-        "code": "002439",
-        "name": "启明星辰",
-        "change": 7.9,
-        "rate": 4434244.0,
-        "tag": "4天2板",
-        "concepts": [
-          "数据安全",
-          "电子身份证"
-        ]
-      },
-      {
         "order": 6,
         "code": "002242",
         "name": "九阳股份",
-        "change": -8.86,
-        "rate": 3891076.0,
+        "change": -10.0,
+        "rate": 3890962.0,
         "tag": "持续上榜",
         "concepts": [
           "净水概念",
@@ -4198,22 +4236,10 @@
       },
       {
         "order": 7,
-        "code": "601360",
-        "name": "三六零",
-        "change": -0.1,
-        "rate": 3498665.0,
-        "tag": null,
-        "concepts": [
-          "国产操作系统",
-          "数据安全"
-        ]
-      },
-      {
-        "order": 8,
         "code": "000795",
         "name": "英洛华",
-        "change": 0.94,
-        "rate": 3327349.0,
+        "change": 2.48,
+        "rate": 3491925.0,
         "tag": "2天1板",
         "concepts": [
           "稀土永磁",
@@ -4221,11 +4247,11 @@
         ]
       },
       {
-        "order": 9,
+        "order": 8,
         "code": "000721",
         "name": "西安饮食",
-        "change": 7.84,
-        "rate": 3142396.0,
+        "change": 1.61,
+        "rate": 3338216.0,
         "tag": "2天1板",
         "concepts": [
           "预制菜",
@@ -4233,11 +4259,23 @@
         ]
       },
       {
+        "order": 9,
+        "code": "601360",
+        "name": "三六零",
+        "change": 0.5,
+        "rate": 3333855.0,
+        "tag": null,
+        "concepts": [
+          "国产操作系统",
+          "数据安全"
+        ]
+      },
+      {
         "order": 10,
         "code": "000837",
         "name": "秦川机床",
-        "change": -2.92,
-        "rate": 3032830.0,
+        "change": -4.98,
+        "rate": 2943605.0,
         "tag": "5天3板",
         "concepts": [
           "减速器",
@@ -4248,8 +4286,8 @@
         "order": 11,
         "code": "300308",
         "name": "中际旭创",
-        "change": -4.52,
-        "rate": 2911787.0,
+        "change": -3.79,
+        "rate": 2850274.0,
         "tag": null,
         "concepts": [
           "共封装光学(CPO)",
@@ -4260,8 +4298,8 @@
         "order": 12,
         "code": "002467",
         "name": "二六三",
-        "change": -8.01,
-        "rate": 2747727.0,
+        "change": -9.31,
+        "rate": 2687548.0,
         "tag": null,
         "concepts": [
           "云办公",
@@ -4270,34 +4308,10 @@
       },
       {
         "order": 13,
-        "code": "002104",
-        "name": "恒宝股份",
-        "change": -7.28,
-        "rate": 2640630.0,
-        "tag": "8天4板",
-        "concepts": [
-          "电子身份证",
-          "数字货币"
-        ]
-      },
-      {
-        "order": 14,
-        "code": "000066",
-        "name": "中国长城",
-        "change": -2.1,
-        "rate": 2629718.0,
-        "tag": "2天1板",
-        "concepts": [
-          "量子科技",
-          "国产操作系统"
-        ]
-      },
-      {
-        "order": 15,
         "code": "000158",
         "name": "常山北明",
-        "change": -6.55,
-        "rate": 2618287.0,
+        "change": -6.1,
+        "rate": 2514624.0,
         "tag": null,
         "concepts": [
           "华为昇腾",
@@ -4305,11 +4319,35 @@
         ]
       },
       {
+        "order": 14,
+        "code": "002104",
+        "name": "恒宝股份",
+        "change": -7.59,
+        "rate": 2471018.0,
+        "tag": "8天4板",
+        "concepts": [
+          "电子身份证",
+          "数字货币"
+        ]
+      },
+      {
+        "order": 15,
+        "code": "002583",
+        "name": "海能达",
+        "change": -7.04,
+        "rate": 2460740.0,
+        "tag": "2天1板",
+        "concepts": [
+          "量子科技",
+          "卫星导航"
+        ]
+      },
+      {
         "order": 16,
         "code": "002017",
         "name": "东信和平",
-        "change": 0.19,
-        "rate": 2446137.0,
+        "change": -0.8,
+        "rate": 2422674.0,
         "tag": null,
         "concepts": [
           "电子身份证",
@@ -4318,22 +4356,22 @@
       },
       {
         "order": 17,
-        "code": "002583",
-        "name": "海能达",
-        "change": -7.24,
-        "rate": 2444785.0,
+        "code": "000066",
+        "name": "中国长城",
+        "change": -1.88,
+        "rate": 2419511.0,
         "tag": "2天1板",
         "concepts": [
           "量子科技",
-          "卫星导航"
+          "国产操作系统"
         ]
       },
       {
         "order": 18,
         "code": "002045",
         "name": "国光电器",
-        "change": -7.98,
-        "rate": 2403505.0,
+        "change": -9.4,
+        "rate": 2352320.0,
         "tag": null,
         "concepts": [
           "智能音箱",
@@ -4344,8 +4382,8 @@
         "order": 19,
         "code": "603232",
         "name": "格尔软件",
-        "change": -1.92,
-        "rate": 2272637.0,
+        "change": -0.6,
+        "rate": 2207915.0,
         "tag": null,
         "concepts": [
           "电子身份证",
@@ -4356,8 +4394,8 @@
         "order": 20,
         "code": "000555",
         "name": "神州信息",
-        "change": -5.22,
-        "rate": 2211197.0,
+        "change": -2.85,
+        "rate": 2186814.0,
         "tag": null,
         "concepts": [
           "数字货币",
@@ -4368,8 +4406,8 @@
         "order": 21,
         "code": "002368",
         "name": "太极股份",
-        "change": 4.67,
-        "rate": 2142647.0,
+        "change": 3.98,
+        "rate": 2160659.0,
         "tag": null,
         "concepts": [
           "DRG/DIP",
@@ -4378,22 +4416,10 @@
       },
       {
         "order": 22,
-        "code": "002235",
-        "name": "安妮股份",
-        "change": 1.62,
-        "rate": 2125381.0,
-        "tag": "4天2板",
-        "concepts": [
-          "Web3.0",
-          "数据要素"
-        ]
-      },
-      {
-        "order": 23,
         "code": "002384",
         "name": "东山精密",
-        "change": -4.8,
-        "rate": 2053374.0,
+        "change": -3.5,
+        "rate": 2068935.0,
         "tag": null,
         "concepts": [
           "共封装光学(CPO)",
@@ -4401,83 +4427,11 @@
         ]
       },
       {
-        "order": 24,
-        "code": "300502",
-        "name": "新易盛",
-        "change": -4.31,
-        "rate": 1946751.0,
-        "tag": null,
-        "concepts": [
-          "共封装光学(CPO)",
-          "5G"
-        ]
-      },
-      {
-        "order": 25,
-        "code": "600410",
-        "name": "华胜天成",
-        "change": -7.06,
-        "rate": 1900325.0,
-        "tag": null,
-        "concepts": [
-          "华为鲲鹏",
-          "网络安全"
-        ]
-      },
-      {
-        "order": 26,
-        "code": "002474",
-        "name": "榕基软件",
-        "change": 9.99,
-        "rate": 1806482.0,
-        "tag": "4天3板",
-        "concepts": [
-          "云办公",
-          "Web3.0"
-        ]
-      },
-      {
-        "order": 27,
-        "code": "300369",
-        "name": "绿盟科技",
-        "change": -2.87,
-        "rate": 1800051.0,
-        "tag": null,
-        "concepts": [
-          "MLOps概念",
-          "华为欧拉"
-        ]
-      },
-      {
-        "order": 28,
-        "code": "000938",
-        "name": "紫光股份",
-        "change": 2.8,
-        "rate": 1780734.0,
-        "tag": null,
-        "concepts": [
-          "WiFi 6",
-          "液冷服务器"
-        ]
-      },
-      {
-        "order": 29,
-        "code": "688795",
-        "name": "摩尔线程",
-        "change": 3.05,
-        "rate": 1747133.0,
-        "tag": null,
-        "concepts": [
-          "芯片概念",
-          "人形机器人"
-        ]
-      },
-      {
-        "order": 30,
+        "order": 23,
         "code": "603169",
         "name": "兰石重装",
-        "change": 0.58,
-        "rate": 1737601.0,
+        "change": 2.32,
+        "rate": 2026076.0,
         "tag": "3天2板",
         "concepts": [
           "超超临界发电",
@@ -4485,23 +4439,59 @@
         ]
       },
       {
-        "order": 31,
-        "code": "000573",
-        "name": "粤宏远A",
-        "change": -6.71,
-        "rate": 1730495.0,
-        "tag": "10天5板",
+        "order": 24,
+        "code": "002235",
+        "name": "安妮股份",
+        "change": 2.74,
+        "rate": 1987438.0,
+        "tag": "4天2板",
         "concepts": [
-          "广东自贸区",
-          "粤港澳大湾区"
+          "Web3.0",
+          "数据要素"
         ]
       },
       {
-        "order": 32,
+        "order": 25,
+        "code": "002474",
+        "name": "榕基软件",
+        "change": 9.99,
+        "rate": 1909877.0,
+        "tag": "4天3板",
+        "concepts": [
+          "云办公",
+          "Web3.0"
+        ]
+      },
+      {
+        "order": 26,
+        "code": "300502",
+        "name": "新易盛",
+        "change": -3.09,
+        "rate": 1898667.0,
+        "tag": null,
+        "concepts": [
+          "共封装光学(CPO)",
+          "5G"
+        ]
+      },
+      {
+        "order": 27,
+        "code": "600410",
+        "name": "华胜天成",
+        "change": -5.82,
+        "rate": 1841129.0,
+        "tag": null,
+        "concepts": [
+          "华为鲲鹏",
+          "网络安全"
+        ]
+      },
+      {
+        "order": 28,
         "code": "002520",
         "name": "日发精机",
-        "change": 0.8,
-        "rate": 1609458.0,
+        "change": -4.13,
+        "rate": 1778328.0,
         "tag": "3天2板",
         "concepts": [
           "减速器",
@@ -4509,11 +4499,59 @@
         ]
       },
       {
+        "order": 29,
+        "code": "000938",
+        "name": "紫光股份",
+        "change": 4.66,
+        "rate": 1694101.0,
+        "tag": null,
+        "concepts": [
+          "WiFi 6",
+          "液冷服务器"
+        ]
+      },
+      {
+        "order": 30,
+        "code": "000573",
+        "name": "粤宏远A",
+        "change": -10.0,
+        "rate": 1646906.0,
+        "tag": "10天5板",
+        "concepts": [
+          "广东自贸区",
+          "粤港澳大湾区"
+        ]
+      },
+      {
+        "order": 31,
+        "code": "300750",
+        "name": "宁德时代",
+        "change": 4.27,
+        "rate": 1602813.0,
+        "tag": null,
+        "concepts": [
+          "钠离子电池",
+          "同花顺漂亮100"
+        ]
+      },
+      {
+        "order": 32,
+        "code": "002724",
+        "name": "海洋王",
+        "change": -10.0,
+        "rate": 1597801.0,
+        "tag": null,
+        "concepts": [
+          "军工",
+          "无人机"
+        ]
+      },
+      {
         "order": 33,
         "code": "002491",
         "name": "通鼎互联",
-        "change": -2.81,
-        "rate": 1605300.0,
+        "change": -1.85,
+        "rate": 1587556.0,
         "tag": "3天2板",
         "concepts": [
           "光纤概念",
@@ -4522,34 +4560,10 @@
       },
       {
         "order": 34,
-        "code": "600120",
-        "name": "浙江东方",
-        "change": -7.59,
-        "rate": 1578626.0,
-        "tag": "4天2板",
-        "concepts": [
-          "量子科技",
-          "信托概念"
-        ]
-      },
-      {
-        "order": 35,
-        "code": "002724",
-        "name": "海洋王",
-        "change": -10.0,
-        "rate": 1571467.0,
-        "tag": null,
-        "concepts": [
-          "军工",
-          "无人机"
-        ]
-      },
-      {
-        "order": 36,
         "code": "003029",
         "name": "吉大正元",
         "change": 10.02,
-        "rate": 1509956.0,
+        "rate": 1580913.0,
         "tag": "2天2板",
         "concepts": [
           "电子身份证",
@@ -4557,23 +4571,59 @@
         ]
       },
       {
-        "order": 37,
-        "code": "300750",
-        "name": "宁德时代",
-        "change": 3.77,
-        "rate": 1405843.0,
-        "tag": null,
+        "order": 35,
+        "code": "603906",
+        "name": "龙蟠科技",
+        "change": 10.0,
+        "rate": 1569133.0,
+        "tag": "首板涨停",
         "concepts": [
           "钠离子电池",
-          "同花顺漂亮100"
+          "动力电池回收"
+        ]
+      },
+      {
+        "order": 36,
+        "code": "688795",
+        "name": "摩尔线程",
+        "change": 2.95,
+        "rate": 1568995.0,
+        "tag": null,
+        "concepts": [
+          "芯片概念",
+          "人形机器人"
+        ]
+      },
+      {
+        "order": 37,
+        "code": "300369",
+        "name": "绿盟科技",
+        "change": -1.85,
+        "rate": 1552988.0,
+        "tag": null,
+        "concepts": [
+          "MLOps概念",
+          "华为欧拉"
         ]
       },
       {
         "order": 38,
+        "code": "600120",
+        "name": "浙江东方",
+        "change": -6.26,
+        "rate": 1473626.0,
+        "tag": "4天2板",
+        "concepts": [
+          "量子科技",
+          "信托概念"
+        ]
+      },
+      {
+        "order": 39,
         "code": "605179",
         "name": "一鸣食品",
-        "change": -7.14,
-        "rate": 1383599.0,
+        "change": -9.17,
+        "rate": 1417748.0,
         "tag": "2天1板",
         "concepts": [
           "乳业",
@@ -4581,95 +4631,11 @@
         ]
       },
       {
-        "order": 39,
-        "code": "002642",
-        "name": "荣联科技",
-        "change": -9.99,
-        "rate": 1365419.0,
-        "tag": null,
-        "concepts": [
-          "华为鲲鹏",
-          "数据安全"
-        ]
-      },
-      {
         "order": 40,
-        "code": "688825",
-        "name": "长鑫科技",
-        "change": -2.02,
-        "rate": 1351115.0,
-        "tag": null,
-        "concepts": [
-          "国家大基金持股",
-          "存储芯片"
-        ]
-      },
-      {
-        "order": 41,
-        "code": "002969",
-        "name": "嘉美包装",
-        "change": -6.67,
-        "rate": 1336138.0,
-        "tag": null,
-        "concepts": [
-          "海峡两岸",
-          "2026中报预增"
-        ]
-      },
-      {
-        "order": 42,
-        "code": "688489",
-        "name": "三未信安",
-        "change": 11.11,
-        "rate": 1324157.0,
-        "tag": null,
-        "concepts": [
-          "量子科技",
-          "数字货币"
-        ]
-      },
-      {
-        "order": 43,
-        "code": "300394",
-        "name": "天孚通信",
-        "change": -2.59,
-        "rate": 1278506.0,
-        "tag": null,
-        "concepts": [
-          "共封装光学(CPO)",
-          "光纤概念"
-        ]
-      },
-      {
-        "order": 44,
-        "code": "002396",
-        "name": "星网锐捷",
-        "change": 3.31,
-        "rate": 1254221.0,
-        "tag": "2天1板",
-        "concepts": [
-          "F5G概念",
-          "WiFi 6"
-        ]
-      },
-      {
-        "order": 45,
-        "code": "300386",
-        "name": "飞天诚信",
-        "change": -6.78,
-        "rate": 1240667.0,
-        "tag": null,
-        "concepts": [
-          "数字货币",
-          "跨境支付(CIPS)"
-        ]
-      },
-      {
-        "order": 46,
         "code": "600392",
         "name": "盛和资源",
-        "change": 3.58,
-        "rate": 1222857.0,
+        "change": 7.28,
+        "rate": 1362952.0,
         "tag": null,
         "concepts": [
           "稀土永磁",
@@ -4677,11 +4643,83 @@
         ]
       },
       {
+        "order": 41,
+        "code": "002642",
+        "name": "荣联科技",
+        "change": -9.99,
+        "rate": 1361519.0,
+        "tag": null,
+        "concepts": [
+          "华为鲲鹏",
+          "数据安全"
+        ]
+      },
+      {
+        "order": 42,
+        "code": "688825",
+        "name": "长鑫科技",
+        "change": -1.25,
+        "rate": 1301367.0,
+        "tag": null,
+        "concepts": [
+          "国家大基金持股",
+          "存储芯片"
+        ]
+      },
+      {
+        "order": 43,
+        "code": "002912",
+        "name": "中新赛克",
+        "change": 10.02,
+        "rate": 1277518.0,
+        "tag": "2天2板",
+        "concepts": [
+          "财税数字化",
+          "数据安全"
+        ]
+      },
+      {
+        "order": 44,
+        "code": "002969",
+        "name": "嘉美包装",
+        "change": -7.94,
+        "rate": 1276376.0,
+        "tag": null,
+        "concepts": [
+          "海峡两岸",
+          "2026中报预增"
+        ]
+      },
+      {
+        "order": 45,
+        "code": "002396",
+        "name": "星网锐捷",
+        "change": 5.97,
+        "rate": 1262588.0,
+        "tag": "2天1板",
+        "concepts": [
+          "F5G概念",
+          "WiFi 6"
+        ]
+      },
+      {
+        "order": 46,
+        "code": "688489",
+        "name": "三未信安",
+        "change": 8.96,
+        "rate": 1221153.0,
+        "tag": null,
+        "concepts": [
+          "量子科技",
+          "数字货币"
+        ]
+      },
+      {
         "order": 47,
         "code": "002607",
         "name": "中公教育",
         "change": -9.64,
-        "rate": 1214565.0,
+        "rate": 1217177.0,
         "tag": null,
         "concepts": [
           "职业教育",
@@ -4690,38 +4728,38 @@
       },
       {
         "order": 48,
-        "code": "300454",
-        "name": "深信服",
-        "change": -0.74,
-        "rate": 1213477.0,
+        "code": "601398",
+        "name": "工商银行",
+        "change": 1.01,
+        "rate": 1210890.0,
         "tag": null,
         "concepts": [
-          "数据安全",
-          "网络安全"
+          "证金持股",
+          "同花顺中特估100"
         ]
       },
       {
         "order": 49,
-        "code": "002197",
-        "name": "证通电子",
-        "change": -6.64,
-        "rate": 1202167.0,
-        "tag": "2天1板",
+        "code": "600519",
+        "name": "贵州茅台",
+        "change": 2.56,
+        "rate": 1195976.0,
+        "tag": null,
         "concepts": [
-          "数字水印",
-          "网络安全"
+          "超级品牌",
+          "同花顺漂亮100"
         ]
       },
       {
         "order": 50,
-        "code": "002101",
-        "name": "广东鸿图",
-        "change": -7.78,
-        "rate": 1199941.0,
-        "tag": "7天4板",
+        "code": "300394",
+        "name": "天孚通信",
+        "change": -1.88,
+        "rate": 1182417.0,
+        "tag": null,
         "concepts": [
-          "两轮车",
-          "一体化压铸"
+          "共封装光学(CPO)",
+          "光纤概念"
         ]
       }
     ],
@@ -4730,8 +4768,8 @@
         "order": 1,
         "code": "002212",
         "name": "天融信",
-        "change": 2.83,
-        "rate": 1652322.0,
+        "change": 1.46,
+        "rate": 1193622.0,
         "tag": "5天4板",
         "concepts": [
           "电子身份证",
@@ -4742,9 +4780,9 @@
         "order": 2,
         "code": "002439",
         "name": "启明星辰",
-        "change": 7.9,
-        "rate": 1130320.0,
-        "tag": "4天2板",
+        "change": 10.02,
+        "rate": 796314.0,
+        "tag": "4天3板",
         "concepts": [
           "数据安全",
           "电子身份证"
@@ -4754,8 +4792,8 @@
         "order": 3,
         "code": "002086",
         "name": "东方海洋",
-        "change": -7.51,
-        "rate": 969848.0,
+        "change": -10.01,
+        "rate": 709052.0,
         "tag": "持续上榜",
         "concepts": [
           "预制菜",
@@ -4766,8 +4804,8 @@
         "order": 4,
         "code": "000888",
         "name": "峨眉山A",
-        "change": -6.29,
-        "rate": 808624.0,
+        "change": -10.01,
+        "rate": 604943.0,
         "tag": "2天1板",
         "concepts": [
           "冰雪产业",
@@ -4778,8 +4816,8 @@
         "order": 5,
         "code": "000721",
         "name": "西安饮食",
-        "change": 7.84,
-        "rate": 704150.0,
+        "change": 1.61,
+        "rate": 533169.0,
         "tag": "2天1板",
         "concepts": [
           "预制菜",
@@ -4788,22 +4826,22 @@
       },
       {
         "order": 6,
-        "code": "002474",
-        "name": "榕基软件",
-        "change": 9.99,
-        "rate": 677747.0,
-        "tag": "4天3板",
+        "code": "601360",
+        "name": "三六零",
+        "change": 0.5,
+        "rate": 494749.0,
+        "tag": null,
         "concepts": [
-          "云办公",
-          "Web3.0"
+          "国产操作系统",
+          "数据安全"
         ]
       },
       {
         "order": 7,
         "code": "002268",
         "name": "电科网安",
-        "change": -2.5,
-        "rate": 660082.0,
+        "change": -0.44,
+        "rate": 474415.0,
         "tag": "持续上榜",
         "concepts": [
           "数字货币",
@@ -4812,34 +4850,22 @@
       },
       {
         "order": 8,
-        "code": "601360",
-        "name": "三六零",
-        "change": -0.1,
-        "rate": 582211.0,
-        "tag": null,
+        "code": "002474",
+        "name": "榕基软件",
+        "change": 9.99,
+        "rate": 437361.0,
+        "tag": "4天3板",
         "concepts": [
-          "国产操作系统",
-          "数据安全"
+          "云办公",
+          "Web3.0"
         ]
       },
       {
         "order": 9,
-        "code": "603169",
-        "name": "兰石重装",
-        "change": 0.58,
-        "rate": 562591.0,
-        "tag": "3天2板",
-        "concepts": [
-          "超超临界发电",
-          "光热发电"
-        ]
-      },
-      {
-        "order": 10,
         "code": "000795",
         "name": "英洛华",
-        "change": 0.94,
-        "rate": 558946.0,
+        "change": 2.48,
+        "rate": 421614.0,
         "tag": "2天1板",
         "concepts": [
           "稀土永磁",
@@ -4847,11 +4873,23 @@
         ]
       },
       {
+        "order": 10,
+        "code": "002467",
+        "name": "二六三",
+        "change": -9.31,
+        "rate": 404403.0,
+        "tag": null,
+        "concepts": [
+          "云办公",
+          "Web3.0"
+        ]
+      },
+      {
         "order": 11,
         "code": "003029",
         "name": "吉大正元",
         "change": 10.02,
-        "rate": 541965.0,
+        "rate": 370655.0,
         "tag": "2天2板",
         "concepts": [
           "电子身份证",
@@ -4860,22 +4898,10 @@
       },
       {
         "order": 12,
-        "code": "002467",
-        "name": "二六三",
-        "change": -8.01,
-        "rate": 523713.0,
-        "tag": null,
-        "concepts": [
-          "云办公",
-          "Web3.0"
-        ]
-      },
-      {
-        "order": 13,
         "code": "002242",
         "name": "九阳股份",
-        "change": -8.86,
-        "rate": 494728.0,
+        "change": -10.0,
+        "rate": 360496.0,
         "tag": "持续上榜",
         "concepts": [
           "净水概念",
@@ -4883,35 +4909,23 @@
         ]
       },
       {
+        "order": 13,
+        "code": "603169",
+        "name": "兰石重装",
+        "change": 2.32,
+        "rate": 357305.0,
+        "tag": "3天2板",
+        "concepts": [
+          "超超临界发电",
+          "光热发电"
+        ]
+      },
+      {
         "order": 14,
-        "code": "000837",
-        "name": "秦川机床",
-        "change": -2.92,
-        "rate": 485791.0,
-        "tag": "5天3板",
-        "concepts": [
-          "减速器",
-          "工业母机"
-        ]
-      },
-      {
-        "order": 15,
-        "code": "002583",
-        "name": "海能达",
-        "change": -7.24,
-        "rate": 456149.0,
-        "tag": "2天1板",
-        "concepts": [
-          "量子科技",
-          "卫星导航"
-        ]
-      },
-      {
-        "order": 16,
         "code": "002104",
         "name": "恒宝股份",
-        "change": -7.28,
-        "rate": 430402.0,
+        "change": -7.59,
+        "rate": 331323.0,
         "tag": "8天4板",
         "concepts": [
           "电子身份证",
@@ -4919,11 +4933,11 @@
         ]
       },
       {
-        "order": 17,
+        "order": 15,
         "code": "002017",
         "name": "东信和平",
-        "change": 0.19,
-        "rate": 381313.0,
+        "change": -0.8,
+        "rate": 324238.0,
         "tag": null,
         "concepts": [
           "电子身份证",
@@ -4931,47 +4945,47 @@
         ]
       },
       {
-        "order": 18,
-        "code": "002912",
-        "name": "中新赛克",
-        "change": 10.02,
-        "rate": 379230.0,
-        "tag": "2天2板",
+        "order": 16,
+        "code": "000837",
+        "name": "秦川机床",
+        "change": -4.98,
+        "rate": 318666.0,
+        "tag": "5天3板",
         "concepts": [
-          "财税数字化",
-          "数据安全"
+          "减速器",
+          "工业母机"
+        ]
+      },
+      {
+        "order": 17,
+        "code": "002583",
+        "name": "海能达",
+        "change": -7.04,
+        "rate": 311909.0,
+        "tag": "2天1板",
+        "concepts": [
+          "量子科技",
+          "卫星导航"
+        ]
+      },
+      {
+        "order": 18,
+        "code": "603232",
+        "name": "格尔软件",
+        "change": -0.6,
+        "rate": 237694.0,
+        "tag": null,
+        "concepts": [
+          "电子身份证",
+          "数字货币"
         ]
       },
       {
         "order": 19,
-        "code": "000555",
-        "name": "神州信息",
-        "change": -5.22,
-        "rate": 329229.0,
-        "tag": null,
-        "concepts": [
-          "数字货币",
-          "跨境支付(CIPS)"
-        ]
-      },
-      {
-        "order": 20,
-        "code": "002520",
-        "name": "日发精机",
-        "change": 0.8,
-        "rate": 305374.0,
-        "tag": "3天2板",
-        "concepts": [
-          "减速器",
-          "人形机器人"
-        ]
-      },
-      {
-        "order": 21,
         "code": "002491",
         "name": "通鼎互联",
-        "change": -2.81,
-        "rate": 297308.0,
+        "change": -1.85,
+        "rate": 230624.0,
         "tag": "3天2板",
         "concepts": [
           "光纤概念",
@@ -4979,23 +4993,35 @@
         ]
       },
       {
-        "order": 22,
-        "code": "000158",
-        "name": "常山北明",
-        "change": -6.55,
-        "rate": 282503.0,
+        "order": 20,
+        "code": "000555",
+        "name": "神州信息",
+        "change": -2.85,
+        "rate": 227321.0,
         "tag": null,
         "concepts": [
-          "华为昇腾",
-          "华为盘古"
+          "数字货币",
+          "跨境支付(CIPS)"
         ]
       },
       {
-        "order": 23,
+        "order": 21,
+        "code": "002520",
+        "name": "日发精机",
+        "change": -4.13,
+        "rate": 225841.0,
+        "tag": "3天2板",
+        "concepts": [
+          "减速器",
+          "人形机器人"
+        ]
+      },
+      {
+        "order": 22,
         "code": "002045",
         "name": "国光电器",
-        "change": -7.98,
-        "rate": 281748.0,
+        "change": -9.4,
+        "rate": 221611.0,
         "tag": null,
         "concepts": [
           "智能音箱",
@@ -5003,35 +5029,11 @@
         ]
       },
       {
-        "order": 24,
-        "code": "603232",
-        "name": "格尔软件",
-        "change": -1.92,
-        "rate": 276869.0,
-        "tag": null,
-        "concepts": [
-          "电子身份证",
-          "数字货币"
-        ]
-      },
-      {
-        "order": 25,
-        "code": "002396",
-        "name": "星网锐捷",
-        "change": 3.31,
-        "rate": 273101.0,
-        "tag": "2天1板",
-        "concepts": [
-          "F5G概念",
-          "WiFi 6"
-        ]
-      },
-      {
-        "order": 26,
+        "order": 23,
         "code": "000066",
         "name": "中国长城",
-        "change": -2.1,
-        "rate": 266201.0,
+        "change": -1.88,
+        "rate": 216752.0,
         "tag": "2天1板",
         "concepts": [
           "量子科技",
@@ -5039,23 +5041,23 @@
         ]
       },
       {
-        "order": 27,
-        "code": "002235",
-        "name": "安妮股份",
-        "change": 1.62,
-        "rate": 263131.0,
-        "tag": "4天2板",
+        "order": 24,
+        "code": "000158",
+        "name": "常山北明",
+        "change": -6.1,
+        "rate": 215876.0,
+        "tag": null,
         "concepts": [
-          "Web3.0",
-          "数据要素"
+          "华为昇腾",
+          "华为盘古"
         ]
       },
       {
-        "order": 28,
+        "order": 25,
         "code": "002594",
         "name": "比亚迪",
-        "change": 4.85,
-        "rate": 254057.0,
+        "change": 5.38,
+        "rate": 211371.0,
         "tag": null,
         "concepts": [
           "同花顺漂亮100",
@@ -5063,35 +5065,47 @@
         ]
       },
       {
+        "order": 26,
+        "code": "002235",
+        "name": "安妮股份",
+        "change": 2.74,
+        "rate": 203860.0,
+        "tag": "4天2板",
+        "concepts": [
+          "Web3.0",
+          "数据要素"
+        ]
+      },
+      {
+        "order": 27,
+        "code": "002396",
+        "name": "星网锐捷",
+        "change": 5.97,
+        "rate": 202775.0,
+        "tag": "2天1板",
+        "concepts": [
+          "F5G概念",
+          "WiFi 6"
+        ]
+      },
+      {
+        "order": 28,
+        "code": "002912",
+        "name": "中新赛克",
+        "change": 10.02,
+        "rate": 193472.0,
+        "tag": "2天2板",
+        "concepts": [
+          "财税数字化",
+          "数据安全"
+        ]
+      },
+      {
         "order": 29,
-        "code": "002724",
-        "name": "海洋王",
-        "change": -10.0,
-        "rate": 234099.0,
-        "tag": null,
-        "concepts": [
-          "军工",
-          "无人机"
-        ]
-      },
-      {
-        "order": 30,
-        "code": "603906",
-        "name": "龙蟠科技",
-        "change": 10.0,
-        "rate": 230733.0,
-        "tag": "首板涨停",
-        "concepts": [
-          "钠离子电池",
-          "动力电池回收"
-        ]
-      },
-      {
-        "order": 31,
         "code": "600850",
         "name": "电科数字",
         "change": 9.99,
-        "rate": 222550.0,
+        "rate": 190852.0,
         "tag": "首板涨停",
         "concepts": [
           "华为鲲鹏",
@@ -5099,11 +5113,11 @@
         ]
       },
       {
-        "order": 32,
+        "order": 30,
         "code": "600410",
         "name": "华胜天成",
-        "change": -7.06,
-        "rate": 221747.0,
+        "change": -5.82,
+        "rate": 169964.0,
         "tag": null,
         "concepts": [
           "华为鲲鹏",
@@ -5111,71 +5125,11 @@
         ]
       },
       {
-        "order": 33,
-        "code": "002819",
-        "name": "东方中科",
-        "change": 0.73,
-        "rate": 213376.0,
-        "tag": "2天1板",
-        "concepts": [
-          "数字水印",
-          "云办公"
-        ]
-      },
-      {
-        "order": 34,
-        "code": "002607",
-        "name": "中公教育",
-        "change": -9.64,
-        "rate": 204244.0,
-        "tag": null,
-        "concepts": [
-          "职业教育",
-          "乡村振兴"
-        ]
-      },
-      {
-        "order": 35,
-        "code": "002969",
-        "name": "嘉美包装",
-        "change": -6.67,
-        "rate": 201736.0,
-        "tag": null,
-        "concepts": [
-          "海峡两岸",
-          "2026中报预增"
-        ]
-      },
-      {
-        "order": 36,
-        "code": "300308",
-        "name": "中际旭创",
-        "change": -4.52,
-        "rate": 201439.0,
-        "tag": null,
-        "concepts": [
-          "共封装光学(CPO)",
-          "F5G概念"
-        ]
-      },
-      {
-        "order": 37,
-        "code": "002384",
-        "name": "东山精密",
-        "change": -4.8,
-        "rate": 198661.0,
-        "tag": null,
-        "concepts": [
-          "共封装光学(CPO)",
-          "光纤概念"
-        ]
-      },
-      {
-        "order": 38,
+        "order": 31,
         "code": "300750",
         "name": "宁德时代",
-        "change": 3.77,
-        "rate": 196607.0,
+        "change": 4.27,
+        "rate": 167061.0,
         "tag": null,
         "concepts": [
           "钠离子电池",
@@ -5183,95 +5137,35 @@
         ]
       },
       {
-        "order": 39,
-        "code": "000402",
-        "name": "金融街",
-        "change": 10.12,
-        "rate": 194049.0,
-        "tag": "2天2板",
-        "concepts": [
-          "特色小镇",
-          "物业管理"
-        ]
-      },
-      {
-        "order": 40,
-        "code": "300779",
-        "name": "惠城环保",
-        "change": 20.01,
-        "rate": 193536.0,
-        "tag": "2天2板",
-        "concepts": [
-          "稀土永磁",
-          "钒电池"
-        ]
-      },
-      {
-        "order": 41,
-        "code": "600665",
-        "name": "天地源",
-        "change": 10.04,
-        "rate": 192580.0,
-        "tag": "3天3板",
-        "concepts": [
-          "物业管理",
-          "西部大开发"
-        ]
-      },
-      {
-        "order": 42,
-        "code": "002368",
-        "name": "太极股份",
-        "change": 4.67,
-        "rate": 185527.0,
+        "order": 32,
+        "code": "300308",
+        "name": "中际旭创",
+        "change": -3.79,
+        "rate": 165757.0,
         "tag": null,
         "concepts": [
-          "DRG/DIP",
-          "财税数字化"
+          "共封装光学(CPO)",
+          "F5G概念"
         ]
       },
       {
-        "order": 43,
-        "code": "002708",
-        "name": "光洋股份",
-        "change": 4.31,
-        "rate": 183774.0,
-        "tag": "2天1板",
+        "order": 33,
+        "code": "002724",
+        "name": "海洋王",
+        "change": -10.0,
+        "rate": 162541.0,
+        "tag": null,
         "concepts": [
-          "减速器",
-          "人形机器人"
+          "军工",
+          "无人机"
         ]
       },
       {
-        "order": 44,
-        "code": "002482",
-        "name": "广田集团",
-        "change": 10.43,
-        "rate": 180418.0,
-        "tag": "首板涨停",
-        "concepts": [
-          "深圳国企改革",
-          "装配式建筑"
-        ]
-      },
-      {
-        "order": 45,
-        "code": "000573",
-        "name": "粤宏远A",
-        "change": -6.71,
-        "rate": 179071.0,
-        "tag": "10天5板",
-        "concepts": [
-          "广东自贸区",
-          "粤港澳大湾区"
-        ]
-      },
-      {
-        "order": 46,
+        "order": 34,
         "code": "688489",
         "name": "三未信安",
-        "change": 11.11,
-        "rate": 170437.0,
+        "change": 8.96,
+        "rate": 156853.0,
         "tag": null,
         "concepts": [
           "量子科技",
@@ -5279,11 +5173,71 @@
         ]
       },
       {
-        "order": 47,
+        "order": 35,
+        "code": "603906",
+        "name": "龙蟠科技",
+        "change": 10.0,
+        "rate": 155627.0,
+        "tag": "首板涨停",
+        "concepts": [
+          "钠离子电池",
+          "动力电池回收"
+        ]
+      },
+      {
+        "order": 36,
+        "code": "002384",
+        "name": "东山精密",
+        "change": -3.5,
+        "rate": 154741.0,
+        "tag": null,
+        "concepts": [
+          "共封装光学(CPO)",
+          "光纤概念"
+        ]
+      },
+      {
+        "order": 37,
+        "code": "002708",
+        "name": "光洋股份",
+        "change": 2.01,
+        "rate": 151439.0,
+        "tag": "2天1板",
+        "concepts": [
+          "减速器",
+          "人形机器人"
+        ]
+      },
+      {
+        "order": 38,
+        "code": "002368",
+        "name": "太极股份",
+        "change": 3.98,
+        "rate": 150131.0,
+        "tag": null,
+        "concepts": [
+          "DRG/DIP",
+          "财税数字化"
+        ]
+      },
+      {
+        "order": 39,
+        "code": "002969",
+        "name": "嘉美包装",
+        "change": -7.94,
+        "rate": 135392.0,
+        "tag": null,
+        "concepts": [
+          "海峡两岸",
+          "2026中报预增"
+        ]
+      },
+      {
+        "order": 40,
         "code": "000938",
         "name": "紫光股份",
-        "change": 2.8,
-        "rate": 156701.0,
+        "change": 4.66,
+        "rate": 135053.0,
         "tag": null,
         "concepts": [
           "WiFi 6",
@@ -5291,11 +5245,35 @@
         ]
       },
       {
-        "order": 48,
+        "order": 41,
+        "code": "000573",
+        "name": "粤宏远A",
+        "change": -10.0,
+        "rate": 126009.0,
+        "tag": "10天5板",
+        "concepts": [
+          "广东自贸区",
+          "粤港澳大湾区"
+        ]
+      },
+      {
+        "order": 42,
+        "code": "002607",
+        "name": "中公教育",
+        "change": -9.64,
+        "rate": 123786.0,
+        "tag": null,
+        "concepts": [
+          "职业教育",
+          "乡村振兴"
+        ]
+      },
+      {
+        "order": 43,
         "code": "600120",
         "name": "浙江东方",
-        "change": -7.59,
-        "rate": 155574.0,
+        "change": -6.26,
+        "rate": 123661.0,
         "tag": "4天2板",
         "concepts": [
           "量子科技",
@@ -5303,11 +5281,11 @@
         ]
       },
       {
-        "order": 49,
+        "order": 44,
         "code": "002642",
         "name": "荣联科技",
         "change": -9.99,
-        "rate": 154218.0,
+        "rate": 121304.0,
         "tag": null,
         "concepts": [
           "华为鲲鹏",
@@ -5315,15 +5293,75 @@
         ]
       },
       {
-        "order": 50,
-        "code": "605179",
-        "name": "一鸣食品",
-        "change": -7.14,
-        "rate": 146520.0,
+        "order": 45,
+        "code": "300502",
+        "name": "新易盛",
+        "change": -3.09,
+        "rate": 116954.0,
+        "tag": null,
+        "concepts": [
+          "共封装光学(CPO)",
+          "5G"
+        ]
+      },
+      {
+        "order": 46,
+        "code": "002709",
+        "name": "天赐材料",
+        "change": 6.36,
+        "rate": 115166.0,
+        "tag": null,
+        "concepts": [
+          "钠离子电池",
+          "固态电池"
+        ]
+      },
+      {
+        "order": 47,
+        "code": "000678",
+        "name": "襄阳轴承",
+        "change": -9.8,
+        "rate": 114076.0,
+        "tag": null,
+        "concepts": [
+          "减速器",
+          "农机"
+        ]
+      },
+      {
+        "order": 48,
+        "code": "002819",
+        "name": "东方中科",
+        "change": 1.56,
+        "rate": 113032.0,
         "tag": "2天1板",
         "concepts": [
-          "乳业",
-          "三胎概念"
+          "数字水印",
+          "云办公"
+        ]
+      },
+      {
+        "order": 49,
+        "code": "300779",
+        "name": "惠城环保",
+        "change": 20.01,
+        "rate": 111080.0,
+        "tag": "2天2板",
+        "concepts": [
+          "稀土永磁",
+          "钒电池"
+        ]
+      },
+      {
+        "order": 50,
+        "code": "600654",
+        "name": "中安科",
+        "change": 9.86,
+        "rate": 110137.0,
+        "tag": "首板涨停",
+        "concepts": [
+          "网络安全",
+          "信创"
         ]
       }
     ],
@@ -5333,7 +5371,7 @@
         "code": "603906",
         "name": "龙蟠科技",
         "change": 10.0,
-        "rate": 398408.0,
+        "rate": 116554.8,
         "tag": "首板涨停",
         "concepts": [
           "钠离子电池",
@@ -5342,22 +5380,10 @@
       },
       {
         "order": 2,
-        "code": "002439",
-        "name": "启明星辰",
-        "change": 7.9,
-        "rate": 338592.5,
-        "tag": "4天2板",
-        "concepts": [
-          "数据安全",
-          "电子身份证"
-        ]
-      },
-      {
-        "order": 3,
         "code": "600519",
         "name": "贵州茅台",
-        "change": 1.9,
-        "rate": 313902.3,
+        "change": 2.56,
+        "rate": 100478.4,
         "tag": null,
         "concepts": [
           "超级品牌",
@@ -5365,35 +5391,23 @@
         ]
       },
       {
+        "order": 3,
+        "code": "002474",
+        "name": "榕基软件",
+        "change": 9.99,
+        "rate": 91016.9,
+        "tag": "4天3板",
+        "concepts": [
+          "云办公",
+          "Web3.0"
+        ]
+      },
+      {
         "order": 4,
-        "code": "002212",
-        "name": "天融信",
-        "change": 2.83,
-        "rate": 289515.4,
-        "tag": "5天4板",
-        "concepts": [
-          "电子身份证",
-          "财税数字化"
-        ]
-      },
-      {
-        "order": 5,
-        "code": "603169",
-        "name": "兰石重装",
-        "change": 0.58,
-        "rate": 288474.8,
-        "tag": "3天2板",
-        "concepts": [
-          "超超临界发电",
-          "光热发电"
-        ]
-      },
-      {
-        "order": 6,
         "code": "300750",
         "name": "宁德时代",
-        "change": 3.77,
-        "rate": 196969.7,
+        "change": 4.25,
+        "rate": 66767.3,
         "tag": null,
         "concepts": [
           "钠离子电池",
@@ -5401,23 +5415,11 @@
         ]
       },
       {
-        "order": 7,
-        "code": "000721",
-        "name": "西安饮食",
-        "change": 8.07,
-        "rate": 195820.0,
-        "tag": "2天1板",
-        "concepts": [
-          "预制菜",
-          "职业教育"
-        ]
-      },
-      {
-        "order": 8,
+        "order": 5,
         "code": "603026",
         "name": "石大胜华",
         "change": 10.01,
-        "rate": 175192.9,
+        "rate": 65241.0,
         "tag": "3天2板",
         "concepts": [
           "氟化工概念",
@@ -5425,15 +5427,51 @@
         ]
       },
       {
-        "order": 9,
-        "code": "002520",
-        "name": "日发精机",
-        "change": 0.8,
-        "rate": 168869.8,
+        "order": 6,
+        "code": "603169",
+        "name": "兰石重装",
+        "change": 2.32,
+        "rate": 62709.5,
         "tag": "3天2板",
         "concepts": [
-          "减速器",
-          "人形机器人"
+          "超超临界发电",
+          "光热发电"
+        ]
+      },
+      {
+        "order": 7,
+        "code": "002439",
+        "name": "启明星辰",
+        "change": 10.02,
+        "rate": 58567.9,
+        "tag": "4天3板",
+        "concepts": [
+          "数据安全",
+          "电子身份证"
+        ]
+      },
+      {
+        "order": 8,
+        "code": "002594",
+        "name": "比亚迪",
+        "change": 5.36,
+        "rate": 50650.4,
+        "tag": null,
+        "concepts": [
+          "同花顺漂亮100",
+          "超级品牌"
+        ]
+      },
+      {
+        "order": 9,
+        "code": "000795",
+        "name": "英洛华",
+        "change": 2.48,
+        "rate": 50284.6,
+        "tag": "2天1板",
+        "concepts": [
+          "稀土永磁",
+          "小金属概念"
         ]
       },
       {
@@ -5441,7 +5479,7 @@
         "code": "301292",
         "name": "海科新源",
         "change": 19.99,
-        "rate": 167117.5,
+        "rate": 49923.1,
         "tag": "首板涨停",
         "concepts": [
           "钠离子电池",
@@ -5450,310 +5488,10 @@
       },
       {
         "order": 11,
-        "code": "000795",
-        "name": "英洛华",
-        "change": 0.94,
-        "rate": 164575.8,
-        "tag": "2天1板",
-        "concepts": [
-          "稀土永磁",
-          "小金属概念"
-        ]
-      },
-      {
-        "order": 12,
-        "code": "600392",
-        "name": "盛和资源",
-        "change": 3.58,
-        "rate": 140095.4,
-        "tag": null,
-        "concepts": [
-          "稀土永磁",
-          "苹果概念"
-        ]
-      },
-      {
-        "order": 13,
-        "code": "300340",
-        "name": "科恒股份",
-        "change": 13.37,
-        "rate": 132244.5,
-        "tag": null,
-        "concepts": [
-          "钠离子电池",
-          "固态电池"
-        ]
-      },
-      {
-        "order": 14,
-        "code": "002594",
-        "name": "比亚迪",
-        "change": 4.85,
-        "rate": 128457.1,
-        "tag": null,
-        "concepts": [
-          "同花顺漂亮100",
-          "超级品牌"
-        ]
-      },
-      {
-        "order": 15,
-        "code": "000995",
-        "name": "皇台酒业",
-        "change": 3.49,
-        "rate": 123240.8,
-        "tag": null,
-        "concepts": [
-          "白酒概念",
-          "乡村振兴"
-        ]
-      },
-      {
-        "order": 16,
-        "code": "002474",
-        "name": "榕基软件",
-        "change": 9.99,
-        "rate": 103394.2,
-        "tag": "4天3板",
-        "concepts": [
-          "云办公",
-          "Web3.0"
-        ]
-      },
-      {
-        "order": 17,
-        "code": "002709",
-        "name": "天赐材料",
-        "change": 4.43,
-        "rate": 87116.5,
-        "tag": null,
-        "concepts": [
-          "钠离子电池",
-          "固态电池"
-        ]
-      },
-      {
-        "order": 18,
-        "code": "002912",
-        "name": "中新赛克",
-        "change": 10.02,
-        "rate": 86552.1,
-        "tag": "2天2板",
-        "concepts": [
-          "财税数字化",
-          "数据安全"
-        ]
-      },
-      {
-        "order": 19,
-        "code": "002812",
-        "name": "恩捷股份",
-        "change": 7.73,
-        "rate": 82463.8,
-        "tag": null,
-        "concepts": [
-          "钠离子电池",
-          "固态电池"
-        ]
-      },
-      {
-        "order": 20,
-        "code": "601398",
-        "name": "工商银行",
-        "change": 0.45,
-        "rate": 82300.4,
-        "tag": null,
-        "concepts": [
-          "证金持股",
-          "同花顺中特估100"
-        ]
-      },
-      {
-        "order": 21,
-        "code": "002805",
-        "name": "丰元股份",
-        "change": 9.98,
-        "rate": 81651.5,
-        "tag": "首板涨停",
-        "concepts": [
-          "钠离子电池",
-          "固态电池"
-        ]
-      },
-      {
-        "order": 22,
-        "code": "000888",
-        "name": "峨眉山A",
-        "change": -6.29,
-        "rate": 80268.2,
-        "tag": "2天1板",
-        "concepts": [
-          "冰雪产业",
-          "啤酒概念"
-        ]
-      },
-      {
-        "order": 23,
-        "code": "002245",
-        "name": "蔚蓝锂芯",
-        "change": 2.66,
-        "rate": 79690.2,
-        "tag": null,
-        "concepts": [
-          "固态电池",
-          "MiniLED"
-        ]
-      },
-      {
-        "order": 24,
-        "code": "000858",
-        "name": "五粮液",
-        "change": 1.77,
-        "rate": 78277.6,
-        "tag": null,
-        "concepts": [
-          "超级品牌",
-          "证金持股"
-        ]
-      },
-      {
-        "order": 25,
-        "code": "301053",
-        "name": "远信工业",
-        "change": 16.44,
-        "rate": 76475.8,
-        "tag": "3天2板",
-        "concepts": [
-          "专精特新",
-          "新型工业化"
-        ]
-      },
-      {
-        "order": 26,
-        "code": "002164",
-        "name": "宁波东力",
-        "change": 1.27,
-        "rate": 76301.1,
-        "tag": null,
-        "concepts": [
-          "减速器",
-          "人形机器人"
-        ]
-      },
-      {
-        "order": 27,
-        "code": "300073",
-        "name": "当升科技",
-        "change": 7.31,
-        "rate": 71911.9,
-        "tag": null,
-        "concepts": [
-          "钠离子电池",
-          "动力电池回收"
-        ]
-      },
-      {
-        "order": 28,
-        "code": "003029",
-        "name": "吉大正元",
-        "change": 10.02,
-        "rate": 70957.1,
-        "tag": "2天2板",
-        "concepts": [
-          "电子身份证",
-          "量子科技"
-        ]
-      },
-      {
-        "order": 29,
-        "code": "300374",
-        "name": "中铁装配",
-        "change": 16.38,
-        "rate": 67567.2,
-        "tag": null,
-        "concepts": [
-          "雄安新区",
-          "新疆振兴"
-        ]
-      },
-      {
-        "order": 30,
-        "code": "002058",
-        "name": "紫竹高科",
-        "change": 4.22,
-        "rate": 66675.1,
-        "tag": null,
-        "concepts": [
-          "固态电池",
-          "锂电池概念"
-        ]
-      },
-      {
-        "order": 31,
-        "code": "600241",
-        "name": "时代万恒",
-        "change": 9.94,
-        "rate": 61386.4,
-        "tag": "3天2板",
-        "concepts": [
-          "国企改革",
-          "锂电池概念"
-        ]
-      },
-      {
-        "order": 32,
-        "code": "601106",
-        "name": "中国一重",
-        "change": 6.13,
-        "rate": 60020.1,
-        "tag": null,
-        "concepts": [
-          "国产航母",
-          "央企国企改革"
-        ]
-      },
-      {
-        "order": 33,
-        "code": "002882",
-        "name": "金龙羽",
-        "change": 2.38,
-        "rate": 58958.3,
-        "tag": null,
-        "concepts": [
-          "固态电池",
-          "锂电池概念"
-        ]
-      },
-      {
-        "order": 34,
-        "code": "301513",
-        "name": "尚水智能",
-        "change": 6.41,
-        "rate": 58712.6,
-        "tag": null,
-        "concepts": [
-          "钠离子电池",
-          "固态电池"
-        ]
-      },
-      {
-        "order": 35,
-        "code": "600809",
-        "name": "山西汾酒",
-        "change": 3.13,
-        "rate": 55399.6,
-        "tag": null,
-        "concepts": [
-          "白酒概念",
-          "同花顺漂亮100"
-        ]
-      },
-      {
-        "order": 36,
         "code": "600850",
         "name": "电科数字",
         "change": 9.99,
-        "rate": 52869.5,
+        "rate": 40229.8,
         "tag": "首板涨停",
         "concepts": [
           "华为鲲鹏",
@@ -5761,11 +5499,11 @@
         ]
       },
       {
-        "order": 37,
-        "code": "600152",
-        "name": "维科技术",
-        "change": 1.47,
-        "rate": 52715.4,
+        "order": 12,
+        "code": "300340",
+        "name": "科恒股份",
+        "change": 15.35,
+        "rate": 38137.0,
         "tag": null,
         "concepts": [
           "钠离子电池",
@@ -5773,119 +5511,47 @@
         ]
       },
       {
-        "order": 38,
-        "code": "601288",
-        "name": "农业银行",
-        "change": 1.16,
-        "rate": 52276.6,
+        "order": 13,
+        "code": "600392",
+        "name": "盛和资源",
+        "change": 7.22,
+        "rate": 38056.6,
         "tag": null,
-        "concepts": [
-          "证金持股",
-          "同花顺中特估100"
-        ]
-      },
-      {
-        "order": 39,
-        "code": "002708",
-        "name": "光洋股份",
-        "change": 4.31,
-        "rate": 51804.7,
-        "tag": "2天1板",
-        "concepts": [
-          "减速器",
-          "人形机器人"
-        ]
-      },
-      {
-        "order": 40,
-        "code": "002580",
-        "name": "圣阳股份",
-        "change": 0.21,
-        "rate": 51570.2,
-        "tag": null,
-        "concepts": [
-          "钠离子电池",
-          "固态电池"
-        ]
-      },
-      {
-        "order": 41,
-        "code": "600150",
-        "name": "中国船舶",
-        "change": 2.39,
-        "rate": 51245.3,
-        "tag": null,
-        "concepts": [
-          "航运概念",
-          "同花顺中特估100"
-        ]
-      },
-      {
-        "order": 42,
-        "code": "002734",
-        "name": "利民股份",
-        "change": 7.08,
-        "rate": 50747.2,
-        "tag": null,
-        "concepts": [
-          "固态电池",
-          "锂电池概念"
-        ]
-      },
-      {
-        "order": 43,
-        "code": "600518",
-        "name": "康美药业",
-        "change": 1.94,
-        "rate": 47847.5,
-        "tag": null,
-        "concepts": [
-          "医药电商",
-          "维生素"
-        ]
-      },
-      {
-        "order": 44,
-        "code": "000568",
-        "name": "泸州老窖",
-        "change": 2.49,
-        "rate": 47570.7,
-        "tag": null,
-        "concepts": [
-          "超级品牌",
-          "证金持股"
-        ]
-      },
-      {
-        "order": 45,
-        "code": "300779",
-        "name": "惠城环保",
-        "change": 20.01,
-        "rate": 46337.3,
-        "tag": "2天2板",
         "concepts": [
           "稀土永磁",
-          "钒电池"
+          "苹果概念"
         ]
       },
       {
-        "order": 46,
-        "code": "001257",
-        "name": "盛龙股份",
-        "change": 6.22,
-        "rate": 46198.2,
+        "order": 14,
+        "code": "002269",
+        "name": "美邦服饰",
+        "change": -8.89,
+        "rate": 32527.8,
         "tag": null,
         "concepts": [
-          "小金属概念",
-          "金属铅"
+          "三胎概念",
+          "IP经济(谷子经济)"
         ]
       },
       {
-        "order": 47,
+        "order": 15,
+        "code": "002805",
+        "name": "丰元股份",
+        "change": 9.98,
+        "rate": 31850.7,
+        "tag": "首板涨停",
+        "concepts": [
+          "钠离子电池",
+          "固态电池"
+        ]
+      },
+      {
+        "order": 16,
         "code": "000402",
         "name": "金融街",
         "change": 10.12,
-        "rate": 45466.3,
+        "rate": 28479.7,
         "tag": "2天2板",
         "concepts": [
           "特色小镇",
@@ -5893,11 +5559,47 @@
         ]
       },
       {
-        "order": 48,
+        "order": 17,
+        "code": "300374",
+        "name": "中铁装配",
+        "change": 19.95,
+        "rate": 28475.5,
+        "tag": "首板涨停",
+        "concepts": [
+          "雄安新区",
+          "新疆振兴"
+        ]
+      },
+      {
+        "order": 18,
+        "code": "301053",
+        "name": "远信工业",
+        "change": 18.04,
+        "rate": 28379.5,
+        "tag": null,
+        "concepts": [
+          "专精特新",
+          "新型工业化"
+        ]
+      },
+      {
+        "order": 19,
+        "code": "600241",
+        "name": "时代万恒",
+        "change": 9.94,
+        "rate": 27499.6,
+        "tag": "3天2板",
+        "concepts": [
+          "国企改革",
+          "锂电池概念"
+        ]
+      },
+      {
+        "order": 20,
         "code": "600654",
         "name": "中安科",
         "change": 9.86,
-        "rate": 45417.2,
+        "rate": 27376.9,
         "tag": "首板涨停",
         "concepts": [
           "网络安全",
@@ -5905,11 +5607,299 @@
         ]
       },
       {
-        "order": 49,
+        "order": 21,
+        "code": "002709",
+        "name": "天赐材料",
+        "change": 6.36,
+        "rate": 26564.2,
+        "tag": null,
+        "concepts": [
+          "钠离子电池",
+          "固态电池"
+        ]
+      },
+      {
+        "order": 22,
+        "code": "601398",
+        "name": "工商银行",
+        "change": 1.01,
+        "rate": 26059.4,
+        "tag": null,
+        "concepts": [
+          "证金持股",
+          "同花顺中特估100"
+        ]
+      },
+      {
+        "order": 23,
+        "code": "002812",
+        "name": "恩捷股份",
+        "change": 10.01,
+        "rate": 25929.7,
+        "tag": "首板涨停",
+        "concepts": [
+          "钠离子电池",
+          "固态电池"
+        ]
+      },
+      {
+        "order": 24,
+        "code": "000839",
+        "name": "国安股份",
+        "change": 10.17,
+        "rate": 25782.5,
+        "tag": "首板涨停",
+        "concepts": [
+          "网络安全",
+          "智慧政务"
+        ]
+      },
+      {
+        "order": 25,
+        "code": "003029",
+        "name": "吉大正元",
+        "change": 10.02,
+        "rate": 24982.8,
+        "tag": "2天2板",
+        "concepts": [
+          "电子身份证",
+          "量子科技"
+        ]
+      },
+      {
+        "order": 26,
+        "code": "000858",
+        "name": "五粮液",
+        "change": 2.05,
+        "rate": 24818.6,
+        "tag": null,
+        "concepts": [
+          "超级品牌",
+          "证金持股"
+        ]
+      },
+      {
+        "order": 27,
+        "code": "601106",
+        "name": "中国一重",
+        "change": 9.96,
+        "rate": 24444.3,
+        "tag": "首板涨停",
+        "concepts": [
+          "国产航母",
+          "央企国企改革"
+        ]
+      },
+      {
+        "order": 28,
+        "code": "002212",
+        "name": "天融信",
+        "change": 1.46,
+        "rate": 23279.4,
+        "tag": "5天4板",
+        "concepts": [
+          "电子身份证",
+          "财税数字化"
+        ]
+      },
+      {
+        "order": 29,
+        "code": "601068",
+        "name": "中铝国际",
+        "change": 10.08,
+        "rate": 22859.0,
+        "tag": "首板涨停",
+        "concepts": [
+          "国企改革",
+          "盐湖提锂"
+        ]
+      },
+      {
+        "order": 30,
+        "code": "300073",
+        "name": "当升科技",
+        "change": 7.77,
+        "rate": 22804.4,
+        "tag": null,
+        "concepts": [
+          "钠离子电池",
+          "动力电池回收"
+        ]
+      },
+      {
+        "order": 31,
+        "code": "000995",
+        "name": "皇台酒业",
+        "change": 2.6,
+        "rate": 21577.6,
+        "tag": null,
+        "concepts": [
+          "白酒概念",
+          "乡村振兴"
+        ]
+      },
+      {
+        "order": 32,
+        "code": "002482",
+        "name": "广田集团",
+        "change": 10.43,
+        "rate": 21298.6,
+        "tag": "首板涨停",
+        "concepts": [
+          "深圳国企改革",
+          "装配式建筑"
+        ]
+      },
+      {
+        "order": 33,
+        "code": "600150",
+        "name": "中国船舶",
+        "change": 3.69,
+        "rate": 20325.2,
+        "tag": null,
+        "concepts": [
+          "航运概念",
+          "同花顺中特估100"
+        ]
+      },
+      {
+        "order": 34,
+        "code": "000721",
+        "name": "西安饮食",
+        "change": 1.61,
+        "rate": 19949.0,
+        "tag": "2天1板",
+        "concepts": [
+          "预制菜",
+          "职业教育"
+        ]
+      },
+      {
+        "order": 35,
+        "code": "002116",
+        "name": "中国海诚",
+        "change": 10.05,
+        "rate": 19684.4,
+        "tag": "首板涨停",
+        "concepts": [
+          "参股券商",
+          "央企国企改革"
+        ]
+      },
+      {
+        "order": 36,
+        "code": "600665",
+        "name": "天地源",
+        "change": 10.04,
+        "rate": 19429.8,
+        "tag": "3天3板",
+        "concepts": [
+          "物业管理",
+          "西部大开发"
+        ]
+      },
+      {
+        "order": 37,
+        "code": "300779",
+        "name": "惠城环保",
+        "change": 20.01,
+        "rate": 18653.1,
+        "tag": "2天2板",
+        "concepts": [
+          "稀土永磁",
+          "钒电池"
+        ]
+      },
+      {
+        "order": 38,
+        "code": "002245",
+        "name": "蔚蓝锂芯",
+        "change": 3.23,
+        "rate": 18494.2,
+        "tag": null,
+        "concepts": [
+          "固态电池",
+          "MiniLED"
+        ]
+      },
+      {
+        "order": 39,
+        "code": "600809",
+        "name": "山西汾酒",
+        "change": 1.96,
+        "rate": 18415.3,
+        "tag": null,
+        "concepts": [
+          "白酒概念",
+          "同花顺漂亮100"
+        ]
+      },
+      {
+        "order": 40,
+        "code": "603876",
+        "name": "鼎胜新材",
+        "change": 10.04,
+        "rate": 18381.7,
+        "tag": "首板涨停",
+        "concepts": [
+          "钠离子电池",
+          "固态电池"
+        ]
+      },
+      {
+        "order": 41,
+        "code": "002912",
+        "name": "中新赛克",
+        "change": 10.02,
+        "rate": 17899.6,
+        "tag": "2天2板",
+        "concepts": [
+          "财税数字化",
+          "数据安全"
+        ]
+      },
+      {
+        "order": 42,
+        "code": "600152",
+        "name": "维科技术",
+        "change": 1.91,
+        "rate": 17871.9,
+        "tag": null,
+        "concepts": [
+          "钠离子电池",
+          "固态电池"
+        ]
+      },
+      {
+        "order": 43,
+        "code": "601288",
+        "name": "农业银行",
+        "change": 1.55,
+        "rate": 17193.6,
+        "tag": null,
+        "concepts": [
+          "证金持股",
+          "同花顺中特估100"
+        ]
+      },
+      {
+        "order": 44,
+        "code": "000151",
+        "name": "中成股份",
+        "change": 10.0,
+        "rate": 17118.1,
+        "tag": "首板涨停",
+        "concepts": [
+          "中俄贸易概念",
+          "虚拟电厂"
+        ]
+      },
+      {
+        "order": 45,
         "code": "001306",
         "name": "夏厦精密",
         "change": 10.0,
-        "rate": 44374.2,
+        "rate": 16118.6,
         "tag": "首板涨停",
         "concepts": [
           "减速器",
@@ -5917,15 +5907,63 @@
         ]
       },
       {
-        "order": 50,
-        "code": "000839",
-        "name": "国安股份",
-        "change": 10.17,
-        "rate": 42952.3,
+        "order": 46,
+        "code": "600026",
+        "name": "中远海能",
+        "change": 7.42,
+        "rate": 16056.7,
+        "tag": null,
+        "concepts": [
+          "航运概念",
+          "俄乌冲突概念"
+        ]
+      },
+      {
+        "order": 47,
+        "code": "000568",
+        "name": "泸州老窖",
+        "change": 2.32,
+        "rate": 15982.3,
+        "tag": null,
+        "concepts": [
+          "超级品牌",
+          "证金持股"
+        ]
+      },
+      {
+        "order": 48,
+        "code": "002543",
+        "name": "万和电气",
+        "change": 10.05,
+        "rate": 15629.0,
         "tag": "首板涨停",
         "concepts": [
-          "网络安全",
-          "智慧政务"
+          "净水概念",
+          "家用电器"
+        ]
+      },
+      {
+        "order": 49,
+        "code": "002058",
+        "name": "紫竹高科",
+        "change": 4.0,
+        "rate": 15570.1,
+        "tag": null,
+        "concepts": [
+          "固态电池",
+          "锂电池概念"
+        ]
+      },
+      {
+        "order": 50,
+        "code": "601318",
+        "name": "中国平安",
+        "change": 1.74,
+        "rate": 15375.7,
+        "tag": null,
+        "concepts": [
+          "证金持股",
+          "同花顺中特估100"
         ]
       }
     ],
@@ -5934,151 +5972,151 @@
         "order": 1,
         "code": "885459",
         "name": "网络安全",
-        "change": -1.94,
-        "rate": 593450.5,
-        "tag": "7家涨停",
+        "change": -0.9,
+        "rate": 615671.5,
+        "tag": "8家涨停",
         "hotTag": "连续23天上榜",
         "rankChange": 0,
         "etfName": "云计算ETF",
-        "etfCode": "159527",
-        "etfChange": -1.52,
+        "etfCode": "516510",
+        "etfChange": -0.14,
         "concepts": []
       },
       {
         "order": 2,
         "code": "885741",
         "name": "中字头股票",
-        "change": 0.69,
-        "rate": 432461.0,
-        "tag": "3家涨停",
+        "change": 1.83,
+        "rate": 455059.5,
+        "tag": "5家涨停",
         "hotTag": "首次上榜",
         "rankChange": 0,
-        "etfName": "航空ETF",
-        "etfCode": "159257",
-        "etfChange": -2.18,
+        "etfName": "一带一路ETF",
+        "etfCode": "515150",
+        "etfChange": 1.68,
         "concepts": []
       },
       {
         "order": 3,
         "code": "886069",
         "name": "人形机器人",
-        "change": -3.4,
-        "rate": 297765.0,
+        "change": -2.57,
+        "rate": 316281.5,
         "tag": "2家涨停",
         "hotTag": "连续54天上榜",
         "rankChange": 0,
         "etfName": "机器人ETF",
-        "etfCode": "159050",
-        "etfChange": -4.14,
+        "etfCode": "159559",
+        "etfChange": -3.34,
         "concepts": []
       },
       {
         "order": 4,
         "code": "885343",
         "name": "稀土永磁",
-        "change": -0.94,
-        "rate": 204595.5,
+        "change": 0.57,
+        "rate": 204677.5,
         "tag": "2家涨停",
         "hotTag": "7天7次上榜",
         "rankChange": 0,
         "etfName": "稀土ETF",
-        "etfCode": "516780",
-        "etfChange": -0.6,
+        "etfCode": "159715",
+        "etfChange": 0.86,
         "concepts": []
       },
       {
         "order": 5,
         "code": "885730",
         "name": "量子科技",
-        "change": -2.38,
-        "rate": 138902.0,
-        "tag": "1家涨停",
+        "change": -1.28,
+        "rate": 151367.0,
+        "tag": "2家涨停",
         "hotTag": "连续22天上榜",
         "rankChange": 0,
         "etfName": "云计算ETF",
-        "etfCode": "159527",
-        "etfChange": -1.52,
+        "etfCode": "516510",
+        "etfChange": -0.14,
         "concepts": []
       },
       {
         "order": 6,
         "code": "886032",
         "name": "固态电池",
-        "change": -1.2,
-        "rate": 81616.0,
-        "tag": "5家涨停",
+        "change": -0.02,
+        "rate": 125937.5,
+        "tag": "6家涨停",
         "hotTag": "连续12天上榜",
         "rankChange": 0,
-        "etfName": "储能电池ETF",
-        "etfCode": "159052",
-        "etfChange": -0.52,
+        "etfName": "电池ETF",
+        "etfCode": "159796",
+        "etfChange": 1.67,
         "concepts": []
       },
       {
         "order": 7,
         "code": "886033",
         "name": "共封装光学(CPO)",
-        "change": -3.91,
-        "rate": 71051.5,
+        "change": -2.34,
+        "rate": 84294.0,
         "tag": null,
         "hotTag": "连续362天上榜",
         "rankChange": 0,
-        "etfName": "科创创业人工智能ETF",
-        "etfCode": "159142",
-        "etfChange": -2.37,
+        "etfName": "创业板人工智能ETF",
+        "etfCode": "159388",
+        "etfChange": -1.27,
         "concepts": []
       },
       {
         "order": 8,
         "code": "885517",
         "name": "机器人概念",
-        "change": -3.16,
-        "rate": 66927.0,
-        "tag": "4家涨停",
+        "change": -2.13,
+        "rate": 77290.5,
+        "tag": "5家涨停",
         "hotTag": "连续53天上榜",
         "rankChange": 0,
         "etfName": "机器人ETF",
-        "etfCode": "159530",
-        "etfChange": -4.05,
+        "etfCode": "562500",
+        "etfChange": -2.25,
         "concepts": []
       },
       {
         "order": 9,
-        "code": "886065",
-        "name": "可控核聚变",
-        "change": -2.42,
-        "rate": 39174.0,
+        "code": "885525",
+        "name": "白酒概念",
+        "change": -0.1,
+        "rate": 56277.0,
         "tag": null,
         "hotTag": "10天8次上榜",
         "rankChange": 0,
-        "etfName": "电网设备ETF",
-        "etfCode": "159320",
-        "etfChange": -1.48,
+        "etfName": "食品饮料ETF",
+        "etfCode": "515710",
+        "etfChange": 1.84,
         "concepts": []
       },
       {
         "order": 10,
-        "code": "886058",
-        "name": "华为昇腾",
-        "change": -2.87,
-        "rate": 34015.5,
-        "tag": "2家涨停",
-        "hotTag": "连续25天上榜",
+        "code": "885710",
+        "name": "锂电池概念",
+        "change": -0.64,
+        "rate": 45286.0,
+        "tag": "8家涨停",
+        "hotTag": "5天4次上榜",
         "rankChange": 0,
-        "etfName": "软件ETF",
-        "etfCode": "562930",
-        "etfChange": -1.08,
+        "etfName": "储能电池ETF",
+        "etfCode": "159052",
+        "etfChange": 0.52,
         "concepts": []
       },
       {
         "order": 11,
         "code": "885699",
         "name": "ST板块",
-        "change": -2.49,
-        "rate": 33966.0,
-        "tag": "4家涨停",
+        "change": -1.68,
+        "rate": 41419.5,
+        "tag": "6家涨停",
         "hotTag": "连续14天上榜",
-        "rankChange": 0,
+        "rankChange": 1,
         "etfName": null,
         "etfCode": null,
         "etfChange": null,
@@ -6086,128 +6124,128 @@
       },
       {
         "order": 12,
-        "code": "885942",
-        "name": "数据安全",
-        "change": -2.17,
-        "rate": 31652.5,
+        "code": "886058",
+        "name": "华为昇腾",
+        "change": -1.43,
+        "rate": 40773.5,
         "tag": "4家涨停",
-        "hotTag": "10天8次上榜",
-        "rankChange": 0,
-        "etfName": "云计算ETF",
-        "etfCode": "516510",
-        "etfChange": -1.5,
+        "hotTag": "连续25天上榜",
+        "rankChange": -1,
+        "etfName": "软件ETF",
+        "etfCode": "159068",
+        "etfChange": 0.21,
         "concepts": []
       },
       {
         "order": 13,
-        "code": "885525",
-        "name": "白酒概念",
-        "change": -0.74,
-        "rate": 31581.0,
-        "tag": null,
+        "code": "886065",
+        "name": "可控核聚变",
+        "change": -1.01,
+        "rate": 38944.5,
+        "tag": "1家涨停",
         "hotTag": "10天8次上榜",
-        "rankChange": 3,
-        "etfName": "消费50ETF",
-        "etfCode": "515650",
-        "etfChange": 0.84,
+        "rankChange": 0,
+        "etfName": "电网设备ETF",
+        "etfCode": "159320",
+        "etfChange": -0.21,
         "concepts": []
       },
       {
         "order": 14,
-        "code": "886008",
-        "name": "减速器",
-        "change": -3.73,
-        "rate": 30726.0,
-        "tag": "2家涨停",
-        "hotTag": "10天9次上榜",
-        "rankChange": -1,
-        "etfName": "机器人ETF",
-        "etfCode": "562500",
-        "etfChange": -2.7,
+        "code": "885942",
+        "name": "数据安全",
+        "change": -1.08,
+        "rate": 34287.0,
+        "tag": "5家涨停",
+        "hotTag": "10天8次上榜",
+        "rankChange": 1,
+        "etfName": "云计算ETF",
+        "etfCode": "516510",
+        "etfChange": -0.14,
         "concepts": []
       },
       {
         "order": 15,
-        "code": "885710",
-        "name": "锂电池概念",
-        "change": -1.9,
-        "rate": 28919.0,
-        "tag": "6家涨停",
-        "hotTag": "5天4次上榜",
+        "code": "886054",
+        "name": "光刻机",
+        "change": -2.46,
+        "rate": 34249.0,
+        "tag": "1家涨停",
+        "hotTag": "连续12天上榜",
         "rankChange": -1,
-        "etfName": "电池ETF",
-        "etfCode": "159796",
-        "etfChange": 0.83,
+        "etfName": "科创半导体设备ETF",
+        "etfCode": "588710",
+        "etfChange": -0.14,
         "concepts": []
       },
       {
         "order": 16,
-        "code": "886054",
-        "name": "光刻机",
-        "change": -3.94,
-        "rate": 27840.0,
-        "tag": "1家涨停",
-        "hotTag": "连续12天上榜",
-        "rankChange": -1,
-        "etfName": "半导体设备ETF",
-        "etfCode": "159558",
-        "etfChange": -1.26,
+        "code": "886008",
+        "name": "减速器",
+        "change": -3.41,
+        "rate": 33788.0,
+        "tag": "2家涨停",
+        "hotTag": "10天9次上榜",
+        "rankChange": 0,
+        "etfName": "机器人ETF",
+        "etfCode": "562500",
+        "etfChange": -2.25,
         "concepts": []
       },
       {
         "order": 17,
+        "code": "885573",
+        "name": "猪肉",
+        "change": -0.94,
+        "rate": 31829.0,
+        "tag": null,
+        "hotTag": "连续19天上榜",
+        "rankChange": 0,
+        "etfName": "养殖ETF",
+        "etfCode": "159020",
+        "etfChange": -0.33,
+        "concepts": []
+      },
+      {
+        "order": 18,
         "code": "886015",
         "name": "创新药",
-        "change": -2.06,
-        "rate": 23941.0,
+        "change": -0.78,
+        "rate": 29434.0,
         "tag": "1家涨停",
         "hotTag": "连续192天上榜",
         "rankChange": 0,
         "etfName": "科创创新药ETF",
         "etfCode": "589120",
-        "etfChange": -1.67,
-        "concepts": []
-      },
-      {
-        "order": 18,
-        "code": "885959",
-        "name": "PCB概念",
-        "change": -3.63,
-        "rate": 23791.0,
-        "tag": null,
-        "hotTag": "连续185天上榜",
-        "rankChange": 1,
-        "etfName": "消费电子ETF",
-        "etfCode": "561100",
-        "etfChange": -2.02,
+        "etfChange": -0.46,
         "concepts": []
       },
       {
         "order": 19,
-        "code": "885573",
-        "name": "猪肉",
-        "change": -2.08,
-        "rate": 23750.0,
-        "tag": null,
-        "hotTag": "连续19天上榜",
-        "rankChange": -1,
-        "etfName": "养殖ETF",
-        "etfCode": "159020",
-        "etfChange": -1.1,
+        "code": "886045",
+        "name": "同花顺中特估100",
+        "change": 1.72,
+        "rate": 28233.0,
+        "tag": "1家涨停",
+        "hotTag": "首次上榜",
+        "rankChange": 0,
+        "etfName": "自由现金流ETF",
+        "etfCode": "159201",
+        "etfChange": 1.67,
         "concepts": []
       },
       {
         "order": 20,
-        "code": "886045",
-        "name": "同花顺中特估100",
-        "change": 0.87,
-        "rate": 23605.0,
+        "code": "885959",
+        "name": "PCB概念",
+        "change": -2.03,
+        "rate": 27963.5,
         "tag": null,
-        "hotTag": "首次上榜",
+        "hotTag": "连续185天上榜",
         "rankChange": 0,
-        "etfName": "央企回报ETF",
-        "etfCode": "561960",
-        "etfChange": 1.54,
+        "etfName": "消费电子ETF",
+        "etfCode": "159178",
+        "etfChange": -1.45,
         "concepts": []
       }
     ],
@@ -6216,36 +6254,50 @@
         "order": 1,
         "code": "881281",
         "name": "电池",
-        "change": 1.03,
-        "rate": 804844.0,
-        "tag": "5家涨停",
+        "change": 2.04,
+        "rate": 1284860.0,
+        "tag": "6家涨停",
         "hotTag": "连续15天上榜",
         "rankChange": 0,
-        "etfName": "电池ETF",
-        "etfCode": "512460",
-        "etfChange": 1.17,
+        "etfName": "储能电池ETF",
+        "etfCode": "159305",
+        "etfChange": 0.72,
         "concepts": []
       },
       {
         "order": 2,
         "code": "881155",
         "name": "银行",
-        "change": 0.06,
-        "rate": 750952.5,
+        "change": 1.06,
+        "rate": 1278694.5,
         "tag": null,
         "hotTag": "连续998天上榜",
         "rankChange": 0,
         "etfName": "银行ETF",
-        "etfCode": "512410",
-        "etfChange": 0.49,
+        "etfCode": "515020",
+        "etfChange": 1.26,
         "concepts": []
       },
       {
         "order": 3,
+        "code": "881273",
+        "name": "白酒",
+        "change": 1.3,
+        "rate": 638039.0,
+        "tag": null,
+        "hotTag": "连续609天上榜",
+        "rankChange": 0,
+        "etfName": "消费ETF",
+        "etfCode": "560680",
+        "etfChange": 1.25,
+        "concepts": []
+      },
+      {
+        "order": 4,
         "code": "881157",
         "name": "证券",
-        "change": -0.32,
-        "rate": 321002.0,
+        "change": 0.28,
+        "rate": 397059.5,
         "tag": null,
         "hotTag": "连续998天上榜",
         "rankChange": 0,
@@ -6255,241 +6307,227 @@
         "concepts": []
       },
       {
-        "order": 4,
-        "code": "881273",
-        "name": "白酒",
-        "change": 1.14,
-        "rate": 311937.5,
-        "tag": null,
-        "hotTag": "连续609天上榜",
-        "rankChange": 1,
-        "etfName": "消费ETF",
-        "etfCode": "560680",
-        "etfChange": 0.75,
-        "concepts": []
-      },
-      {
         "order": 5,
         "code": "881121",
         "name": "半导体",
-        "change": -3.25,
-        "rate": 289759.5,
+        "change": -1.78,
+        "rate": 384530.5,
         "tag": null,
         "hotTag": "连续998天上榜",
-        "rankChange": -1,
+        "rankChange": 0,
         "etfName": "芯片ETF",
-        "etfCode": "516350",
-        "etfChange": -1.39,
+        "etfCode": "159560",
+        "etfChange": 0.0,
         "concepts": []
       },
       {
         "order": 6,
+        "code": "881170",
+        "name": "小金属",
+        "change": 2.8,
+        "rate": 189492.0,
+        "tag": "3家涨停",
+        "hotTag": "7天7次上榜",
+        "rankChange": 0,
+        "etfName": "有色金属ETF",
+        "etfCode": "516650",
+        "etfChange": 1.74,
+        "concepts": []
+      },
+      {
+        "order": 7,
         "code": "881156",
         "name": "保险",
-        "change": 1.15,
-        "rate": 176970.0,
+        "change": 1.61,
+        "rate": 162856.0,
         "tag": null,
         "hotTag": "10天8次上榜",
         "rankChange": 0,
         "etfName": "证券保险ETF",
         "etfCode": "515630",
-        "etfChange": 0.17,
-        "concepts": []
-      },
-      {
-        "order": 7,
-        "code": "881272",
-        "name": "软件开发",
-        "change": -2.32,
-        "rate": 136790.5,
-        "tag": "1家涨停",
-        "hotTag": "连续25天上榜",
-        "rankChange": 0,
-        "etfName": "软件ETF",
-        "etfCode": "159852",
-        "etfChange": -0.97,
+        "etfChange": 0.6,
         "concepts": []
       },
       {
         "order": 8,
+        "code": "881272",
+        "name": "软件开发",
+        "change": -1.09,
+        "rate": 148563.0,
+        "tag": "2家涨停",
+        "hotTag": "连续25天上榜",
+        "rankChange": 0,
+        "etfName": "软件ETF",
+        "etfCode": "159852",
+        "etfChange": 0.0,
+        "concepts": []
+      },
+      {
+        "order": 9,
         "code": "881153",
         "name": "房地产",
-        "change": -2.56,
-        "rate": 100398.5,
+        "change": -1.5,
+        "rate": 116489.0,
         "tag": "2家涨停",
         "hotTag": "连续25天上榜",
         "rankChange": 0,
         "etfName": "房地产ETF",
         "etfCode": "515060",
-        "etfChange": -2.34,
+        "etfChange": -1.28,
         "concepts": []
       },
       {
-        "order": 9,
+        "order": 10,
         "code": "881160",
         "name": "旅游及酒店",
-        "change": -2.17,
-        "rate": 97290.5,
+        "change": -1.86,
+        "rate": 102009.5,
         "tag": "1家涨停",
         "hotTag": "连续18天上榜",
         "rankChange": 0,
         "etfName": "旅游ETF",
         "etfCode": "159766",
-        "etfChange": -1.33,
-        "concepts": []
-      },
-      {
-        "order": 10,
-        "code": "881270",
-        "name": "元件",
-        "change": -4.02,
-        "rate": 91938.5,
-        "tag": null,
-        "hotTag": "连续185天上榜",
-        "rankChange": 0,
-        "etfName": "消费电子ETF",
-        "etfCode": "562950",
-        "etfChange": -2.0,
+        "etfChange": -0.95,
         "concepts": []
       },
       {
         "order": 11,
-        "code": "881129",
-        "name": "通信设备",
-        "change": -3.15,
-        "rate": 87551.0,
-        "tag": "1家涨停",
-        "hotTag": "连续222天上榜",
+        "code": "881270",
+        "name": "元件",
+        "change": -1.96,
+        "rate": 97961.0,
+        "tag": null,
+        "hotTag": "连续185天上榜",
         "rankChange": 0,
-        "etfName": "通信ETF",
-        "etfCode": "159507",
-        "etfChange": -2.29,
+        "etfName": "消费电子ETF",
+        "etfCode": "159178",
+        "etfChange": -1.45,
         "concepts": []
       },
       {
         "order": 12,
-        "code": "881271",
-        "name": "IT服务",
-        "change": -2.93,
-        "rate": 86337.0,
-        "tag": "2家涨停",
-        "hotTag": "连续34天上榜",
+        "code": "881274",
+        "name": "影视院线",
+        "change": 0.67,
+        "rate": 97755.0,
+        "tag": "1家涨停",
+        "hotTag": "连续59天上榜",
         "rankChange": 0,
-        "etfName": "软件ETF",
-        "etfCode": "159068",
-        "etfChange": -1.37,
+        "etfName": "传媒ETF",
+        "etfCode": "512980",
+        "etfChange": 0.42,
         "concepts": []
       },
       {
         "order": 13,
-        "code": "881148",
-        "name": "港口航运",
-        "change": 0.74,
-        "rate": 86149.5,
-        "tag": null,
-        "hotTag": "7天6次上榜",
+        "code": "881271",
+        "name": "IT服务",
+        "change": -1.52,
+        "rate": 88449.0,
+        "tag": "2家涨停",
+        "hotTag": "连续34天上榜",
         "rankChange": 0,
-        "etfName": "交运ETF",
-        "etfCode": "561320",
-        "etfChange": 1.11,
+        "etfName": "计算机ETF",
+        "etfCode": "159586",
+        "etfChange": -0.5,
         "concepts": []
       },
       {
         "order": 14,
+        "code": "881129",
+        "name": "通信设备",
+        "change": -1.77,
+        "rate": 87201.0,
+        "tag": "1家涨停",
+        "hotTag": "连续222天上榜",
+        "rankChange": 0,
+        "etfName": "通信ETF",
+        "etfCode": "515880",
+        "etfChange": -1.6,
+        "concepts": []
+      },
+      {
+        "order": 15,
+        "code": "884310",
+        "name": "电池化学品",
+        "change": 4.13,
+        "rate": 85921.0,
+        "tag": null,
+        "hotTag": "首次上榜",
+        "rankChange": 0,
+        "etfName": "电池ETF",
+        "etfCode": "159755",
+        "etfChange": 2.97,
+        "concepts": []
+      },
+      {
+        "order": 16,
+        "code": "881148",
+        "name": "港口航运",
+        "change": 1.91,
+        "rate": 79538.0,
+        "tag": "1家涨停",
+        "hotTag": "7天6次上榜",
+        "rankChange": 0,
+        "etfName": "交通运输ETF",
+        "etfCode": "159666",
+        "etfChange": 1.49,
+        "concepts": []
+      },
+      {
+        "order": 17,
         "code": "881158",
         "name": "零售",
-        "change": -2.39,
-        "rate": 70194.5,
+        "change": -0.95,
+        "rate": 76214.5,
         "tag": null,
         "hotTag": "连续98天上榜",
         "rankChange": 0,
         "etfName": "旅游ETF",
         "etfCode": "159766",
-        "etfChange": -1.33,
-        "concepts": []
-      },
-      {
-        "order": 15,
-        "code": "881274",
-        "name": "影视院线",
-        "change": -1.96,
-        "rate": 68633.0,
-        "tag": null,
-        "hotTag": "连续59天上榜",
-        "rankChange": 0,
-        "etfName": "传媒ETF",
-        "etfCode": "512980",
-        "etfChange": -0.83,
-        "concepts": []
-      },
-      {
-        "order": 16,
-        "code": "881145",
-        "name": "电力",
-        "change": -0.94,
-        "rate": 67097.5,
-        "tag": null,
-        "hotTag": "连续239天上榜",
-        "rankChange": 0,
-        "etfName": "电力ETF",
-        "etfCode": "560830",
-        "etfChange": 0.23,
-        "concepts": []
-      },
-      {
-        "order": 17,
-        "code": "881126",
-        "name": "汽车零部件",
-        "change": -3.0,
-        "rate": 66158.0,
-        "tag": null,
-        "hotTag": "连续19天上榜",
-        "rankChange": 0,
-        "etfName": "智能汽车ETF",
-        "etfCode": "515250",
-        "etfChange": -1.71,
+        "etfChange": -0.95,
         "concepts": []
       },
       {
         "order": 18,
         "code": "884215",
         "name": "稀土",
-        "change": 1.26,
-        "rate": 64785.0,
+        "change": 3.61,
+        "rate": 74480.0,
         "tag": null,
         "hotTag": "7天7次上榜",
         "rankChange": 0,
         "etfName": "稀土ETF",
-        "etfCode": "516150",
-        "etfChange": -0.59,
+        "etfCode": "159713",
+        "etfChange": 1.0,
         "concepts": []
       },
       {
         "order": 19,
-        "code": "881164",
-        "name": "文化传媒",
-        "change": -2.42,
-        "rate": 58303.0,
+        "code": "881145",
+        "name": "电力",
+        "change": 0.11,
+        "rate": 73572.5,
         "tag": null,
-        "hotTag": "连续83天上榜",
+        "hotTag": "连续239天上榜",
         "rankChange": 0,
-        "etfName": "传媒ETF",
-        "etfCode": "516190",
-        "etfChange": -1.24,
+        "etfName": "电力ETF",
+        "etfCode": "159158",
+        "etfChange": 0.84,
         "concepts": []
       },
       {
         "order": 20,
         "code": "881125",
         "name": "汽车整车",
-        "change": -0.26,
-        "rate": 57905.0,
+        "change": 0.51,
+        "rate": 68830.5,
         "tag": null,
         "hotTag": null,
         "rankChange": 0,
         "etfName": "智能汽车ETF",
         "etfCode": "515250",
-        "etfChange": -1.71,
+        "etfChange": -0.53,
         "concepts": []
       }
     ]
@@ -12221,6 +12259,212 @@
         "881126": 17,
         "884215": 18,
         "881164": 19,
+        "881125": 20
+      }
+    },
+    {
+      "ts": "2026-12-30T14:00:40+08:00",
+      "date": "2026-12-30",
+      "slot": "14:00",
+      "source": "live",
+      "hour": {
+        "002212": 1,
+        "002439": 2,
+        "002086": 3,
+        "000888": 4,
+        "000721": 5,
+        "601360": 6,
+        "002268": 7,
+        "002474": 8,
+        "000795": 9,
+        "002467": 10,
+        "003029": 11,
+        "002242": 12,
+        "603169": 13,
+        "002104": 14,
+        "002017": 15,
+        "000837": 16,
+        "002583": 17,
+        "603232": 18,
+        "002491": 19,
+        "000555": 20,
+        "002520": 21,
+        "002045": 22,
+        "000066": 23,
+        "000158": 24,
+        "002594": 25,
+        "002235": 26,
+        "002396": 27,
+        "002912": 28,
+        "600850": 29,
+        "600410": 30,
+        "300750": 31,
+        "300308": 32,
+        "002724": 33,
+        "688489": 34,
+        "603906": 35,
+        "002384": 36,
+        "002708": 37,
+        "002368": 38,
+        "002969": 39,
+        "000938": 40,
+        "000573": 41,
+        "002607": 42,
+        "600120": 43,
+        "002642": 44,
+        "300502": 45,
+        "002709": 46,
+        "000678": 47,
+        "002819": 48,
+        "300779": 49,
+        "600654": 50
+      },
+      "day": {
+        "002086": 1,
+        "002212": 2,
+        "000888": 3,
+        "002439": 4,
+        "002268": 5,
+        "002242": 6,
+        "000795": 7,
+        "000721": 8,
+        "601360": 9,
+        "000837": 10,
+        "300308": 11,
+        "002467": 12,
+        "000158": 13,
+        "002104": 14,
+        "002583": 15,
+        "002017": 16,
+        "000066": 17,
+        "002045": 18,
+        "603232": 19,
+        "000555": 20,
+        "002368": 21,
+        "002384": 22,
+        "603169": 23,
+        "002235": 24,
+        "002474": 25,
+        "300502": 26,
+        "600410": 27,
+        "002520": 28,
+        "000938": 29,
+        "000573": 30,
+        "300750": 31,
+        "002724": 32,
+        "002491": 33,
+        "003029": 34,
+        "603906": 35,
+        "688795": 36,
+        "300369": 37,
+        "600120": 38,
+        "605179": 39,
+        "600392": 40,
+        "002642": 41,
+        "688825": 42,
+        "002912": 43,
+        "002969": 44,
+        "002396": 45,
+        "688489": 46,
+        "002607": 47,
+        "601398": 48,
+        "600519": 49,
+        "300394": 50
+      },
+      "skyrocket": {
+        "603906": 1,
+        "600519": 2,
+        "002474": 3,
+        "300750": 4,
+        "603026": 5,
+        "603169": 6,
+        "002439": 7,
+        "002594": 8,
+        "000795": 9,
+        "301292": 10,
+        "600850": 11,
+        "300340": 12,
+        "600392": 13,
+        "002269": 14,
+        "002805": 15,
+        "000402": 16,
+        "300374": 17,
+        "301053": 18,
+        "600241": 19,
+        "600654": 20,
+        "002709": 21,
+        "601398": 22,
+        "002812": 23,
+        "000839": 24,
+        "003029": 25,
+        "000858": 26,
+        "601106": 27,
+        "002212": 28,
+        "601068": 29,
+        "300073": 30,
+        "000995": 31,
+        "002482": 32,
+        "600150": 33,
+        "000721": 34,
+        "002116": 35,
+        "600665": 36,
+        "300779": 37,
+        "002245": 38,
+        "600809": 39,
+        "603876": 40,
+        "002912": 41,
+        "600152": 42,
+        "601288": 43,
+        "000151": 44,
+        "001306": 45,
+        "600026": 46,
+        "000568": 47,
+        "002543": 48,
+        "002058": 49,
+        "601318": 50
+      },
+      "concept": {
+        "885459": 1,
+        "885741": 2,
+        "886069": 3,
+        "885343": 4,
+        "885730": 5,
+        "886032": 6,
+        "886033": 7,
+        "885517": 8,
+        "885525": 9,
+        "885710": 10,
+        "885699": 11,
+        "886058": 12,
+        "886065": 13,
+        "885942": 14,
+        "886054": 15,
+        "886008": 16,
+        "885573": 17,
+        "886015": 18,
+        "886045": 19,
+        "885959": 20
+      },
+      "industry": {
+        "881281": 1,
+        "881155": 2,
+        "881273": 3,
+        "881157": 4,
+        "881121": 5,
+        "881170": 6,
+        "881156": 7,
+        "881272": 8,
+        "881153": 9,
+        "881160": 10,
+        "881270": 11,
+        "881274": 12,
+        "881271": 13,
+        "881129": 14,
+        "884310": 15,
+        "881148": 16,
+        "881158": 17,
+        "884215": 18,
+        "881145": 19,
         "881125": 20
       }
     }
