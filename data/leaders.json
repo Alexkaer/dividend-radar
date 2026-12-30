@@ -1,69 +1,72 @@
 {
-  "asOf": "2026-12-29",
-  "generated": "2026-12-29T17:35+08:00",
-  "intraday": false,
+  "asOf": "2026-12-30",
+  "generated": "2026-12-30T09:27+08:00",
+  "intraday": true,
   "calendar": "腾讯",
   "ranking": "同花顺",
   "pools": {
-    "同花顺": 20
+    "同花顺": 19,
+    "东方财富": 1
   },
   "board": "东方财富",
   "groupType": "题材",
   "themes": [
     {
       "name": "人形机器人",
-      "count": 24,
-      "size": 60
-    },
-    {
-      "name": "网络安全",
-      "count": 14,
-      "size": 23
-    },
-    {
-      "name": "机器人",
-      "count": 11,
-      "size": 31
+      "count": 17,
+      "size": 56
     },
     {
       "name": "AI安全",
-      "count": 8,
+      "count": 5,
       "size": 5
     },
     {
+      "name": "网络安全",
+      "count": 5,
+      "size": 17
+    },
+    {
       "name": "后量子密码",
-      "count": 6,
+      "count": 4,
       "size": 4
     },
     {
-      "name": "量子科技",
-      "count": 6,
+      "name": "机器人",
+      "count": 4,
+      "size": 23
+    },
+    {
+      "name": "机器人概念",
+      "count": 4,
+      "size": 6
+    },
+    {
+      "name": "股份回购",
+      "count": 4,
       "size": 13
     },
     {
-      "name": "可控核聚变",
-      "count": 5,
-      "size": 9
-    },
-    {
-      "name": "数据安全",
-      "count": 5,
-      "size": 10
+      "name": "eSIM",
+      "count": 3,
+      "size": 3
     }
   ],
-  "notes": [],
+  "notes": [
+    "部分日期仅有行业数据，已计入涨停次数，未混入题材统计。"
+  ],
   "rows": [
     {
       "rank": 1,
       "code": "002086",
-      "heat": 6122015.0,
-      "heatRatio": 1.27,
+      "heat": 6274959.0,
+      "heatRatio": 1.28,
       "popularityTag": "持续上榜",
       "concepts": [
         "预制菜",
         "幽门螺杆菌概念"
       ],
-      "popDays": 12,
+      "popDays": 13,
       "popTrail": [
         {
           "date": "2026-12-14",
@@ -112,10 +115,13 @@
         {
           "date": "2026-12-29",
           "rank": 1
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 1
         }
       ],
       "hits": [
-        "2026-12-02",
         "2026-12-04",
         "2026-12-08",
         "2026-12-14",
@@ -127,50 +133,39 @@
         "date": "2026-12-24",
         "net": 146104473.33
       },
-      "flow": -269600620,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "东方海洋",
       "source": "腾讯",
-      "price": 6.79,
-      "prevClose": 6.35,
-      "open": 5.72,
-      "high": 6.98,
-      "low": 5.72,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 10,
-          "kind": "收复",
-          "gap": 1.75
-        },
-        {
-          "ma": 20,
-          "kind": "回踩",
-          "gap": 9.52
-        }
-      ],
+      "price": 6.52,
+      "prevClose": 6.79,
+      "open": 6.52,
+      "high": 6.52,
+      "low": 6.52,
+      "trend": false,
+      "signals": [],
       "averages": [
-        6.946,
-        6.673,
-        6.2
+        6.866,
+        6.627,
+        6.292
       ],
-      "change": 6.93,
+      "change": -3.98,
       "recentHigh": 7.67,
       "stabilizeLow": 5.72,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 1.65,
-      "gain20d": 59.76,
-      "gain30d": 64.01,
-      "trigger10d": 13.96,
-      "headroom10d": 105.6,
+      "gain10d": -6.59,
+      "gain20d": 39.32,
+      "gain30d": 74.8,
+      "trigger10d": 13.52,
+      "headroom10d": 107.4,
       "boardsLeft10d": 7,
-      "trigger30d": 11.19,
-      "headroom30d": 64.8,
-      "boardsLeft30d": 5,
-      "recentDips": 3,
-      "regularDips": 0,
+      "trigger30d": 10.23,
+      "headroom30d": 56.9,
+      "boardsLeft30d": 4,
+      "recentDips": 4,
+      "regularDips": 1,
       "deepDips": 3,
-      "weakStreak": 0,
+      "weakStreak": 1,
       "isLimitDown": false,
       "downStreak": 0,
       "oneWordDownStreak": 0,
@@ -180,14 +175,14 @@
     {
       "rank": 2,
       "code": "002268",
-      "heat": 4813205.0,
-      "heatRatio": 0.79,
+      "heat": 4911250.0,
+      "heatRatio": 0.78,
       "popularityTag": "持续上榜",
       "concepts": [
         "数字货币",
         "跨境支付(CIPS)"
       ],
-      "popDays": 12,
+      "popDays": 13,
       "popTrail": [
         {
           "date": "2026-12-14",
@@ -236,6 +231,10 @@
         {
           "date": "2026-12-29",
           "rank": 2
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 2
         }
       ],
       "hits": [
@@ -248,41 +247,35 @@
       ],
       "leaders": [],
       "institution": null,
-      "flow": -66564672,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "电科网安",
       "source": "腾讯",
-      "price": 31.55,
-      "prevClose": 29.7,
-      "open": 29.0,
-      "high": 32.01,
-      "low": 29.0,
+      "price": 31.57,
+      "prevClose": 31.55,
+      "open": 31.57,
+      "high": 31.57,
+      "low": 31.57,
       "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 9.65
-        }
-      ],
+      "signals": [],
       "averages": [
-        28.774,
-        27.824,
-        24.154
+        29.704,
+        28.616,
+        25.034
       ],
-      "change": 6.23,
+      "change": 0.06,
       "recentHigh": 32.01,
       "stabilizeLow": 29.0,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 35.41,
-      "gain20d": 136.68,
-      "gain30d": 143.44,
-      "trigger10d": 47.3,
-      "headroom10d": 49.9,
-      "boardsLeft10d": 4,
-      "trigger30d": 38.19,
-      "headroom30d": 21.0,
-      "boardsLeft30d": 2,
+      "gain10d": 33.49,
+      "gain20d": 125.98,
+      "gain30d": 148.0,
+      "trigger10d": 52.04,
+      "headroom10d": 64.8,
+      "boardsLeft10d": 5,
+      "trigger30d": 37.23,
+      "headroom30d": 17.9,
+      "boardsLeft30d": 1,
       "recentDips": 4,
       "regularDips": 3,
       "deepDips": 1,
@@ -295,123 +288,15 @@
     },
     {
       "rank": 3,
-      "code": "002242",
-      "heat": 4639220.0,
-      "heatRatio": 0.76,
-      "popularityTag": "持续上榜",
-      "concepts": [
-        "净水概念",
-        "家用电器"
-      ],
-      "popDays": 12,
-      "popTrail": [
-        {
-          "date": "2026-12-14",
-          "rank": 6
-        },
-        {
-          "date": "2026-12-15",
-          "rank": 3
-        },
-        {
-          "date": "2026-12-16",
-          "rank": 4
-        },
-        {
-          "date": "2026-12-17",
-          "rank": 6
-        },
-        {
-          "date": "2026-12-18",
-          "rank": 3
-        },
-        {
-          "date": "2026-12-21",
-          "rank": 3
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 7
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 2
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 2
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 3
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 3
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 3
-        }
-      ],
-      "hits": [
-        "2026-12-23"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-28",
-        "net": 29546281.44
-      },
-      "flow": null,
-      "flowSource": null,
-      "name": "九阳股份",
-      "source": "腾讯",
-      "price": 26.2,
-      "prevClose": 27.0,
-      "open": 25.65,
-      "high": 26.5,
-      "low": 24.43,
-      "trend": false,
-      "signals": [],
-      "averages": [
-        30.712,
-        32.075,
-        34.4
-      ],
-      "change": -2.96,
-      "recentHigh": 42.66,
-      "stabilizeLow": null,
-      "stabilizeDate": null,
-      "gain10d": -24.23,
-      "gain20d": -37.22,
-      "gain30d": -16.88,
-      "trigger10d": 64.0,
-      "headroom10d": 144.3,
-      "boardsLeft10d": 9,
-      "trigger30d": 85.11,
-      "headroom30d": 224.8,
-      "boardsLeft30d": 12,
-      "recentDips": 4,
-      "regularDips": 0,
-      "deepDips": 4,
-      "weakStreak": 4,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 4,
       "code": "002212",
-      "heat": 4629580.0,
-      "heatRatio": 0.76,
-      "popularityTag": "4天4板",
+      "heat": 4850669.0,
+      "heatRatio": 0.77,
+      "popularityTag": "5天4板",
       "concepts": [
         "电子身份证",
         "财税数字化"
       ],
-      "popDays": 4,
+      "popDays": 5,
       "popTrail": [
         {
           "date": "2026-12-24",
@@ -427,7 +312,11 @@
         },
         {
           "date": "2026-12-29",
-          "rank": 4
+          "rank": 3
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 3
         }
       ],
       "hits": [
@@ -440,20 +329,20 @@
       ],
       "leaders": [
         {
-          "name": "网络安全",
-          "count": 14,
-          "size": 23,
-          "rank": 1
-        },
-        {
           "name": "AI安全",
-          "count": 8,
+          "count": 5,
           "size": 5,
           "rank": 1
         },
         {
+          "name": "网络安全",
+          "count": 5,
+          "size": 17,
+          "rank": 1
+        },
+        {
           "name": "后量子密码",
-          "count": 6,
+          "count": 4,
           "size": 4,
           "rank": 2
         }
@@ -462,34 +351,34 @@
         "date": "2026-12-29",
         "net": 87450184.98
       },
-      "flow": 890501956,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "天融信",
       "source": "腾讯",
-      "price": 10.25,
-      "prevClose": 9.32,
-      "open": 9.24,
-      "high": 10.25,
-      "low": 9.01,
+      "price": 11.02,
+      "prevClose": 10.25,
+      "open": 11.02,
+      "high": 11.02,
+      "low": 11.02,
       "trend": true,
       "signals": [],
       "averages": [
-        8.548,
-        7.82,
-        7.179
+        9.352,
+        8.225,
+        7.419
       ],
-      "change": 9.98,
-      "recentHigh": 10.25,
+      "change": 7.51,
+      "recentHigh": 11.02,
       "stabilizeLow": 9.01,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 61.67,
-      "gain20d": 77.34,
-      "gain30d": 88.77,
-      "trigger10d": 13.94,
-      "headroom10d": 36.0,
-      "boardsLeft10d": 3,
-      "trigger30d": 16.5,
-      "headroom30d": 61.0,
+      "gain10d": 58.11,
+      "gain20d": 76.89,
+      "gain30d": 100.36,
+      "trigger10d": 14.18,
+      "headroom10d": 28.7,
+      "boardsLeft10d": 2,
+      "trigger30d": 16.71,
+      "headroom30d": 51.6,
       "boardsLeft30d": 4,
       "recentDips": 0,
       "regularDips": 0,
@@ -499,19 +388,19 @@
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
-      "sealed": true
+      "sealed": false
     },
     {
-      "rank": 5,
+      "rank": 4,
       "code": "000888",
-      "heat": 4623747.0,
-      "heatRatio": 0.76,
-      "popularityTag": "首板涨停",
+      "heat": 4818015.0,
+      "heatRatio": 0.77,
+      "popularityTag": "2天1板",
       "concepts": [
         "冰雪产业",
         "啤酒概念"
       ],
-      "popDays": 12,
+      "popDays": 13,
       "popTrail": [
         {
           "date": "2026-12-14",
@@ -559,7 +448,11 @@
         },
         {
           "date": "2026-12-29",
-          "rank": 5
+          "rank": 4
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 4
         }
       ],
       "hits": [
@@ -572,35 +465,232 @@
       ],
       "leaders": [],
       "institution": null,
-      "flow": -1073542,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "峨眉山Ａ",
       "source": "腾讯",
-      "price": 23.38,
-      "prevClose": 21.25,
-      "open": 20.83,
-      "high": 23.38,
-      "low": 20.6,
+      "price": 22.83,
+      "prevClose": 23.38,
+      "open": 22.83,
+      "high": 22.83,
+      "low": 22.83,
       "trend": true,
       "signals": [],
       "averages": [
-        20.226,
-        17.774,
-        15.056
+        21.15,
+        18.624,
+        15.654
       ],
-      "change": 10.02,
+      "change": -2.35,
       "recentHigh": 23.38,
       "stabilizeLow": 20.6,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 46.86,
-      "gain20d": 116.48,
-      "gain30d": 130.12,
-      "trigger10d": 28.66,
-      "headroom10d": 22.6,
-      "boardsLeft10d": 2,
-      "trigger30d": 30.36,
-      "headroom30d": 29.9,
+      "gain10d": 59.32,
+      "gain20d": 110.22,
+      "gain30d": 125.59,
+      "trigger10d": 27.2,
+      "headroom10d": 19.1,
+      "boardsLeft10d": 1,
+      "trigger30d": 29.28,
+      "headroom30d": 28.3,
       "boardsLeft30d": 2,
+      "recentDips": 1,
+      "regularDips": 1,
+      "deepDips": 0,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 5,
+      "code": "002242",
+      "heat": 4440425.0,
+      "heatRatio": 0.71,
+      "popularityTag": "持续上榜",
+      "concepts": [
+        "净水概念",
+        "家用电器"
+      ],
+      "popDays": 13,
+      "popTrail": [
+        {
+          "date": "2026-12-14",
+          "rank": 6
+        },
+        {
+          "date": "2026-12-15",
+          "rank": 3
+        },
+        {
+          "date": "2026-12-16",
+          "rank": 4
+        },
+        {
+          "date": "2026-12-17",
+          "rank": 6
+        },
+        {
+          "date": "2026-12-18",
+          "rank": 3
+        },
+        {
+          "date": "2026-12-21",
+          "rank": 3
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 7
+        },
+        {
+          "date": "2026-12-23",
+          "rank": 2
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 2
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 3
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 3
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 5
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 5
+        }
+      ],
+      "hits": [
+        "2026-12-23"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-28",
+        "net": 29546281.44
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "九阳股份",
+      "source": "腾讯",
+      "price": 25.38,
+      "prevClose": 26.2,
+      "open": 25.38,
+      "high": 25.38,
+      "low": 25.38,
+      "trend": false,
+      "signals": [],
+      "averages": [
+        28.382,
+        31.413,
+        33.614
+      ],
+      "change": -3.13,
+      "recentHigh": 40.94,
+      "stabilizeLow": null,
+      "stabilizeDate": null,
+      "gain10d": -20.69,
+      "gain20d": -38.25,
+      "gain30d": -10.54,
+      "trigger10d": 65.5,
+      "headroom10d": 158.1,
+      "boardsLeft10d": 9,
+      "trigger30d": 93.63,
+      "headroom30d": 268.9,
+      "boardsLeft30d": 13,
+      "recentDips": 5,
+      "regularDips": 1,
+      "deepDips": 4,
+      "weakStreak": 5,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 6,
+      "code": "000837",
+      "heat": 3372307.0,
+      "heatRatio": 0.54,
+      "popularityTag": "5天3板",
+      "concepts": [
+        "减速器",
+        "工业母机"
+      ],
+      "popDays": 4,
+      "popTrail": [
+        {
+          "date": "2026-12-25",
+          "rank": 28
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 19
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 7
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 6
+        }
+      ],
+      "hits": [
+        "2026-12-24",
+        "2026-12-28",
+        "2026-12-29"
+      ],
+      "leaders": [
+        {
+          "name": "机器人概念",
+          "count": 4,
+          "size": 6,
+          "rank": 1
+        }
+      ],
+      "institution": {
+        "date": "2026-12-29",
+        "net": 121205773.5
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "秦川机床",
+      "source": "腾讯",
+      "price": 16.31,
+      "prevClose": 16.08,
+      "open": 16.31,
+      "high": 16.31,
+      "low": 16.31,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        14.546,
+        12.729,
+        11.266
+      ],
+      "change": 1.43,
+      "recentHigh": 16.31,
+      "stabilizeLow": 13.8,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 57.68,
+      "gain20d": 64.85,
+      "gain30d": 79.15,
+      "trigger10d": 20.85,
+      "headroom10d": 27.8,
+      "boardsLeft10d": 2,
+      "trigger30d": 26.44,
+      "headroom30d": 62.1,
+      "boardsLeft30d": 5,
       "recentDips": 0,
       "regularDips": 0,
       "deepDips": 0,
@@ -609,19 +699,19 @@
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
-      "sealed": true
+      "sealed": false
     },
     {
-      "rank": 6,
+      "rank": 7,
       "code": "300308",
-      "heat": 3390906.0,
-      "heatRatio": 0.55,
+      "heat": 3329873.0,
+      "heatRatio": 0.53,
       "popularityTag": null,
       "concepts": [
         "共封装光学(CPO)",
         "F5G概念"
       ],
-      "popDays": 10,
+      "popDays": 11,
       "popTrail": [
         {
           "date": "2026-12-16",
@@ -662,6 +752,10 @@
         {
           "date": "2026-12-29",
           "rank": 6
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 7
         }
       ],
       "hits": [],
@@ -672,16 +766,16 @@
       "excluded": true
     },
     {
-      "rank": 7,
+      "rank": 8,
       "code": "000158",
-      "heat": 3321086.0,
-      "heatRatio": 0.54,
+      "heat": 3243688.0,
+      "heatRatio": 0.52,
       "popularityTag": null,
       "concepts": [
         "华为昇腾",
         "华为盘古"
       ],
-      "popDays": 12,
+      "popDays": 13,
       "popTrail": [
         {
           "date": "2026-12-14",
@@ -729,11 +823,14 @@
         },
         {
           "date": "2026-12-29",
-          "rank": 7
+          "rank": 8
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 8
         }
       ],
       "hits": [
-        "2026-12-02",
         "2026-12-03"
       ],
       "leaders": [],
@@ -741,37 +838,425 @@
         "date": "2026-12-25",
         "net": 91558980.87
       },
-      "flow": -1057194985,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "常山北明",
       "source": "腾讯",
-      "price": 15.73,
-      "prevClose": 15.5,
-      "open": 15.69,
-      "high": 16.06,
-      "low": 15.55,
+      "price": 15.4,
+      "prevClose": 15.73,
+      "open": 15.4,
+      "high": 15.4,
+      "low": 15.4,
       "trend": false,
       "signals": [],
       "averages": [
-        17.132,
-        18.116,
-        20.953
+        16.33,
+        17.617,
+        20.707
       ],
-      "change": 1.48,
+      "change": -2.1,
       "recentHigh": 26.96,
       "stabilizeLow": null,
       "stabilizeDate": null,
-      "gain10d": -30.58,
-      "gain20d": -14.88,
-      "gain30d": 39.2,
-      "trigger10d": 40.78,
-      "headroom10d": 159.2,
+      "gain10d": -24.47,
+      "gain20d": -24.25,
+      "gain30d": 23.89,
+      "trigger10d": 36.8,
+      "headroom10d": 139.0,
       "boardsLeft10d": 9,
-      "trigger30d": 37.29,
-      "headroom30d": 137.1,
+      "trigger30d": 39.09,
+      "headroom30d": 153.8,
       "boardsLeft30d": 9,
       "recentDips": 7,
-      "regularDips": 2,
+      "regularDips": 3,
+      "deepDips": 4,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 9,
+      "code": "002439",
+      "heat": 3208800.0,
+      "heatRatio": 0.51,
+      "popularityTag": "4天2板",
+      "concepts": [
+        "数据安全",
+        "电子身份证"
+      ],
+      "popDays": 4,
+      "popTrail": [
+        {
+          "date": "2026-12-25",
+          "rank": 39
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 6
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 12
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 9
+        }
+      ],
+      "hits": [
+        "2026-12-21",
+        "2026-12-25",
+        "2026-12-29"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-25",
+        "net": 72660923.36
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "启明星辰",
+      "source": "腾讯",
+      "price": 20.09,
+      "prevClose": 19.36,
+      "open": 20.09,
+      "high": 20.09,
+      "low": 20.09,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        18.058,
+        16.765,
+        15.928
+      ],
+      "change": 3.77,
+      "recentHigh": 20.09,
+      "stabilizeLow": 17.26,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 37.6,
+      "gain20d": 36.57,
+      "gain30d": 54.06,
+      "trigger10d": 30.34,
+      "headroom10d": 51.0,
+      "boardsLeft10d": 4,
+      "trigger30d": 38.94,
+      "headroom30d": 93.8,
+      "boardsLeft30d": 6,
+      "recentDips": 0,
+      "regularDips": 0,
+      "deepDips": 0,
+      "weakStreak": 0,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 10,
+      "code": "601360",
+      "heat": 3071648.0,
+      "heatRatio": 0.49,
+      "popularityTag": null,
+      "concepts": [
+        "国产操作系统",
+        "数据安全"
+      ],
+      "popDays": 8,
+      "popTrail": [
+        {
+          "date": "2026-12-21",
+          "rank": 25
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 9
+        },
+        {
+          "date": "2026-12-23",
+          "rank": 39
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 23
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 34
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 16
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 13
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 10
+        }
+      ],
+      "hits": [
+        "2026-12-21"
+      ],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "三六零",
+      "source": "腾讯",
+      "price": 10.0,
+      "prevClose": 10.02,
+      "open": 10.0,
+      "high": 10.0,
+      "low": 10.0,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        9.516,
+        9.032,
+        8.655
+      ],
+      "change": -0.2,
+      "recentHigh": 10.25,
+      "stabilizeLow": 9.05,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 23.46,
+      "gain20d": 21.95,
+      "gain30d": 28.7,
+      "trigger10d": 16.48,
+      "headroom10d": 64.8,
+      "boardsLeft10d": 5,
+      "trigger30d": 23.04,
+      "headroom30d": 130.4,
+      "boardsLeft30d": 8,
+      "recentDips": 2,
+      "regularDips": 1,
+      "deepDips": 1,
+      "weakStreak": 0,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 11,
+      "code": "002104",
+      "heat": 2933305.0,
+      "heatRatio": 0.47,
+      "popularityTag": "8天4板",
+      "concepts": [
+        "电子身份证",
+        "数字货币"
+      ],
+      "popDays": 6,
+      "popTrail": [
+        {
+          "date": "2026-12-23",
+          "rank": 41
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 17
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 8
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 5
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 9
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 11
+        }
+      ],
+      "hits": [
+        "2026-12-03",
+        "2026-12-10",
+        "2026-12-21",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "leaders": [
+        {
+          "name": "网络安全",
+          "count": 5,
+          "size": 17,
+          "rank": 2
+        },
+        {
+          "name": "eSIM",
+          "count": 3,
+          "size": 3,
+          "rank": 2
+        }
+      ],
+      "institution": {
+        "date": "2026-12-28",
+        "net": 30918641.99
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "恒宝股份",
+      "source": "腾讯",
+      "price": 12.49,
+      "prevClose": 12.78,
+      "open": 12.49,
+      "high": 12.49,
+      "low": 12.49,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        12.672,
+        11.541,
+        10.859
+      ],
+      "change": -2.27,
+      "recentHigh": 13.44,
+      "stabilizeLow": 12.22,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 31.2,
+      "gain20d": 45.06,
+      "gain30d": 47.81,
+      "trigger10d": 19.84,
+      "headroom10d": 58.8,
+      "boardsLeft10d": 4,
+      "trigger30d": 24.42,
+      "headroom30d": 95.5,
+      "boardsLeft30d": 7,
+      "recentDips": 2,
+      "regularDips": 1,
+      "deepDips": 1,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 12,
+      "code": "002467",
+      "heat": 2902586.0,
+      "heatRatio": 0.46,
+      "popularityTag": null,
+      "concepts": [
+        "云办公",
+        "Web3.0"
+      ],
+      "popDays": 12,
+      "popTrail": [
+        {
+          "date": "2026-12-15",
+          "rank": 9
+        },
+        {
+          "date": "2026-12-16",
+          "rank": 5
+        },
+        {
+          "date": "2026-12-17",
+          "rank": 2
+        },
+        {
+          "date": "2026-12-18",
+          "rank": 2
+        },
+        {
+          "date": "2026-12-21",
+          "rank": 2
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 3
+        },
+        {
+          "date": "2026-12-23",
+          "rank": 4
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 4
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 4
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 8
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 11
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 12
+        }
+      ],
+      "hits": [
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-14",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-29",
+        "net": 58921956.87
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "二六三",
+      "source": "腾讯",
+      "price": 6.12,
+      "prevClose": 6.12,
+      "open": 6.12,
+      "high": 6.12,
+      "low": 6.12,
+      "trend": false,
+      "signals": [
+        {
+          "ma": 20,
+          "kind": "回踩",
+          "gap": 0.23
+        }
+      ],
+      "averages": [
+        6.494,
+        7.005,
+        6.106
+      ],
+      "change": 0.0,
+      "recentHigh": 8.3,
+      "stabilizeLow": null,
+      "stabilizeDate": null,
+      "gain10d": -9.6,
+      "gain20d": 42.0,
+      "gain30d": 38.46,
+      "trigger10d": 14.9,
+      "headroom10d": 143.5,
+      "boardsLeft10d": 9,
+      "trigger30d": 12.54,
+      "headroom30d": 104.9,
+      "boardsLeft30d": 7,
+      "recentDips": 8,
+      "regularDips": 3,
       "deepDips": 5,
       "weakStreak": 0,
       "isLimitDown": false,
@@ -781,90 +1266,16 @@
       "sealed": false
     },
     {
-      "rank": 8,
-      "code": "000837",
-      "heat": 3295454.0,
-      "heatRatio": 0.54,
-      "popularityTag": "4天3板",
-      "concepts": [
-        "减速器",
-        "工业母机"
-      ],
-      "popDays": 3,
-      "popTrail": [
-        {
-          "date": "2026-12-25",
-          "rank": 28
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 19
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 8
-        }
-      ],
-      "hits": [
-        "2026-12-24",
-        "2026-12-28",
-        "2026-12-29"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-29",
-        "net": 121205773.5
-      },
-      "flow": 564533799,
-      "flowSource": "东方财富",
-      "name": "秦川机床",
-      "source": "腾讯",
-      "price": 16.08,
-      "prevClose": 14.62,
-      "open": 14.24,
-      "high": 16.08,
-      "low": 13.8,
-      "trend": true,
-      "signals": [],
-      "averages": [
-        13.544,
-        12.133,
-        10.945
-      ],
-      "change": 9.99,
-      "recentHigh": 16.08,
-      "stabilizeLow": 13.8,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 57.59,
-      "gain20d": 63.85,
-      "gain30d": 73.2,
-      "trigger10d": 20.69,
-      "headroom10d": 28.7,
-      "boardsLeft10d": 2,
-      "trigger30d": 27.31,
-      "headroom30d": 69.8,
-      "boardsLeft30d": 5,
-      "recentDips": 0,
-      "regularDips": 0,
-      "deepDips": 0,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": true
-    },
-    {
-      "rank": 9,
+      "rank": 13,
       "code": "002045",
-      "heat": 3082949.0,
-      "heatRatio": 0.5,
-      "popularityTag": "10天5板",
+      "heat": 2797969.0,
+      "heatRatio": 0.45,
+      "popularityTag": null,
       "concepts": [
         "智能音箱",
         "元宇宙"
       ],
-      "popDays": 9,
+      "popDays": 10,
       "popTrail": [
         {
           "date": "2026-12-17",
@@ -900,7 +1311,11 @@
         },
         {
           "date": "2026-12-29",
-          "rank": 9
+          "rank": 10
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 13
         }
       ],
       "hits": [
@@ -917,155 +1332,40 @@
         "date": "2026-12-29",
         "net": 65620951.43
       },
-      "flow": 28799139,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "国光电器",
       "source": "腾讯",
-      "price": 12.66,
-      "prevClose": 12.83,
-      "open": 11.55,
-      "high": 13.12,
-      "low": 11.55,
+      "price": 12.63,
+      "prevClose": 12.66,
+      "open": 12.63,
+      "high": 12.63,
+      "low": 12.63,
       "trend": false,
       "signals": [
         {
           "ma": 5,
-          "kind": "回踩",
-          "gap": 4.27
-        },
-        {
-          "ma": 10,
-          "kind": "回踩",
-          "gap": 0.73
+          "kind": "站稳",
+          "gap": 2.95
         }
       ],
       "averages": [
-        12.142,
-        12.568,
-        10.857
+        12.268,
+        12.718,
+        11.034
       ],
-      "change": -1.33,
+      "change": -0.24,
       "recentHigh": 15.1,
       "stabilizeLow": 11.55,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 25.1,
-      "gain20d": 38.06,
-      "gain30d": 21.26,
-      "trigger10d": 22.26,
-      "headroom10d": 75.8,
-      "boardsLeft10d": 5,
-      "trigger30d": 29.73,
-      "headroom30d": 134.8,
-      "boardsLeft30d": 8,
-      "recentDips": 1,
-      "regularDips": 0,
-      "deepDips": 1,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 10,
-      "code": "002104",
-      "heat": 3042366.0,
-      "heatRatio": 0.5,
-      "popularityTag": "7天4板",
-      "concepts": [
-        "电子身份证",
-        "数字货币"
-      ],
-      "popDays": 5,
-      "popTrail": [
-        {
-          "date": "2026-12-23",
-          "rank": 41
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 17
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 8
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 5
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 10
-        }
-      ],
-      "hits": [
-        "2026-12-03",
-        "2026-12-10",
-        "2026-12-21",
-        "2026-12-23",
-        "2026-12-24",
-        "2026-12-25"
-      ],
-      "leaders": [
-        {
-          "name": "网络安全",
-          "count": 14,
-          "size": 23,
-          "rank": 2
-        },
-        {
-          "name": "量子科技",
-          "count": 6,
-          "size": 13,
-          "rank": 2
-        },
-        {
-          "name": "数据安全",
-          "count": 5,
-          "size": 10,
-          "rank": 1
-        }
-      ],
-      "institution": {
-        "date": "2026-12-28",
-        "net": 30918641.99
-      },
-      "flow": 328060964,
-      "flowSource": "东方财富",
-      "name": "恒宝股份",
-      "source": "腾讯",
-      "price": 12.78,
-      "prevClose": 12.45,
-      "open": 12.22,
-      "high": 13.41,
-      "low": 12.22,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 3.11
-        }
-      ],
-      "averages": [
-        12.394,
-        11.244,
-        10.665
-      ],
-      "change": 2.65,
-      "recentHigh": 13.44,
-      "stabilizeLow": 12.22,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 37.27,
-      "gain20d": 51.42,
-      "gain30d": 50.89,
-      "trigger10d": 19.04,
-      "headroom10d": 49.0,
-      "boardsLeft10d": 4,
-      "trigger30d": 25.35,
-      "headroom30d": 98.4,
+      "gain10d": 13.48,
+      "gain20d": 38.79,
+      "gain30d": 27.45,
+      "trigger10d": 24.48,
+      "headroom10d": 93.8,
+      "boardsLeft10d": 6,
+      "trigger30d": 26.76,
+      "headroom30d": 111.9,
       "boardsLeft30d": 7,
       "recentDips": 1,
       "regularDips": 0,
@@ -1078,131 +1378,16 @@
       "sealed": false
     },
     {
-      "rank": 11,
-      "code": "002467",
-      "heat": 3025960.0,
-      "heatRatio": 0.49,
-      "popularityTag": null,
-      "concepts": [
-        "云办公",
-        "Web3.0"
-      ],
-      "popDays": 11,
-      "popTrail": [
-        {
-          "date": "2026-12-15",
-          "rank": 9
-        },
-        {
-          "date": "2026-12-16",
-          "rank": 5
-        },
-        {
-          "date": "2026-12-17",
-          "rank": 2
-        },
-        {
-          "date": "2026-12-18",
-          "rank": 2
-        },
-        {
-          "date": "2026-12-21",
-          "rank": 2
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 3
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 4
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 4
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 4
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 8
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 11
-        }
-      ],
-      "hits": [
-        "2026-12-08",
-        "2026-12-09",
-        "2026-12-10",
-        "2026-12-14",
-        "2026-12-16",
-        "2026-12-17"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-29",
-        "net": 58921956.87
-      },
-      "flow": -399125771,
-      "flowSource": "东方财富",
-      "name": "二六三",
-      "source": "腾讯",
-      "price": 6.12,
-      "prevClose": 6.19,
-      "open": 5.78,
-      "high": 6.38,
-      "low": 5.68,
-      "trend": false,
-      "signals": [
-        {
-          "ma": 20,
-          "kind": "回踩",
-          "gap": 1.74
-        }
-      ],
-      "averages": [
-        6.622,
-        7.07,
-        6.016
-      ],
-      "change": -1.13,
-      "recentHigh": 8.3,
-      "stabilizeLow": null,
-      "stabilizeDate": null,
-      "gain10d": -0.49,
-      "gain20d": 46.76,
-      "gain30d": 41.01,
-      "trigger10d": 13.54,
-      "headroom10d": 121.2,
-      "boardsLeft10d": 8,
-      "trigger30d": 13.26,
-      "headroom30d": 116.7,
-      "boardsLeft30d": 8,
-      "recentDips": 8,
-      "regularDips": 3,
-      "deepDips": 5,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 12,
+      "rank": 14,
       "code": "002235",
-      "heat": 2970755.0,
-      "heatRatio": 0.49,
-      "popularityTag": "3天2板",
+      "heat": 2752827.0,
+      "heatRatio": 0.44,
+      "popularityTag": "4天2板",
       "concepts": [
         "Web3.0",
         "数据要素"
       ],
-      "popDays": 2,
+      "popDays": 3,
       "popTrail": [
         {
           "date": "2026-12-28",
@@ -1210,7 +1395,11 @@
         },
         {
           "date": "2026-12-29",
-          "rank": 12
+          "rank": 14
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 14
         }
       ],
       "hits": [
@@ -1223,362 +1412,56 @@
         "date": "2026-12-28",
         "net": 8230684.56
       },
-      "flow": 61346727,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "安妮股份",
       "source": "腾讯",
-      "price": 8.04,
-      "prevClose": 7.99,
-      "open": 7.64,
-      "high": 8.77,
-      "low": 7.64,
+      "price": 7.87,
+      "prevClose": 8.04,
+      "open": 7.87,
+      "high": 7.87,
+      "low": 7.87,
       "trend": true,
       "signals": [],
       "averages": [
-        7.278,
-        6.865,
-        6.526
+        7.552,
+        7.05,
+        6.614
       ],
-      "change": 0.63,
+      "change": -2.11,
       "recentHigh": 8.77,
       "stabilizeLow": 7.64,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 31.16,
-      "gain20d": 34.67,
-      "gain30d": 25.04,
-      "trigger10d": 12.04,
-      "headroom10d": 49.8,
-      "boardsLeft10d": 4,
-      "trigger30d": 19.44,
-      "headroom30d": 141.8,
-      "boardsLeft30d": 9,
-      "recentDips": 1,
-      "regularDips": 1,
-      "deepDips": 0,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 13,
-      "code": "601360",
-      "heat": 2845653.0,
-      "heatRatio": 0.46,
-      "popularityTag": null,
-      "concepts": [
-        "国产操作系统",
-        "数据安全"
-      ],
-      "popDays": 7,
-      "popTrail": [
-        {
-          "date": "2026-12-21",
-          "rank": 25
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 9
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 39
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 23
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 34
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 16
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 13
-        }
-      ],
-      "hits": [
-        "2026-12-21"
-      ],
-      "leaders": [],
-      "institution": null,
-      "flow": null,
-      "flowSource": null,
-      "name": "三六零",
-      "source": "腾讯",
-      "price": 10.02,
-      "prevClose": 9.41,
-      "open": 9.12,
-      "high": 10.25,
-      "low": 9.05,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 8.54
-        }
-      ],
-      "averages": [
-        9.232,
-        8.842,
-        8.564
-      ],
-      "change": 6.48,
-      "recentHigh": 10.25,
-      "stabilizeLow": 9.05,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 24.63,
-      "gain20d": 27.81,
-      "gain30d": 29.12,
-      "trigger10d": 16.2,
-      "headroom10d": 61.7,
+      "gain10d": 30.73,
+      "gain20d": 28.81,
+      "gain30d": 21.45,
+      "trigger10d": 13.24,
+      "headroom10d": 68.2,
       "boardsLeft10d": 5,
-      "trigger30d": 23.31,
-      "headroom30d": 132.6,
+      "trigger30d": 18.48,
+      "headroom30d": 134.8,
       "boardsLeft30d": 8,
       "recentDips": 2,
-      "regularDips": 1,
-      "deepDips": 1,
-      "weakStreak": 0,
+      "regularDips": 2,
+      "deepDips": 0,
+      "weakStreak": 1,
       "isLimitDown": false,
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
       "sealed": false
-    },
-    {
-      "rank": 14,
-      "code": "002439",
-      "heat": 2794651.0,
-      "heatRatio": 0.46,
-      "popularityTag": "3天2板",
-      "concepts": [
-        "数据安全",
-        "电子身份证"
-      ],
-      "popDays": 3,
-      "popTrail": [
-        {
-          "date": "2026-12-25",
-          "rank": 39
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 6
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 14
-        }
-      ],
-      "hits": [
-        "2026-12-02",
-        "2026-12-21",
-        "2026-12-25",
-        "2026-12-29"
-      ],
-      "leaders": [
-        {
-          "name": "数据安全",
-          "count": 5,
-          "size": 10,
-          "rank": 2
-        }
-      ],
-      "institution": {
-        "date": "2026-12-25",
-        "net": 72660923.36
-      },
-      "flow": 884670487,
-      "flowSource": "东方财富",
-      "name": "启明星辰",
-      "source": "腾讯",
-      "price": 19.36,
-      "prevClose": 17.6,
-      "open": 17.26,
-      "high": 19.36,
-      "low": 17.26,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 13.51
-        }
-      ],
-      "averages": [
-        17.056,
-        16.216,
-        15.659
-      ],
-      "change": 10.0,
-      "recentHigh": 19.36,
-      "stabilizeLow": 17.26,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 33.43,
-      "gain20d": 44.8,
-      "gain30d": 46.67,
-      "trigger10d": 29.2,
-      "headroom10d": 50.8,
-      "boardsLeft10d": 4,
-      "trigger30d": 39.12,
-      "headroom30d": 102.1,
-      "boardsLeft30d": 7,
-      "recentDips": 0,
-      "regularDips": 0,
-      "deepDips": 0,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": true
     },
     {
       "rank": 15,
-      "code": "000555",
-      "heat": 2707819.0,
-      "heatRatio": 0.44,
-      "popularityTag": "2天1板",
-      "concepts": [
-        "数字货币",
-        "跨境支付(CIPS)"
-      ],
-      "popDays": 11,
-      "popTrail": [
-        {
-          "date": "2026-12-15",
-          "rank": 15
-        },
-        {
-          "date": "2026-12-16",
-          "rank": 21
-        },
-        {
-          "date": "2026-12-17",
-          "rank": 27
-        },
-        {
-          "date": "2026-12-18",
-          "rank": 32
-        },
-        {
-          "date": "2026-12-21",
-          "rank": 20
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 33
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 33
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 28
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 40
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 14
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 15
-        }
-      ],
-      "hits": [
-        "2026-12-03",
-        "2026-12-04",
-        "2026-12-07",
-        "2026-12-09",
-        "2026-12-21",
-        "2026-12-28"
-      ],
-      "leaders": [
-        {
-          "name": "量子科技",
-          "count": 6,
-          "size": 13,
-          "rank": 1
-        }
-      ],
-      "institution": {
-        "date": "2026-12-28",
-        "net": 42474768.2
-      },
-      "flow": 552815434,
-      "flowSource": "东方财富",
-      "name": "神州信息",
-      "source": "腾讯",
-      "price": 14.74,
-      "prevClose": 14.14,
-      "open": 14.04,
-      "high": 14.86,
-      "low": 13.7,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 7.45
-        },
-        {
-          "ma": 10,
-          "kind": "回踩",
-          "gap": 8.99
-        }
-      ],
-      "averages": [
-        13.718,
-        13.524,
-        13.368
-      ],
-      "change": 4.24,
-      "recentHigh": 16.39,
-      "stabilizeLow": 13.7,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 5.66,
-      "gain20d": 59.52,
-      "gain30d": 63.41,
-      "trigger10d": 25.42,
-      "headroom10d": 72.5,
-      "boardsLeft10d": 5,
-      "trigger30d": 27.18,
-      "headroom30d": 84.4,
-      "boardsLeft30d": 6,
-      "recentDips": 1,
-      "regularDips": 1,
-      "deepDips": 0,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 16,
       "code": "000721",
-      "heat": 2504229.0,
-      "heatRatio": 0.41,
-      "popularityTag": "首板涨停",
+      "heat": 2652111.0,
+      "heatRatio": 0.42,
+      "popularityTag": "2天1板",
       "concepts": [
         "预制菜",
         "职业教育"
       ],
-      "popDays": 12,
+      "popDays": 13,
       "popTrail": [
         {
           "date": "2026-12-14",
@@ -1627,10 +1510,13 @@
         {
           "date": "2026-12-29",
           "rank": 16
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 15
         }
       ],
       "hits": [
-        "2026-12-02",
         "2026-12-07",
         "2026-12-08",
         "2026-12-09",
@@ -1642,40 +1528,117 @@
       ],
       "leaders": [],
       "institution": null,
-      "flow": 309279014,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "西安饮食",
       "source": "腾讯",
-      "price": 8.67,
-      "prevClose": 7.88,
-      "open": 8.26,
-      "high": 8.67,
-      "low": 8.26,
+      "price": 9.17,
+      "prevClose": 8.67,
+      "open": 9.17,
+      "high": 9.17,
+      "low": 9.17,
       "trend": false,
-      "signals": [
-        {
-          "ma": 20,
-          "kind": "收复",
-          "gap": 1.75
-        }
-      ],
+      "signals": [],
       "averages": [
-        8.98,
-        9.436,
-        8.521
+        8.782,
+        9.456,
+        8.675
       ],
-      "change": 10.03,
+      "change": 5.77,
       "recentHigh": 11.33,
       "stabilizeLow": null,
       "stabilizeDate": null,
-      "gain10d": -13.04,
-      "gain20d": 57.07,
-      "gain30d": 50.26,
-      "trigger10d": 17.94,
-      "headroom10d": 106.9,
+      "gain10d": 2.23,
+      "gain20d": 51.07,
+      "gain30d": 61.16,
+      "trigger10d": 18.96,
+      "headroom10d": 106.8,
       "boardsLeft10d": 7,
-      "trigger30d": 17.07,
-      "headroom30d": 96.9,
+      "trigger30d": 16.68,
+      "headroom30d": 81.9,
+      "boardsLeft30d": 6,
+      "recentDips": 0,
+      "regularDips": 0,
+      "deepDips": 0,
+      "weakStreak": 0,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 16,
+      "code": "000795",
+      "heat": 2586266.0,
+      "heatRatio": 0.41,
+      "popularityTag": "2天1板",
+      "concepts": [
+        "稀土永磁",
+        "小金属概念"
+      ],
+      "popDays": 6,
+      "popTrail": [
+        {
+          "date": "2026-12-23",
+          "rank": 17
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 12
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 10
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 24
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 18
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 16
+        }
+      ],
+      "hits": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-29"
+      ],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "英洛华",
+      "source": "腾讯",
+      "price": 11.76,
+      "prevClose": 11.69,
+      "open": 11.76,
+      "high": 11.76,
+      "low": 11.76,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        11.234,
+        9.986,
+        8.905
+      ],
+      "change": 0.6,
+      "recentHigh": 11.76,
+      "stabilizeLow": 9.95,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 47.55,
+      "gain20d": 46.27,
+      "gain30d": 47.0,
+      "trigger10d": 16.08,
+      "headroom10d": 36.7,
+      "boardsLeft10d": 3,
+      "trigger30d": 23.94,
+      "headroom30d": 103.6,
       "boardsLeft30d": 7,
       "recentDips": 0,
       "regularDips": 0,
@@ -1685,228 +1648,19 @@
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
-      "sealed": true
+      "sealed": false
     },
     {
       "rank": 17,
-      "code": "603232",
-      "heat": 2419366.0,
-      "heatRatio": 0.4,
-      "popularityTag": null,
-      "concepts": [
-        "电子身份证",
-        "数字货币"
-      ],
-      "popDays": 7,
-      "popTrail": [
-        {
-          "date": "2026-12-21",
-          "rank": 39
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 39
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 38
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 50
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 19
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 12
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 17
-        }
-      ],
-      "hits": [
-        "2026-12-02",
-        "2026-12-03",
-        "2026-12-04",
-        "2026-12-07",
-        "2026-12-21",
-        "2026-12-25"
-      ],
-      "leaders": [
-        {
-          "name": "AI安全",
-          "count": 8,
-          "size": 5,
-          "rank": 2
-        }
-      ],
-      "institution": null,
-      "flow": 118918036,
-      "flowSource": "东方财富",
-      "name": "格尔软件",
-      "source": "腾讯",
-      "price": 26.54,
-      "prevClose": 25.5,
-      "open": 24.0,
-      "high": 27.76,
-      "low": 24.0,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 10.42
-        }
-      ],
-      "averages": [
-        24.036,
-        22.695,
-        21.625
-      ],
-      "change": 4.08,
-      "recentHigh": 27.76,
-      "stabilizeLow": 24.0,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 42.08,
-      "gain20d": 82.41,
-      "gain30d": 107.02,
-      "trigger10d": 40.76,
-      "headroom10d": 53.6,
-      "boardsLeft10d": 4,
-      "trigger30d": 38.25,
-      "headroom30d": 44.1,
-      "boardsLeft30d": 3,
-      "recentDips": 2,
-      "regularDips": 2,
-      "deepDips": 0,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 18,
-      "code": "600410",
-      "heat": 2309825.0,
-      "heatRatio": 0.38,
-      "popularityTag": null,
-      "concepts": [
-        "华为鲲鹏",
-        "网络安全"
-      ],
-      "popDays": 12,
-      "popTrail": [
-        {
-          "date": "2026-12-14",
-          "rank": 2
-        },
-        {
-          "date": "2026-12-15",
-          "rank": 1
-        },
-        {
-          "date": "2026-12-16",
-          "rank": 3
-        },
-        {
-          "date": "2026-12-17",
-          "rank": 5
-        },
-        {
-          "date": "2026-12-18",
-          "rank": 8
-        },
-        {
-          "date": "2026-12-21",
-          "rank": 13
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 6
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 14
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 16
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 12
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 21
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 18
-        }
-      ],
-      "hits": [
-        "2026-12-02",
-        "2026-12-04"
-      ],
-      "leaders": [],
-      "institution": null,
-      "flow": -845869759,
-      "flowSource": "东方财富",
-      "name": "华胜天成",
-      "source": "腾讯",
-      "price": 17.0,
-      "prevClose": 16.5,
-      "open": 16.6,
-      "high": 17.3,
-      "low": 16.6,
-      "trend": false,
-      "signals": [],
-      "averages": [
-        17.378,
-        19.124,
-        22.767
-      ],
-      "change": 3.03,
-      "recentHigh": 30.11,
-      "stabilizeLow": null,
-      "stabilizeDate": null,
-      "gain10d": -22.73,
-      "gain20d": -28.57,
-      "gain30d": 11.18,
-      "trigger10d": 44.24,
-      "headroom10d": 160.2,
-      "boardsLeft10d": 10,
-      "trigger30d": 50.46,
-      "headroom30d": 196.8,
-      "boardsLeft30d": 11,
-      "recentDips": 9,
-      "regularDips": 8,
-      "deepDips": 1,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 19,
       "code": "002583",
-      "heat": 2302168.0,
-      "heatRatio": 0.38,
-      "popularityTag": "首板涨停",
+      "heat": 2498942.0,
+      "heatRatio": 0.4,
+      "popularityTag": "2天1板",
       "concepts": [
         "量子科技",
         "卫星导航"
       ],
-      "popDays": 8,
+      "popDays": 9,
       "popTrail": [
         {
           "date": "2026-12-18",
@@ -1939,6 +1693,10 @@
         {
           "date": "2026-12-29",
           "rank": 19
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 17
         }
       ],
       "hits": [
@@ -1950,8 +1708,8 @@
       "leaders": [
         {
           "name": "机器人",
-          "count": 11,
-          "size": 31,
+          "count": 4,
+          "size": 23,
           "rank": 2
         }
       ],
@@ -1959,34 +1717,34 @@
         "date": "2026-12-28",
         "net": 137358120.9
       },
-      "flow": -185048541,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "海能达",
       "source": "腾讯",
-      "price": 9.94,
-      "prevClose": 9.04,
-      "open": 9.62,
-      "high": 9.94,
-      "low": 9.62,
+      "price": 9.93,
+      "prevClose": 9.94,
+      "open": 9.93,
+      "high": 9.93,
+      "low": 9.93,
       "trend": false,
       "signals": [],
       "averages": [
-        10.33,
-        10.182,
-        9.417
+        10.02,
+        10.328,
+        9.49
       ],
-      "change": 9.96,
+      "change": -0.1,
       "recentHigh": 12.41,
-      "stabilizeLow": 9.91,
-      "stabilizeDate": "2026-12-23",
-      "gain10d": 17.77,
-      "gain20d": 23.79,
-      "gain30d": 29.09,
-      "trigger10d": 16.94,
-      "headroom10d": 70.4,
-      "boardsLeft10d": 5,
-      "trigger30d": 23.22,
-      "headroom30d": 133.6,
+      "stabilizeLow": null,
+      "stabilizeDate": null,
+      "gain10d": 17.24,
+      "gain20d": 17.24,
+      "gain30d": 28.29,
+      "trigger10d": 18.64,
+      "headroom10d": 87.7,
+      "boardsLeft10d": 6,
+      "trigger30d": 22.89,
+      "headroom30d": 130.5,
       "boardsLeft30d": 8,
       "recentDips": 0,
       "regularDips": 0,
@@ -1996,68 +1754,229 @@
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
-      "sealed": true
+      "sealed": false
     },
     {
-      "rank": 20,
-      "code": "600120",
-      "heat": 2290362.0,
-      "heatRatio": 0.37,
-      "popularityTag": "3天2板",
+      "rank": 18,
+      "code": "000555",
+      "heat": 2430659.0,
+      "heatRatio": 0.39,
+      "popularityTag": null,
       "concepts": [
-        "量子科技",
-        "信托概念"
+        "数字货币",
+        "跨境支付(CIPS)"
       ],
-      "popDays": 2,
+      "popDays": 12,
       "popTrail": [
         {
+          "date": "2026-12-15",
+          "rank": 15
+        },
+        {
+          "date": "2026-12-16",
+          "rank": 21
+        },
+        {
+          "date": "2026-12-17",
+          "rank": 27
+        },
+        {
+          "date": "2026-12-18",
+          "rank": 32
+        },
+        {
+          "date": "2026-12-21",
+          "rank": 20
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 33
+        },
+        {
+          "date": "2026-12-23",
+          "rank": 33
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 28
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 40
+        },
+        {
           "date": "2026-12-28",
-          "rank": 17
+          "rank": 14
         },
         {
           "date": "2026-12-29",
-          "rank": 20
+          "rank": 15
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 18
         }
       ],
       "hits": [
+        "2026-12-03",
         "2026-12-04",
+        "2026-12-07",
         "2026-12-09",
-        "2026-12-25",
+        "2026-12-21",
         "2026-12-28"
       ],
       "leaders": [],
-      "institution": null,
-      "flow": 229215587,
-      "flowSource": "东方财富",
-      "name": "浙江东方",
+      "institution": {
+        "date": "2026-12-28",
+        "net": 42474768.2
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "神州信息",
       "source": "腾讯",
-      "price": 5.27,
-      "prevClose": 5.25,
-      "open": 4.95,
-      "high": 5.49,
-      "low": 4.95,
+      "price": 13.92,
+      "prevClose": 14.74,
+      "open": 13.92,
+      "high": 13.92,
+      "low": 13.92,
+      "trend": true,
+      "signals": [
+        {
+          "ma": 5,
+          "kind": "回踩",
+          "gap": 0.39
+        },
+        {
+          "ma": 10,
+          "kind": "站稳",
+          "gap": 2.02
+        },
+        {
+          "ma": 20,
+          "kind": "站稳",
+          "gap": 2.53
+        }
+      ],
+      "averages": [
+        13.866,
+        13.645,
+        13.576
+      ],
+      "change": -5.56,
+      "recentHigh": 16.39,
+      "stabilizeLow": 13.7,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 9.52,
+      "gain20d": 42.77,
+      "gain30d": 53.64,
+      "trigger10d": 26.18,
+      "headroom10d": 88.1,
+      "boardsLeft10d": 6,
+      "trigger30d": 26.34,
+      "headroom30d": 89.2,
+      "boardsLeft30d": 6,
+      "recentDips": 2,
+      "regularDips": 2,
+      "deepDips": 0,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 19,
+      "code": "603232",
+      "heat": 2385356.0,
+      "heatRatio": 0.38,
+      "popularityTag": null,
+      "concepts": [
+        "电子身份证",
+        "数字货币"
+      ],
+      "popDays": 8,
+      "popTrail": [
+        {
+          "date": "2026-12-21",
+          "rank": 39
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 39
+        },
+        {
+          "date": "2026-12-23",
+          "rank": 38
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 50
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 19
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 12
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 17
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 19
+        }
+      ],
+      "hits": [
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07",
+        "2026-12-21",
+        "2026-12-25"
+      ],
+      "leaders": [
+        {
+          "name": "AI安全",
+          "count": 5,
+          "size": 5,
+          "rank": 2
+        }
+      ],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "格尔软件",
+      "source": "腾讯",
+      "price": 26.18,
+      "prevClose": 26.54,
+      "open": 26.18,
+      "high": 26.18,
+      "low": 26.18,
       "trend": true,
       "signals": [],
       "averages": [
-        4.782,
-        4.634,
-        4.59
+        25.044,
+        23.275,
+        22.133
       ],
-      "change": 0.38,
-      "recentHigh": 5.49,
-      "stabilizeLow": 4.95,
+      "change": -1.36,
+      "recentHigh": 27.76,
+      "stabilizeLow": 24.0,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 18.69,
-      "gain20d": 31.42,
-      "gain30d": 31.09,
-      "trigger10d": 9.08,
-      "headroom10d": 72.3,
+      "gain10d": 28.46,
+      "gain20d": 63.52,
+      "gain30d": 105.33,
+      "trigger10d": 43.5,
+      "headroom10d": 66.2,
       "boardsLeft10d": 5,
-      "trigger30d": 11.94,
-      "headroom30d": 126.6,
-      "boardsLeft30d": 8,
-      "recentDips": 1,
-      "regularDips": 1,
+      "trigger30d": 36.42,
+      "headroom30d": 39.1,
+      "boardsLeft30d": 3,
+      "recentDips": 2,
+      "regularDips": 2,
       "deepDips": 0,
       "weakStreak": 0,
       "isLimitDown": false,
@@ -2067,16 +1986,98 @@
       "sealed": false
     },
     {
+      "rank": 20,
+      "code": "000066",
+      "heat": 2304275.0,
+      "heatRatio": 0.37,
+      "popularityTag": "2天1板",
+      "concepts": [
+        "量子科技",
+        "国产操作系统"
+      ],
+      "popDays": 2,
+      "popTrail": [
+        {
+          "date": "2026-12-29",
+          "rank": 24
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 20
+        }
+      ],
+      "hits": [
+        "2026-12-04",
+        "2026-12-09",
+        "2026-12-21",
+        "2026-12-29"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-29",
+        "net": 65357231.0
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "中国长城",
+      "source": "腾讯",
+      "price": 13.0,
+      "prevClose": 13.32,
+      "open": 13.0,
+      "high": 13.0,
+      "low": 13.0,
+      "trend": false,
+      "signals": [
+        {
+          "ma": 5,
+          "kind": "回踩",
+          "gap": 1.4
+        },
+        {
+          "ma": 10,
+          "kind": "回踩",
+          "gap": 0.08
+        }
+      ],
+      "averages": [
+        12.82,
+        12.99,
+        13.396
+      ],
+      "change": -2.4,
+      "recentHigh": 15.59,
+      "stabilizeLow": 12.05,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 1.8,
+      "gain20d": 2.04,
+      "gain30d": 9.61,
+      "trigger10d": 25.68,
+      "headroom10d": 97.5,
+      "boardsLeft10d": 7,
+      "trigger30d": 33.96,
+      "headroom30d": 161.2,
+      "boardsLeft30d": 10,
+      "recentDips": 1,
+      "regularDips": 1,
+      "deepDips": 0,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
       "rank": 21,
       "code": "002017",
-      "heat": 2241017.0,
-      "heatRatio": 0.37,
+      "heat": 2262613.0,
+      "heatRatio": 0.36,
       "popularityTag": null,
       "concepts": [
         "电子身份证",
         "跨境支付(CIPS)"
       ],
-      "popDays": 10,
+      "popDays": 11,
       "popTrail": [
         {
           "date": "2026-12-16",
@@ -2117,6 +2118,10 @@
         {
           "date": "2026-12-29",
           "rank": 21
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 21
         }
       ],
       "hits": [
@@ -2131,8 +2136,14 @@
       "leaders": [
         {
           "name": "后量子密码",
-          "count": 6,
+          "count": 4,
           "size": 4,
+          "rank": 1
+        },
+        {
+          "name": "eSIM",
+          "count": 3,
+          "size": 3,
           "rank": 1
         }
       ],
@@ -2140,45 +2151,39 @@
         "date": "2026-12-24",
         "net": 47546115.77
       },
-      "flow": 385089566,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "东信和平",
       "source": "腾讯",
-      "price": 21.17,
-      "prevClose": 20.41,
-      "open": 19.8,
-      "high": 21.7,
-      "low": 19.53,
+      "price": 20.5,
+      "prevClose": 21.17,
+      "open": 20.5,
+      "high": 20.5,
+      "low": 20.5,
       "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 3.33
-        }
-      ],
+      "signals": [],
       "averages": [
-        20.488,
-        19.026,
-        16.841
+        20.792,
+        19.46,
+        17.275
       ],
-      "change": 3.72,
+      "change": -3.16,
       "recentHigh": 22.97,
       "stabilizeLow": 19.53,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 35.1,
-      "gain20d": 85.38,
-      "gain30d": 82.82,
-      "trigger10d": 32.32,
-      "headroom10d": 52.7,
-      "boardsLeft10d": 4,
-      "trigger30d": 34.5,
-      "headroom30d": 63.0,
+      "gain10d": 26.86,
+      "gain20d": 73.29,
+      "gain30d": 78.26,
+      "trigger10d": 33.56,
+      "headroom10d": 63.7,
+      "boardsLeft10d": 5,
+      "trigger30d": 33.6,
+      "headroom30d": 63.9,
       "boardsLeft30d": 5,
-      "recentDips": 2,
-      "regularDips": 2,
+      "recentDips": 3,
+      "regularDips": 3,
       "deepDips": 0,
-      "weakStreak": 0,
+      "weakStreak": 1,
       "isLimitDown": false,
       "downStreak": 0,
       "oneWordDownStreak": 0,
@@ -2187,103 +2192,124 @@
     },
     {
       "rank": 22,
-      "code": "000795",
-      "heat": 2237361.0,
-      "heatRatio": 0.37,
-      "popularityTag": "首板涨停",
+      "code": "600410",
+      "heat": 2243245.0,
+      "heatRatio": 0.36,
+      "popularityTag": null,
       "concepts": [
-        "稀土永磁",
-        "小金属概念"
+        "华为鲲鹏",
+        "网络安全"
       ],
-      "popDays": 5,
+      "popDays": 13,
       "popTrail": [
         {
+          "date": "2026-12-14",
+          "rank": 2
+        },
+        {
+          "date": "2026-12-15",
+          "rank": 1
+        },
+        {
+          "date": "2026-12-16",
+          "rank": 3
+        },
+        {
+          "date": "2026-12-17",
+          "rank": 5
+        },
+        {
+          "date": "2026-12-18",
+          "rank": 8
+        },
+        {
+          "date": "2026-12-21",
+          "rank": 13
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 6
+        },
+        {
           "date": "2026-12-23",
-          "rank": 17
+          "rank": 14
         },
         {
           "date": "2026-12-24",
-          "rank": 12
+          "rank": 16
         },
         {
           "date": "2026-12-25",
-          "rank": 10
+          "rank": 12
         },
         {
           "date": "2026-12-28",
-          "rank": 24
+          "rank": 21
         },
         {
           "date": "2026-12-29",
+          "rank": 20
+        },
+        {
+          "date": "2026-12-30",
           "rank": 22
         }
       ],
       "hits": [
-        "2026-12-22",
-        "2026-12-23",
-        "2026-12-29"
+        "2026-12-04"
       ],
       "leaders": [],
-      "institution": {
-        "date": "2026-12-23",
-        "net": 4172259.19
-      },
-      "flow": 25773358,
-      "flowSource": "东方财富",
-      "name": "英洛华",
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "华胜天成",
       "source": "腾讯",
-      "price": 11.69,
-      "prevClose": 10.63,
-      "open": 10.8,
-      "high": 11.69,
-      "low": 9.95,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 7.25
-        }
-      ],
+      "price": 17.0,
+      "prevClose": 17.0,
+      "open": 17.0,
+      "high": 17.0,
+      "low": 17.0,
+      "trend": false,
+      "signals": [],
       "averages": [
-        10.9,
-        9.607,
-        8.719
+        17.112,
+        18.612,
+        22.308
       ],
-      "change": 9.97,
-      "recentHigh": 11.69,
-      "stabilizeLow": 9.95,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 46.68,
-      "gain20d": 39.33,
-      "gain30d": 43.26,
-      "trigger10d": 15.94,
-      "headroom10d": 36.4,
-      "boardsLeft10d": 3,
-      "trigger30d": 24.0,
-      "headroom30d": 105.3,
-      "boardsLeft30d": 7,
-      "recentDips": 0,
-      "regularDips": 0,
-      "deepDips": 0,
+      "change": 0.0,
+      "recentHigh": 30.11,
+      "stabilizeLow": null,
+      "stabilizeDate": null,
+      "gain10d": -23.15,
+      "gain20d": -35.06,
+      "gain30d": 1.07,
+      "trigger10d": 42.46,
+      "headroom10d": 149.8,
+      "boardsLeft10d": 9,
+      "trigger30d": 50.1,
+      "headroom30d": 194.7,
+      "boardsLeft30d": 11,
+      "recentDips": 8,
+      "regularDips": 7,
+      "deepDips": 1,
       "weakStreak": 0,
       "isLimitDown": false,
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
-      "sealed": true
+      "sealed": false
     },
     {
       "rank": 23,
       "code": "300502",
-      "heat": 2190633.0,
-      "heatRatio": 0.36,
+      "heat": 2141979.0,
+      "heatRatio": 0.34,
       "popularityTag": null,
       "concepts": [
         "共封装光学(CPO)",
         "5G"
       ],
-      "popDays": 11,
+      "popDays": 12,
       "popTrail": [
         {
           "date": "2026-12-15",
@@ -2328,6 +2354,10 @@
         {
           "date": "2026-12-29",
           "rank": 23
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 23
         }
       ],
       "hits": [],
@@ -2339,94 +2369,69 @@
     },
     {
       "rank": 24,
-      "code": "002368",
-      "heat": 2133562.0,
-      "heatRatio": 0.35,
-      "popularityTag": null,
+      "code": "600120",
+      "heat": 2042322.0,
+      "heatRatio": 0.33,
+      "popularityTag": "4天2板",
       "concepts": [
-        "DRG/DIP",
-        "财税数字化"
+        "量子科技",
+        "信托概念"
       ],
-      "popDays": 8,
+      "popDays": 3,
       "popTrail": [
         {
-          "date": "2026-12-18",
-          "rank": 48
-        },
-        {
-          "date": "2026-12-21",
-          "rank": 33
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 10
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 10
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 5
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 14
-        },
-        {
           "date": "2026-12-28",
-          "rank": 13
+          "rank": 17
         },
         {
           "date": "2026-12-29",
+          "rank": 22
+        },
+        {
+          "date": "2026-12-30",
           "rank": 24
         }
       ],
       "hits": [
-        "2026-12-17",
-        "2026-12-18",
-        "2026-12-21"
+        "2026-12-04",
+        "2026-12-09",
+        "2026-12-25",
+        "2026-12-28"
       ],
       "leaders": [],
       "institution": null,
-      "flow": -154999384,
-      "flowSource": "东方财富",
-      "name": "太极股份",
+      "flow": null,
+      "flowSource": null,
+      "name": "浙江东方",
       "source": "腾讯",
-      "price": 17.34,
-      "prevClose": 17.36,
-      "open": 16.01,
-      "high": 18.1,
-      "low": 15.88,
+      "price": 5.2,
+      "prevClose": 5.27,
+      "open": 5.2,
+      "high": 5.2,
+      "low": 5.2,
       "trend": true,
-      "signals": [
-        {
-          "ma": 10,
-          "kind": "回踩",
-          "gap": 6.98
-        }
-      ],
+      "signals": [],
       "averages": [
-        18.016,
-        16.208,
-        14.315
+        4.966,
+        4.7,
+        4.651
       ],
-      "change": -0.12,
-      "recentHigh": 20.0,
-      "stabilizeLow": 15.88,
+      "change": -1.33,
+      "recentHigh": 5.49,
+      "stabilizeLow": 4.95,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 46.45,
-      "gain20d": 40.86,
-      "gain30d": 48.59,
-      "trigger10d": 23.68,
-      "headroom10d": 36.6,
-      "boardsLeft10d": 3,
-      "trigger30d": 34.92,
-      "headroom30d": 101.4,
-      "boardsLeft30d": 7,
-      "recentDips": 4,
+      "gain10d": 14.54,
+      "gain20d": 30.33,
+      "gain30d": 30.65,
+      "trigger10d": 9.0,
+      "headroom10d": 73.1,
+      "boardsLeft10d": 5,
+      "trigger30d": 11.91,
+      "headroom30d": 129.0,
+      "boardsLeft30d": 8,
+      "recentDips": 1,
       "regularDips": 1,
-      "deepDips": 3,
+      "deepDips": 0,
       "weakStreak": 0,
       "isLimitDown": false,
       "downStreak": 0,
@@ -2436,93 +2441,15 @@
     },
     {
       "rank": 25,
-      "code": "000066",
-      "heat": 1984947.0,
-      "heatRatio": 0.32,
-      "popularityTag": "首板涨停",
-      "concepts": [
-        "量子科技",
-        "国产操作系统"
-      ],
-      "popDays": 1,
-      "popTrail": [
-        {
-          "date": "2026-12-29",
-          "rank": 25
-        }
-      ],
-      "hits": [
-        "2026-12-04",
-        "2026-12-09",
-        "2026-12-21",
-        "2026-12-29"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-29",
-        "net": 65357231.0
-      },
-      "flow": 218149081,
-      "flowSource": "东方财富",
-      "name": "中国长城",
-      "source": "腾讯",
-      "price": 13.32,
-      "prevClose": 12.11,
-      "open": 12.05,
-      "high": 13.32,
-      "low": 12.05,
-      "trend": false,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "收复",
-          "gap": 4.06
-        },
-        {
-          "ma": 10,
-          "kind": "收复",
-          "gap": 2.72
-        }
-      ],
-      "averages": [
-        12.8,
-        12.967,
-        13.382
-      ],
-      "change": 9.99,
-      "recentHigh": 15.59,
-      "stabilizeLow": 12.05,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 1.29,
-      "gain20d": 10.08,
-      "gain30d": 13.85,
-      "trigger10d": 25.54,
-      "headroom10d": 91.7,
-      "boardsLeft10d": 6,
-      "trigger30d": 35.58,
-      "headroom30d": 167.1,
-      "boardsLeft30d": 10,
-      "recentDips": 0,
-      "regularDips": 0,
-      "deepDips": 0,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": true
-    },
-    {
-      "rank": 26,
       "code": "002384",
-      "heat": 1969067.0,
+      "heat": 2033650.0,
       "heatRatio": 0.32,
       "popularityTag": null,
       "concepts": [
         "共封装光学(CPO)",
         "光纤概念"
       ],
-      "popDays": 10,
+      "popDays": 11,
       "popTrail": [
         {
           "date": "2026-12-16",
@@ -2563,6 +2490,10 @@
         {
           "date": "2026-12-29",
           "rank": 26
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 25
         }
       ],
       "hits": [],
@@ -2572,39 +2503,39 @@
       "flowSource": null,
       "name": "东山精密",
       "source": "腾讯",
-      "price": 67.09,
-      "prevClose": 64.37,
-      "open": 64.75,
-      "high": 67.37,
-      "low": 64.3,
+      "price": 66.17,
+      "prevClose": 67.09,
+      "open": 66.17,
+      "high": 66.17,
+      "low": 66.17,
       "trend": false,
       "signals": [
         {
           "ma": 5,
-          "kind": "收复",
-          "gap": 1.61
+          "kind": "回踩",
+          "gap": 0.58
         }
       ],
       "averages": [
-        66.026,
-        71.736,
-        74.596
+        65.79,
+        70.641,
+        73.45
       ],
-      "change": 4.23,
+      "change": -1.37,
       "recentHigh": 92.66,
       "stabilizeLow": null,
       "stabilizeDate": null,
-      "gain10d": -9.47,
-      "gain20d": -23.93,
-      "gain30d": -6.51,
-      "trigger10d": 154.24,
-      "headroom10d": 129.9,
-      "boardsLeft10d": 8,
-      "trigger30d": 215.4,
-      "headroom30d": 221.1,
+      "gain10d": -14.2,
+      "gain20d": -25.72,
+      "gain30d": -7.84,
+      "trigger10d": 163.68,
+      "headroom10d": 147.4,
+      "boardsLeft10d": 9,
+      "trigger30d": 215.1,
+      "headroom30d": 225.1,
       "boardsLeft30d": 12,
-      "recentDips": 5,
-      "regularDips": 4,
+      "recentDips": 4,
+      "regularDips": 3,
       "deepDips": 1,
       "weakStreak": 0,
       "isLimitDown": false,
@@ -2614,16 +2545,149 @@
       "sealed": false
     },
     {
+      "rank": 26,
+      "code": "002368",
+      "heat": 2008644.0,
+      "heatRatio": 0.32,
+      "popularityTag": null,
+      "concepts": [
+        "DRG/DIP",
+        "财税数字化"
+      ],
+      "popDays": 9,
+      "popTrail": [
+        {
+          "date": "2026-12-18",
+          "rank": 48
+        },
+        {
+          "date": "2026-12-21",
+          "rank": 33
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 10
+        },
+        {
+          "date": "2026-12-23",
+          "rank": 10
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 5
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 14
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 13
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 25
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 26
+        }
+      ],
+      "hits": [
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-21"
+      ],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "太极股份",
+      "source": "腾讯",
+      "price": 17.1,
+      "prevClose": 17.34,
+      "open": 17.1,
+      "high": 17.1,
+      "low": 17.1,
+      "trend": false,
+      "signals": [
+        {
+          "ma": 10,
+          "kind": "站稳",
+          "gap": 2.19
+        }
+      ],
+      "averages": [
+        17.764,
+        16.734,
+        14.537
+      ],
+      "change": -1.38,
+      "recentHigh": 20.0,
+      "stabilizeLow": 15.88,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 44.43,
+      "gain20d": 35.07,
+      "gain30d": 46.91,
+      "trigger10d": 26.04,
+      "headroom10d": 52.3,
+      "boardsLeft10d": 4,
+      "trigger30d": 33.0,
+      "headroom30d": 93.0,
+      "boardsLeft30d": 6,
+      "recentDips": 4,
+      "regularDips": 1,
+      "deepDips": 3,
+      "weakStreak": 0,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
       "rank": 27,
-      "code": "000573",
-      "heat": 1927686.0,
+      "code": "300369",
+      "heat": 1930440.0,
       "heatRatio": 0.31,
-      "popularityTag": "9天5板",
+      "popularityTag": null,
+      "concepts": [
+        "MLOps概念",
+        "华为欧拉"
+      ],
+      "popDays": 3,
+      "popTrail": [
+        {
+          "date": "2026-12-28",
+          "rank": 39
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 28
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 27
+        }
+      ],
+      "hits": [],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "excluded": true
+    },
+    {
+      "rank": 28,
+      "code": "000573",
+      "heat": 1913245.0,
+      "heatRatio": 0.3,
+      "popularityTag": "10天5板",
       "concepts": [
         "广东自贸区",
         "粤港澳大湾区"
       ],
-      "popDays": 6,
+      "popDays": 7,
       "popTrail": [
         {
           "date": "2026-12-22",
@@ -2648,6 +2712,10 @@
         {
           "date": "2026-12-29",
           "rank": 27
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 28
         }
       ],
       "hits": [
@@ -2661,8 +2729,8 @@
       "leaders": [
         {
           "name": "人形机器人",
-          "count": 24,
-          "size": 60,
+          "count": 17,
+          "size": 56,
           "rank": 1
         }
       ],
@@ -2670,40 +2738,34 @@
         "date": "2026-12-24",
         "net": 164363988.15
       },
-      "flow": -210075670,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "粤宏远Ａ",
       "source": "腾讯",
-      "price": 7.9,
-      "prevClose": 7.28,
-      "open": 7.44,
-      "high": 7.95,
-      "low": 7.08,
+      "price": 7.87,
+      "prevClose": 7.9,
+      "open": 7.87,
+      "high": 7.87,
+      "low": 7.87,
       "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 8.25
-        }
-      ],
+      "signals": [],
       "averages": [
-        7.298,
-        6.208,
-        5.097
+        7.522,
+        6.576,
+        5.296
       ],
-      "change": 8.52,
+      "change": -0.38,
       "recentHigh": 7.95,
       "stabilizeLow": 7.08,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 92.68,
-      "gain20d": 107.35,
-      "gain30d": 115.26,
-      "trigger10d": 8.38,
-      "headroom10d": 6.1,
-      "boardsLeft10d": 0,
-      "trigger30d": 10.8,
-      "headroom30d": 36.7,
+      "gain10d": 87.83,
+      "gain20d": 102.84,
+      "gain30d": 118.61,
+      "trigger10d": 9.22,
+      "headroom10d": 17.2,
+      "boardsLeft10d": 1,
+      "trigger30d": 10.62,
+      "headroom30d": 34.9,
       "boardsLeft30d": 3,
       "recentDips": 3,
       "regularDips": 1,
@@ -2716,44 +2778,16 @@
       "sealed": false
     },
     {
-      "rank": 28,
-      "code": "300369",
-      "heat": 1793954.0,
-      "heatRatio": 0.29,
-      "popularityTag": null,
-      "concepts": [
-        "MLOps概念",
-        "华为欧拉"
-      ],
-      "popDays": 2,
-      "popTrail": [
-        {
-          "date": "2026-12-28",
-          "rank": 39
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 28
-        }
-      ],
-      "hits": [],
-      "leaders": [],
-      "institution": null,
-      "flow": null,
-      "flowSource": null,
-      "excluded": true
-    },
-    {
       "rank": 29,
       "code": "002491",
-      "heat": 1704197.0,
-      "heatRatio": 0.28,
-      "popularityTag": "2天2板",
+      "heat": 1797989.0,
+      "heatRatio": 0.29,
+      "popularityTag": "3天2板",
       "concepts": [
         "光纤概念",
         "5G"
       ],
-      "popDays": 2,
+      "popDays": 3,
       "popTrail": [
         {
           "date": "2026-12-28",
@@ -2761,6 +2795,10 @@
         },
         {
           "date": "2026-12-29",
+          "rank": 29
+        },
+        {
+          "date": "2026-12-30",
           "rank": 29
         }
       ],
@@ -2774,50 +2812,34 @@
         "date": "2026-12-29",
         "net": 110532244.12
       },
-      "flow": 893441137,
-      "flowSource": "新浪",
+      "flow": null,
+      "flowSource": null,
       "name": "通鼎互联",
       "source": "腾讯",
-      "price": 13.54,
-      "prevClose": 12.31,
-      "open": 12.44,
-      "high": 13.54,
-      "low": 12.22,
+      "price": 13.48,
+      "prevClose": 13.54,
+      "open": 13.48,
+      "high": 13.48,
+      "low": 13.48,
       "trend": false,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 11.24
-        },
-        {
-          "ma": 10,
-          "kind": "收复",
-          "gap": 6.93
-        },
-        {
-          "ma": 20,
-          "kind": "收复",
-          "gap": 3.79
-        }
-      ],
+      "signals": [],
       "averages": [
-        12.172,
-        12.662,
-        13.046
+        12.496,
+        12.7,
+        12.985
       ],
-      "change": 9.99,
+      "change": -0.44,
       "recentHigh": 14.99,
       "stabilizeLow": 12.22,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 3.52,
-      "gain20d": -3.22,
-      "gain30d": 10.53,
-      "trigger10d": 26.2,
+      "gain10d": 2.9,
+      "gain20d": -8.17,
+      "gain30d": 6.81,
+      "trigger10d": 26.08,
       "headroom10d": 93.5,
       "boardsLeft10d": 6,
-      "trigger30d": 37.86,
-      "headroom30d": 179.6,
+      "trigger30d": 36.99,
+      "headroom30d": 174.4,
       "boardsLeft30d": 10,
       "recentDips": 0,
       "regularDips": 0,
@@ -2827,19 +2849,189 @@
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
-      "sealed": true
+      "sealed": false
     },
     {
       "rank": 30,
+      "code": "002520",
+      "heat": 1654639.0,
+      "heatRatio": 0.26,
+      "popularityTag": "3天2板",
+      "concepts": [
+        "减速器",
+        "人形机器人"
+      ],
+      "popDays": 2,
+      "popTrail": [
+        {
+          "date": "2026-12-29",
+          "rank": 32
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 30
+        }
+      ],
+      "hits": [
+        "2026-12-28",
+        "2026-12-29"
+      ],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "日发精机",
+      "source": "腾讯",
+      "price": 8.42,
+      "prevClose": 8.72,
+      "open": 8.42,
+      "high": 8.42,
+      "low": 8.42,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        7.984,
+        7.671,
+        7.287
+      ],
+      "change": -3.44,
+      "recentHigh": 8.72,
+      "stabilizeLow": 7.77,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 16.78,
+      "gain20d": 19.6,
+      "gain30d": 27.77,
+      "trigger10d": 14.46,
+      "headroom10d": 71.7,
+      "boardsLeft10d": 5,
+      "trigger30d": 17.79,
+      "headroom30d": 111.3,
+      "boardsLeft30d": 7,
+      "recentDips": 1,
+      "regularDips": 1,
+      "deepDips": 0,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 31,
+      "code": "002724",
+      "heat": 1652434.0,
+      "heatRatio": 0.26,
+      "popularityTag": null,
+      "concepts": [
+        "军工",
+        "无人机"
+      ],
+      "popDays": 10,
+      "popTrail": [
+        {
+          "date": "2026-12-17",
+          "rank": 35
+        },
+        {
+          "date": "2026-12-18",
+          "rank": 19
+        },
+        {
+          "date": "2026-12-21",
+          "rank": 17
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 18
+        },
+        {
+          "date": "2026-12-23",
+          "rank": 26
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 13
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 11
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 25
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 31
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 31
+        }
+      ],
+      "hits": [
+        "2026-12-09",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-24"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-24",
+        "net": 10804549.05
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "海洋王",
+      "source": "腾讯",
+      "price": 11.1,
+      "prevClose": 11.9,
+      "open": 11.1,
+      "high": 11.1,
+      "low": 11.1,
+      "trend": false,
+      "signals": [],
+      "averages": [
+        12.172,
+        12.146,
+        11.105
+      ],
+      "change": -6.72,
+      "recentHigh": 14.36,
+      "stabilizeLow": null,
+      "stabilizeDate": null,
+      "gain10d": 15.87,
+      "gain20d": 1.37,
+      "gain30d": 16.97,
+      "trigger10d": 21.08,
+      "headroom10d": 89.9,
+      "boardsLeft10d": 6,
+      "trigger30d": 25.68,
+      "headroom30d": 131.4,
+      "boardsLeft30d": 8,
+      "recentDips": 4,
+      "regularDips": 2,
+      "deepDips": 2,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 32,
       "code": "002642",
-      "heat": 1697284.0,
-      "heatRatio": 0.28,
+      "heat": 1648858.0,
+      "heatRatio": 0.26,
       "popularityTag": null,
       "concepts": [
         "华为鲲鹏",
         "数据安全"
       ],
-      "popDays": 12,
+      "popDays": 13,
       "popTrail": [
         {
           "date": "2026-12-14",
@@ -2888,229 +3080,53 @@
         {
           "date": "2026-12-29",
           "rank": 30
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 32
         }
       ],
       "hits": [
-        "2026-12-02",
         "2026-12-03",
         "2026-12-10",
         "2026-12-18",
         "2026-12-22"
       ],
       "leaders": [],
-      "institution": {
-        "date": "2026-12-23",
-        "net": 39572410.44
-      },
-      "flow": -487053409,
-      "flowSource": "东方财富",
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
       "name": "荣联科技",
       "source": "腾讯",
-      "price": 10.51,
-      "prevClose": 10.64,
-      "open": 9.59,
-      "high": 10.98,
-      "low": 9.59,
+      "price": 10.25,
+      "prevClose": 10.51,
+      "open": 10.25,
+      "high": 10.25,
+      "low": 10.25,
       "trend": false,
       "signals": [],
       "averages": [
-        11.746,
-        11.578,
-        12.329
+        11.27,
+        11.483,
+        12.269
       ],
-      "change": -1.22,
+      "change": -2.47,
       "recentHigh": 15.2,
       "stabilizeLow": null,
       "stabilizeDate": null,
-      "gain10d": -15.51,
-      "gain20d": 0.96,
-      "gain30d": 59.24,
-      "trigger10d": 22.4,
-      "headroom10d": 113.1,
+      "gain10d": -8.48,
+      "gain20d": -10.48,
+      "gain30d": 49.64,
+      "trigger10d": 20.16,
+      "headroom10d": 96.7,
       "boardsLeft10d": 7,
-      "trigger30d": 20.55,
-      "headroom30d": 95.5,
-      "boardsLeft30d": 7,
-      "recentDips": 4,
-      "regularDips": 0,
-      "deepDips": 4,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 31,
-      "code": "002724",
-      "heat": 1677553.0,
-      "heatRatio": 0.27,
-      "popularityTag": null,
-      "concepts": [
-        "军工",
-        "无人机"
-      ],
-      "popDays": 9,
-      "popTrail": [
-        {
-          "date": "2026-12-17",
-          "rank": 35
-        },
-        {
-          "date": "2026-12-18",
-          "rank": 19
-        },
-        {
-          "date": "2026-12-21",
-          "rank": 17
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 18
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 26
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 13
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 11
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 25
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 31
-        }
-      ],
-      "hits": [
-        "2026-12-02",
-        "2026-12-09",
-        "2026-12-17",
-        "2026-12-18",
-        "2026-12-21",
-        "2026-12-24"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-24",
-        "net": 10804549.05
-      },
-      "flow": -58114534,
-      "flowSource": "东方财富",
-      "name": "海洋王",
-      "source": "腾讯",
-      "price": 11.9,
-      "prevClose": 11.47,
-      "open": 11.48,
-      "high": 12.4,
-      "low": 10.88,
-      "trend": false,
-      "signals": [
-        {
-          "ma": 20,
-          "kind": "回踩",
-          "gap": 7.23
-        }
-      ],
-      "averages": [
-        12.472,
-        11.994,
-        11.098
-      ],
-      "change": 3.75,
-      "recentHigh": 14.36,
-      "stabilizeLow": null,
-      "stabilizeDate": null,
-      "gain10d": 27.55,
-      "gain20d": 19.6,
-      "gain30d": 12.9,
-      "trigger10d": 19.16,
-      "headroom10d": 61.0,
-      "boardsLeft10d": 4,
-      "trigger30d": 28.47,
-      "headroom30d": 139.2,
-      "boardsLeft30d": 9,
-      "recentDips": 3,
+      "trigger30d": 19.8,
+      "headroom30d": 93.2,
+      "boardsLeft30d": 6,
+      "recentDips": 5,
       "regularDips": 1,
-      "deepDips": 2,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 32,
-      "code": "002474",
-      "heat": 1639978.0,
-      "heatRatio": 0.27,
-      "popularityTag": "3天2板",
-      "concepts": [
-        "云办公",
-        "Web3.0"
-      ],
-      "popDays": 2,
-      "popTrail": [
-        {
-          "date": "2026-12-28",
-          "rank": 38
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 32
-        }
-      ],
-      "hits": [
-        "2026-12-25",
-        "2026-12-28"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-28",
-        "net": 32455857.96
-      },
-      "flow": 240046926,
-      "flowSource": "东方财富",
-      "name": "榕基软件",
-      "source": "腾讯",
-      "price": 6.91,
-      "prevClose": 6.94,
-      "open": 6.53,
-      "high": 7.52,
-      "low": 6.43,
-      "trend": true,
-      "signals": [],
-      "averages": [
-        6.272,
-        5.937,
-        5.807
-      ],
-      "change": -0.43,
-      "recentHigh": 7.52,
-      "stabilizeLow": 6.43,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 27.26,
-      "gain20d": 28.44,
-      "gain30d": 32.38,
-      "trigger10d": 10.8,
-      "headroom10d": 56.3,
-      "boardsLeft10d": 4,
-      "trigger30d": 15.93,
-      "headroom30d": 130.5,
-      "boardsLeft30d": 8,
-      "recentDips": 1,
-      "regularDips": 0,
-      "deepDips": 1,
-      "weakStreak": 0,
+      "deepDips": 4,
+      "weakStreak": 1,
       "isLimitDown": false,
       "downStreak": 0,
       "oneWordDownStreak": 0,
@@ -3119,204 +3135,23 @@
     },
     {
       "rank": 33,
-      "code": "688825",
-      "heat": 1534996.0,
-      "heatRatio": 0.25,
-      "popularityTag": null,
-      "concepts": [
-        "国家大基金持股",
-        "存储芯片"
-      ],
-      "popDays": 3,
-      "popTrail": [
-        {
-          "date": "2026-12-25",
-          "rank": 44
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 44
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 33
-        }
-      ],
-      "hits": [],
-      "leaders": [],
-      "institution": null,
-      "flow": null,
-      "flowSource": null,
-      "excluded": true
-    },
-    {
-      "rank": 34,
-      "code": "002520",
-      "heat": 1514119.0,
-      "heatRatio": 0.25,
-      "popularityTag": "2天2板",
-      "concepts": [
-        "减速器",
-        "人形机器人"
-      ],
-      "popDays": 1,
-      "popTrail": [
-        {
-          "date": "2026-12-29",
-          "rank": 34
-        }
-      ],
-      "hits": [
-        "2026-12-28",
-        "2026-12-29"
-      ],
-      "leaders": [],
-      "institution": null,
-      "flow": 183125970,
-      "flowSource": "东方财富",
-      "name": "日发精机",
-      "source": "腾讯",
-      "price": 8.72,
-      "prevClose": 7.93,
-      "open": 8.33,
-      "high": 8.72,
-      "low": 7.77,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 12.28
-        }
-      ],
-      "averages": [
-        7.766,
-        7.55,
-        7.218
-      ],
-      "change": 9.96,
-      "recentHigh": 8.72,
-      "stabilizeLow": 7.77,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 22.3,
-      "gain20d": 24.75,
-      "gain30d": 24.04,
-      "trigger10d": 14.42,
-      "headroom10d": 65.4,
-      "boardsLeft10d": 5,
-      "trigger30d": 19.77,
-      "headroom30d": 126.7,
-      "boardsLeft30d": 8,
-      "recentDips": 0,
-      "regularDips": 0,
-      "deepDips": 0,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": true
-    },
-    {
-      "rank": 35,
-      "code": "002101",
-      "heat": 1492092.0,
-      "heatRatio": 0.24,
-      "popularityTag": "6天4板",
-      "concepts": [
-        "两轮车",
-        "一体化压铸"
-      ],
-      "popDays": 4,
-      "popTrail": [
-        {
-          "date": "2026-12-24",
-          "rank": 48
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 20
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 23
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 35
-        }
-      ],
-      "hits": [
-        "2026-12-22",
-        "2026-12-23",
-        "2026-12-24",
-        "2026-12-25"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-23",
-        "net": 1522216.0
-      },
-      "flow": -84452635,
-      "flowSource": "东方财富",
-      "name": "广东鸿图",
-      "source": "腾讯",
-      "price": 9.9,
-      "prevClose": 10.35,
-      "open": 9.46,
-      "high": 10.22,
-      "low": 9.32,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 0.18
-        }
-      ],
-      "averages": [
-        9.882,
-        8.633,
-        7.878
-      ],
-      "change": -4.35,
-      "recentHigh": 11.48,
-      "stabilizeLow": 9.32,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 35.06,
-      "gain20d": 38.66,
-      "gain30d": 28.07,
-      "trigger10d": 14.48,
-      "headroom10d": 46.3,
-      "boardsLeft10d": 3,
-      "trigger30d": 22.8,
-      "headroom30d": 130.3,
-      "boardsLeft30d": 8,
-      "recentDips": 2,
-      "regularDips": 0,
-      "deepDips": 2,
-      "weakStreak": 2,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 36,
       "code": "603169",
-      "heat": 1466844.0,
-      "heatRatio": 0.24,
-      "popularityTag": "2天2板",
+      "heat": 1566075.0,
+      "heatRatio": 0.25,
+      "popularityTag": "3天2板",
       "concepts": [
         "超超临界发电",
         "光热发电"
       ],
-      "popDays": 1,
+      "popDays": 2,
       "popTrail": [
         {
           "date": "2026-12-29",
-          "rank": 36
+          "rank": 35
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 33
         }
       ],
       "hits": [
@@ -3331,46 +3166,178 @@
       "leaders": [
         {
           "name": "机器人",
-          "count": 11,
-          "size": 31,
-          "rank": 1
-        },
-        {
-          "name": "可控核聚变",
-          "count": 5,
-          "size": 9,
+          "count": 4,
+          "size": 23,
           "rank": 1
         }
       ],
       "institution": null,
-      "flow": 227790812,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "兰石重装",
       "source": "腾讯",
-      "price": 6.91,
-      "prevClose": 6.28,
-      "open": 6.66,
-      "high": 6.91,
-      "low": 6.61,
+      "price": 7.4,
+      "prevClose": 6.91,
+      "open": 7.4,
+      "high": 7.4,
+      "low": 7.4,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        6.508,
+        6.455,
+        6.134
+      ],
+      "change": 7.09,
+      "recentHigh": 7.4,
+      "stabilizeLow": 6.61,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 32.62,
+      "gain20d": 57.11,
+      "gain30d": 46.25,
+      "trigger10d": 12.28,
+      "headroom10d": 65.9,
+      "boardsLeft10d": 5,
+      "trigger30d": 14.91,
+      "headroom30d": 101.5,
+      "boardsLeft30d": 7,
+      "recentDips": 0,
+      "regularDips": 0,
+      "deepDips": 0,
+      "weakStreak": 0,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 34,
+      "code": "688825",
+      "heat": 1512417.0,
+      "heatRatio": 0.24,
+      "popularityTag": null,
+      "concepts": [
+        "国家大基金持股",
+        "存储芯片"
+      ],
+      "popDays": 4,
+      "popTrail": [
+        {
+          "date": "2026-12-25",
+          "rank": 44
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 44
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 34
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 34
+        }
+      ],
+      "hits": [],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "excluded": true
+    },
+    {
+      "rank": 35,
+      "code": "002197",
+      "heat": 1499991.0,
+      "heatRatio": 0.24,
+      "popularityTag": "2天1板",
+      "concepts": [
+        "数字水印",
+        "网络安全"
+      ],
+      "popDays": 10,
+      "popTrail": [
+        {
+          "date": "2026-12-17",
+          "rank": 23
+        },
+        {
+          "date": "2026-12-18",
+          "rank": 27
+        },
+        {
+          "date": "2026-12-21",
+          "rank": 35
+        },
+        {
+          "date": "2026-12-22",
+          "rank": 43
+        },
+        {
+          "date": "2026-12-23",
+          "rank": 18
+        },
+        {
+          "date": "2026-12-24",
+          "rank": 27
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 49
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 48
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 39
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 35
+        }
+      ],
+      "hits": [
+        "2026-12-17",
+        "2026-12-23",
+        "2026-12-29"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-24",
+        "net": 39743870.8
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "证通电子",
+      "source": "腾讯",
+      "price": 8.55,
+      "prevClose": 8.58,
+      "open": 8.55,
+      "high": 8.55,
+      "low": 8.55,
       "trend": false,
       "signals": [],
       "averages": [
-        6.262,
-        6.273,
-        5.999
+        8.646,
+        8.917,
+        9.524
       ],
-      "change": 10.03,
-      "recentHigh": 6.91,
-      "stabilizeLow": 6.61,
-      "stabilizeDate": "2026-12-29",
-      "gain10d": 16.72,
-      "gain20d": 45.78,
-      "gain30d": 36.29,
-      "trigger10d": 11.16,
-      "headroom10d": 61.5,
-      "boardsLeft10d": 5,
-      "trigger30d": 15.18,
-      "headroom30d": 119.7,
+      "change": -0.35,
+      "recentHigh": 12.36,
+      "stabilizeLow": null,
+      "stabilizeDate": null,
+      "gain10d": 4.52,
+      "gain20d": -17.23,
+      "gain30d": 39.93,
+      "trigger10d": 18.0,
+      "headroom10d": 110.5,
+      "boardsLeft10d": 7,
+      "trigger30d": 18.45,
+      "headroom30d": 115.8,
       "boardsLeft30d": 8,
       "recentDips": 0,
       "regularDips": 0,
@@ -3380,19 +3347,217 @@
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
-      "sealed": true
+      "sealed": false
+    },
+    {
+      "rank": 36,
+      "code": "688795",
+      "heat": 1485050.0,
+      "heatRatio": 0.24,
+      "popularityTag": null,
+      "concepts": [
+        "芯片概念",
+        "人形机器人"
+      ],
+      "popDays": 2,
+      "popTrail": [
+        {
+          "date": "2026-12-29",
+          "rank": 40
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 36
+        }
+      ],
+      "hits": [],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "excluded": true
     },
     {
       "rank": 37,
+      "code": "300386",
+      "heat": 1468533.0,
+      "heatRatio": 0.23,
+      "popularityTag": null,
+      "concepts": [
+        "数字货币",
+        "跨境支付(CIPS)"
+      ],
+      "popDays": 2,
+      "popTrail": [
+        {
+          "date": "2026-12-29",
+          "rank": 41
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 37
+        }
+      ],
+      "hits": [],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "excluded": true
+    },
+    {
+      "rank": 38,
+      "code": "002474",
+      "heat": 1463027.0,
+      "heatRatio": 0.23,
+      "popularityTag": "4天2板",
+      "concepts": [
+        "云办公",
+        "Web3.0"
+      ],
+      "popDays": 3,
+      "popTrail": [
+        {
+          "date": "2026-12-28",
+          "rank": 38
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 33
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 38
+        }
+      ],
+      "hits": [
+        "2026-12-25",
+        "2026-12-28"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-28",
+        "net": 32455857.96
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "榕基软件",
+      "source": "腾讯",
+      "price": 7.31,
+      "prevClose": 6.91,
+      "open": 7.31,
+      "high": 7.31,
+      "low": 7.31,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        6.642,
+        6.128,
+        5.889
+      ],
+      "change": 5.79,
+      "recentHigh": 7.52,
+      "stabilizeLow": 6.43,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 35.37,
+      "gain20d": 28.92,
+      "gain30d": 37.66,
+      "trigger10d": 11.14,
+      "headroom10d": 52.4,
+      "boardsLeft10d": 4,
+      "trigger30d": 15.12,
+      "headroom30d": 106.8,
+      "boardsLeft30d": 7,
+      "recentDips": 1,
+      "regularDips": 0,
+      "deepDips": 1,
+      "weakStreak": 0,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 39,
+      "code": "000938",
+      "heat": 1441987.0,
+      "heatRatio": 0.23,
+      "popularityTag": null,
+      "concepts": [
+        "WiFi 6",
+        "液冷服务器"
+      ],
+      "popDays": 2,
+      "popTrail": [
+        {
+          "date": "2026-12-29",
+          "rank": 42
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 39
+        }
+      ],
+      "hits": [],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "紫光股份",
+      "source": "腾讯",
+      "price": 24.47,
+      "prevClose": 24.26,
+      "open": 24.47,
+      "high": 24.47,
+      "low": 24.47,
+      "trend": false,
+      "signals": [
+        {
+          "ma": 10,
+          "kind": "站稳",
+          "gap": 2.98
+        }
+      ],
+      "averages": [
+        23.492,
+        23.762,
+        24.656
+      ],
+      "change": 0.87,
+      "recentHigh": 27.15,
+      "stabilizeLow": 22.66,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": -0.89,
+      "gain20d": -8.25,
+      "gain30d": -2.55,
+      "trigger10d": 49.36,
+      "headroom10d": 101.7,
+      "boardsLeft10d": 7,
+      "trigger30d": 69.75,
+      "headroom30d": 185.0,
+      "boardsLeft30d": 10,
+      "recentDips": 4,
+      "regularDips": 4,
+      "deepDips": 0,
+      "weakStreak": 0,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 40,
       "code": "300394",
-      "heat": 1448028.0,
-      "heatRatio": 0.24,
+      "heat": 1440401.0,
+      "heatRatio": 0.23,
       "popularityTag": null,
       "concepts": [
         "共封装光学(CPO)",
         "光纤概念"
       ],
-      "popDays": 10,
+      "popDays": 11,
       "popTrail": [
         {
           "date": "2026-12-16",
@@ -3432,7 +3597,11 @@
         },
         {
           "date": "2026-12-29",
-          "rank": 37
+          "rank": 36
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 40
         }
       ],
       "hits": [],
@@ -3443,16 +3612,16 @@
       "excluded": true
     },
     {
-      "rank": 38,
+      "rank": 41,
       "code": "002969",
-      "heat": 1425694.0,
-      "heatRatio": 0.23,
+      "heat": 1403193.0,
+      "heatRatio": 0.22,
       "popularityTag": null,
       "concepts": [
         "海峡两岸",
         "2026中报预增"
       ],
-      "popDays": 5,
+      "popDays": 6,
       "popTrail": [
         {
           "date": "2026-12-23",
@@ -3473,6 +3642,10 @@
         {
           "date": "2026-12-29",
           "rank": 38
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 41
         }
       ],
       "hits": [
@@ -3482,303 +3655,125 @@
       ],
       "leaders": [],
       "institution": null,
-      "flow": -181749073,
-      "flowSource": "东方财富",
+      "flow": null,
+      "flowSource": null,
       "name": "嘉美包装",
       "source": "腾讯",
-      "price": 9.44,
-      "prevClose": 10.04,
-      "open": 9.23,
-      "high": 9.89,
-      "low": 9.04,
+      "price": 9.55,
+      "prevClose": 9.44,
+      "open": 9.55,
+      "high": 9.55,
+      "low": 9.55,
       "trend": true,
       "signals": [
         {
           "ma": 10,
           "kind": "回踩",
-          "gap": 0.73
+          "gap": 0.29
         }
       ],
       "averages": [
-        10.132,
-        9.372,
-        8.752
+        10.134,
+        9.522,
+        8.803
       ],
-      "change": -5.98,
+      "change": 1.17,
       "recentHigh": 11.5,
       "stabilizeLow": 9.04,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 18.3,
-      "gain20d": 11.98,
-      "gain30d": 6.97,
-      "trigger10d": 16.1,
-      "headroom10d": 70.6,
-      "boardsLeft10d": 5,
-      "trigger30d": 25.99,
-      "headroom30d": 175.3,
+      "gain10d": 18.63,
+      "gain20d": 11.96,
+      "gain30d": 10.21,
+      "trigger10d": 17.72,
+      "headroom10d": 85.5,
+      "boardsLeft10d": 6,
+      "trigger30d": 25.37,
+      "headroom30d": 165.7,
       "boardsLeft30d": 10,
       "recentDips": 2,
       "regularDips": 0,
       "deepDips": 2,
-      "weakStreak": 2,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 39,
-      "code": "002197",
-      "heat": 1368540.0,
-      "heatRatio": 0.22,
-      "popularityTag": "首板涨停",
-      "concepts": [
-        "数字水印",
-        "网络安全"
-      ],
-      "popDays": 9,
-      "popTrail": [
-        {
-          "date": "2026-12-17",
-          "rank": 23
-        },
-        {
-          "date": "2026-12-18",
-          "rank": 27
-        },
-        {
-          "date": "2026-12-21",
-          "rank": 35
-        },
-        {
-          "date": "2026-12-22",
-          "rank": 43
-        },
-        {
-          "date": "2026-12-23",
-          "rank": 18
-        },
-        {
-          "date": "2026-12-24",
-          "rank": 27
-        },
-        {
-          "date": "2026-12-25",
-          "rank": 49
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 48
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 39
-        }
-      ],
-      "hits": [
-        "2026-12-02",
-        "2026-12-17",
-        "2026-12-23",
-        "2026-12-29"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-24",
-        "net": 39743870.8
-      },
-      "flow": 693061908,
-      "flowSource": "东方财富",
-      "name": "证通电子",
-      "source": "腾讯",
-      "price": 8.58,
-      "prevClose": 7.8,
-      "open": 7.49,
-      "high": 8.58,
-      "low": 7.45,
-      "trend": false,
-      "signals": [],
-      "averages": [
-        8.88,
-        8.88,
-        9.613
-      ],
-      "change": 10.0,
-      "recentHigh": 12.36,
-      "stabilizeLow": 8.38,
-      "stabilizeDate": "2026-12-23",
-      "gain10d": -0.58,
-      "gain20d": -8.63,
-      "gain30d": 54.59,
-      "trigger10d": 16.36,
-      "headroom10d": 90.7,
-      "boardsLeft10d": 6,
-      "trigger30d": 18.33,
-      "headroom30d": 113.6,
-      "boardsLeft30d": 7,
-      "recentDips": 0,
-      "regularDips": 0,
-      "deepDips": 0,
-      "weakStreak": 0,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": true
-    },
-    {
-      "rank": 40,
-      "code": "002645",
-      "heat": 1343245.0,
-      "heatRatio": 0.22,
-      "popularityTag": "3天2板",
-      "concepts": [
-        "稀土永磁",
-        "消费电子概念"
-      ],
-      "popDays": 1,
-      "popTrail": [
-        {
-          "date": "2026-12-29",
-          "rank": 40
-        }
-      ],
-      "hits": [
-        "2026-12-25",
-        "2026-12-28"
-      ],
-      "leaders": [],
-      "institution": {
-        "date": "2026-12-25",
-        "net": 32688676.33
-      },
-      "flow": 234762303,
-      "flowSource": "东方财富",
-      "name": "华宏科技",
-      "source": "腾讯",
-      "price": 15.2,
-      "prevClose": 14.89,
-      "open": 15.33,
-      "high": 15.63,
-      "low": 14.3,
-      "trend": true,
-      "signals": [],
-      "averages": [
-        13.608,
-        12.886,
-        12.582
-      ],
-      "change": 2.08,
-      "recentHigh": 15.63,
-      "stabilizeLow": 13.5,
-      "stabilizeDate": "2026-12-28",
-      "gain10d": 24.49,
-      "gain20d": 12.59,
-      "gain30d": 23.78,
-      "trigger10d": 24.36,
-      "headroom10d": 60.3,
-      "boardsLeft10d": 4,
-      "trigger30d": 36.66,
-      "headroom30d": 141.2,
-      "boardsLeft30d": 9,
-      "recentDips": 1,
-      "regularDips": 1,
-      "deepDips": 0,
       "weakStreak": 0,
       "isLimitDown": false,
       "downStreak": 0,
       "oneWordDownStreak": 0,
       "unsealedLimitDown": false,
       "sealed": false
-    },
-    {
-      "rank": 41,
-      "code": "300386",
-      "heat": 1340807.0,
-      "heatRatio": 0.22,
-      "popularityTag": null,
-      "concepts": [
-        "数字货币",
-        "跨境支付(CIPS)"
-      ],
-      "popDays": 1,
-      "popTrail": [
-        {
-          "date": "2026-12-29",
-          "rank": 41
-        }
-      ],
-      "hits": [],
-      "leaders": [],
-      "institution": null,
-      "flow": null,
-      "flowSource": null,
-      "excluded": true
     },
     {
       "rank": 42,
-      "code": "000938",
-      "heat": 1311471.0,
-      "heatRatio": 0.21,
-      "popularityTag": null,
+      "code": "002101",
+      "heat": 1356057.0,
+      "heatRatio": 0.22,
+      "popularityTag": "7天4板",
       "concepts": [
-        "WiFi 6",
-        "液冷服务器"
+        "两轮车",
+        "一体化压铸"
       ],
-      "popDays": 1,
+      "popDays": 5,
       "popTrail": [
         {
+          "date": "2026-12-24",
+          "rank": 48
+        },
+        {
+          "date": "2026-12-25",
+          "rank": 20
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 23
+        },
+        {
           "date": "2026-12-29",
+          "rank": 37
+        },
+        {
+          "date": "2026-12-30",
           "rank": 42
         }
       ],
-      "hits": [],
+      "hits": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
       "leaders": [],
       "institution": null,
       "flow": null,
       "flowSource": null,
-      "name": "紫光股份",
+      "name": "广东鸿图",
       "source": "腾讯",
-      "price": 24.26,
-      "prevClose": 22.64,
-      "open": 22.71,
-      "high": 24.9,
-      "low": 22.66,
-      "trend": false,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "收复",
-          "gap": 4.38
-        },
-        {
-          "ma": 10,
-          "kind": "收复",
-          "gap": 2.0
-        }
-      ],
+      "price": 9.64,
+      "prevClose": 9.9,
+      "open": 9.64,
+      "high": 9.64,
+      "low": 9.64,
+      "trend": true,
+      "signals": [],
       "averages": [
-        23.242,
-        23.784,
-        24.766
+        10.048,
+        8.873,
+        8.005
       ],
-      "change": 7.16,
-      "recentHigh": 27.15,
-      "stabilizeLow": 22.66,
+      "change": -2.63,
+      "recentHigh": 11.48,
+      "stabilizeLow": 9.32,
       "stabilizeDate": "2026-12-29",
-      "gain10d": -2.37,
-      "gain20d": -3.73,
-      "gain30d": -1.78,
-      "trigger10d": 49.38,
-      "headroom10d": 103.5,
-      "boardsLeft10d": 7,
-      "trigger30d": 75.33,
-      "headroom30d": 210.5,
-      "boardsLeft30d": 11,
-      "recentDips": 4,
-      "regularDips": 4,
-      "deepDips": 0,
-      "weakStreak": 0,
+      "gain10d": 33.15,
+      "gain20d": 35.77,
+      "gain30d": 26.84,
+      "trigger10d": 14.54,
+      "headroom10d": 50.8,
+      "boardsLeft10d": 4,
+      "trigger30d": 22.41,
+      "headroom30d": 132.5,
+      "boardsLeft30d": 8,
+      "recentDips": 3,
+      "regularDips": 1,
+      "deepDips": 2,
+      "weakStreak": 3,
       "isLimitDown": false,
       "downStreak": 0,
       "oneWordDownStreak": 0,
@@ -3787,18 +3782,22 @@
     },
     {
       "rank": 43,
-      "code": "688795",
-      "heat": 1298661.0,
-      "heatRatio": 0.21,
+      "code": "300454",
+      "heat": 1350524.0,
+      "heatRatio": 0.22,
       "popularityTag": null,
       "concepts": [
-        "芯片概念",
-        "人形机器人"
+        "数据安全",
+        "网络安全"
       ],
-      "popDays": 1,
+      "popDays": 2,
       "popTrail": [
         {
           "date": "2026-12-29",
+          "rank": 44
+        },
+        {
+          "date": "2026-12-30",
           "rank": 43
         }
       ],
@@ -3811,164 +3810,72 @@
     },
     {
       "rank": 44,
-      "code": "002607",
-      "heat": 1251583.0,
-      "heatRatio": 0.2,
-      "popularityTag": null,
+      "code": "605179",
+      "heat": 1300249.0,
+      "heatRatio": 0.21,
+      "popularityTag": "2天1板",
       "concepts": [
-        "职业教育",
-        "乡村振兴"
+        "乳业",
+        "三胎概念"
       ],
-      "popDays": 1,
+      "popDays": 2,
       "popTrail": [
-        {
-          "date": "2026-12-29",
-          "rank": 44
-        }
-      ],
-      "hits": [],
-      "leaders": [],
-      "institution": null,
-      "flow": null,
-      "flowSource": null,
-      "name": "中公教育",
-      "source": "腾讯",
-      "price": 0.83,
-      "prevClose": 0.92,
-      "open": 0.83,
-      "high": 0.83,
-      "low": 0.83,
-      "trend": false,
-      "signals": [],
-      "averages": [
-        1.03,
-        1.225,
-        1.359
-      ],
-      "change": -9.78,
-      "recentHigh": 1.65,
-      "stabilizeLow": null,
-      "stabilizeDate": null,
-      "gain10d": -43.54,
-      "gain20d": -45.39,
-      "gain30d": -47.13,
-      "trigger10d": 2.9,
-      "headroom10d": 249.4,
-      "boardsLeft10d": 13,
-      "trigger30d": 4.62,
-      "headroom30d": 456.6,
-      "boardsLeft30d": 18,
-      "recentDips": 7,
-      "regularDips": 2,
-      "deepDips": 5,
-      "weakStreak": 6,
-      "isLimitDown": true,
-      "downStreak": 5,
-      "oneWordDownStreak": 4,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 45,
-      "code": "300454",
-      "heat": 1250999.0,
-      "heatRatio": 0.2,
-      "popularityTag": null,
-      "concepts": [
-        "数据安全",
-        "网络安全"
-      ],
-      "popDays": 1,
-      "popTrail": [
-        {
-          "date": "2026-12-29",
-          "rank": 45
-        }
-      ],
-      "hits": [],
-      "leaders": [],
-      "institution": null,
-      "flow": null,
-      "flowSource": null,
-      "excluded": true
-    },
-    {
-      "rank": 46,
-      "code": "003040",
-      "heat": 1226836.0,
-      "heatRatio": 0.2,
-      "popularityTag": null,
-      "concepts": [
-        "电子身份证",
-        "数字货币"
-      ],
-      "popDays": 3,
-      "popTrail": [
-        {
-          "date": "2026-12-25",
-          "rank": 25
-        },
-        {
-          "date": "2026-12-28",
-          "rank": 26
-        },
         {
           "date": "2026-12-29",
           "rank": 46
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 44
         }
       ],
       "hits": [
-        "2026-12-03",
-        "2026-12-24"
+        "2026-12-08",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-14",
+        "2026-12-29"
       ],
       "leaders": [],
-      "institution": {
-        "date": "2026-12-28",
-        "net": 4198328.56
-      },
-      "flow": 278776223,
-      "flowSource": "东方财富",
-      "name": "楚天龙",
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "一鸣食品",
       "source": "腾讯",
-      "price": 14.39,
-      "prevClose": 14.51,
-      "open": 13.68,
-      "high": 14.93,
-      "low": 13.45,
+      "price": 25.87,
+      "prevClose": 26.05,
+      "open": 25.87,
+      "high": 25.87,
+      "low": 25.87,
       "trend": false,
       "signals": [
         {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 5.11
-        },
-        {
-          "ma": 20,
-          "kind": "回踩",
-          "gap": 8.54
+          "ma": 10,
+          "kind": "站稳",
+          "gap": 2.92
         }
       ],
       "averages": [
-        13.69,
-        12.923,
-        13.258
+        25.026,
+        25.137,
+        23.1
       ],
-      "change": -0.83,
-      "recentHigh": 15.78,
-      "stabilizeLow": 13.45,
+      "change": -0.69,
+      "recentHigh": 29.5,
+      "stabilizeLow": 23.23,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 25.02,
-      "gain20d": 19.52,
-      "gain30d": 26.67,
-      "trigger10d": 23.82,
-      "headroom10d": 65.5,
+      "gain10d": 18.07,
+      "gain20d": 37.24,
+      "gain30d": 49.97,
+      "trigger10d": 45.48,
+      "headroom10d": 75.8,
       "boardsLeft10d": 5,
-      "trigger30d": 33.87,
-      "headroom30d": 135.4,
-      "boardsLeft30d": 8,
-      "recentDips": 2,
+      "trigger30d": 51.87,
+      "headroom30d": 100.5,
+      "boardsLeft30d": 7,
+      "recentDips": 0,
       "regularDips": 0,
-      "deepDips": 2,
+      "deepDips": 0,
       "weakStreak": 0,
       "isLimitDown": false,
       "downStreak": 0,
@@ -3977,138 +3884,70 @@
       "sealed": false
     },
     {
-      "rank": 47,
-      "code": "002579",
-      "heat": 1184574.0,
-      "heatRatio": 0.19,
+      "rank": 45,
+      "code": "003029",
+      "heat": 1262918.0,
+      "heatRatio": 0.2,
       "popularityTag": "2天1板",
       "concepts": [
-        "共封装光学(CPO)",
-        "PCB概念"
+        "电子身份证",
+        "量子科技"
       ],
       "popDays": 2,
       "popTrail": [
-        {
-          "date": "2026-12-28",
-          "rank": 32
-        },
         {
           "date": "2026-12-29",
-          "rank": 47
-        }
-      ],
-      "hits": [
-        "2026-12-10",
-        "2026-12-28"
-      ],
-      "leaders": [],
-      "institution": null,
-      "flow": 88749625,
-      "flowSource": "东方财富",
-      "name": "中京电子",
-      "source": "腾讯",
-      "price": 13.93,
-      "prevClose": 13.94,
-      "open": 14.0,
-      "high": 14.2,
-      "low": 13.66,
-      "trend": false,
-      "signals": [
+          "rank": 50
+        },
         {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 3.28
-        }
-      ],
-      "averages": [
-        13.488,
-        14.228,
-        15.652
-      ],
-      "change": -0.07,
-      "recentHigh": 22.4,
-      "stabilizeLow": null,
-      "stabilizeDate": null,
-      "gain10d": -5.69,
-      "gain20d": -32.71,
-      "gain30d": 27.8,
-      "trigger10d": 31.3,
-      "headroom10d": 124.7,
-      "boardsLeft10d": 8,
-      "trigger30d": 33.18,
-      "headroom30d": 138.2,
-      "boardsLeft30d": 9,
-      "recentDips": 1,
-      "regularDips": 1,
-      "deepDips": 0,
-      "weakStreak": 1,
-      "isLimitDown": false,
-      "downStreak": 0,
-      "oneWordDownStreak": 0,
-      "unsealedLimitDown": false,
-      "sealed": false
-    },
-    {
-      "rank": 48,
-      "code": "600868",
-      "heat": 1175341.0,
-      "heatRatio": 0.19,
-      "popularityTag": "3天2板",
-      "concepts": [
-        "水泥概念",
-        "绿色电力"
-      ],
-      "popDays": 2,
-      "popTrail": [
-        {
-          "date": "2026-12-28",
+          "date": "2026-12-30",
           "rank": 45
-        },
-        {
-          "date": "2026-12-29",
-          "rank": 48
         }
       ],
       "hits": [
-        "2026-12-18",
-        "2026-12-25",
-        "2026-12-28"
+        "2026-12-03",
+        "2026-12-09",
+        "2026-12-21",
+        "2026-12-29"
       ],
       "leaders": [],
-      "institution": null,
-      "flow": 116845595,
-      "flowSource": "东方财富",
-      "name": "梅雁吉祥",
+      "institution": {
+        "date": "2026-12-25",
+        "net": 22489026.12
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "吉大正元",
       "source": "腾讯",
-      "price": 2.79,
-      "prevClose": 2.89,
-      "open": 2.76,
-      "high": 3.04,
-      "low": 2.73,
+      "price": 27.52,
+      "prevClose": 25.96,
+      "open": 27.52,
+      "high": 27.52,
+      "low": 27.52,
       "trend": true,
       "signals": [],
       "averages": [
-        2.642,
-        2.555,
-        2.449
+        25.176,
+        24.016,
+        23.578
       ],
-      "change": -3.46,
-      "recentHigh": 3.04,
-      "stabilizeLow": 2.73,
+      "change": 6.01,
+      "recentHigh": 27.52,
+      "stabilizeLow": 22.4,
       "stabilizeDate": "2026-12-29",
-      "gain10d": 19.74,
-      "gain20d": 16.25,
-      "gain30d": 13.41,
-      "trigger10d": 4.58,
-      "headroom10d": 64.2,
-      "boardsLeft10d": 5,
-      "trigger30d": 7.44,
-      "headroom30d": 166.7,
-      "boardsLeft30d": 10,
-      "recentDips": 1,
-      "regularDips": 1,
+      "gain10d": 28.06,
+      "gain20d": 47.72,
+      "gain30d": 76.75,
+      "trigger10d": 44.1,
+      "headroom10d": 60.2,
+      "boardsLeft10d": 4,
+      "trigger30d": 44.88,
+      "headroom30d": 63.1,
+      "boardsLeft30d": 5,
+      "recentDips": 0,
+      "regularDips": 0,
       "deepDips": 0,
-      "weakStreak": 1,
+      "weakStreak": 0,
       "isLimitDown": false,
       "downStreak": 0,
       "oneWordDownStreak": 0,
@@ -4116,66 +3955,60 @@
       "sealed": false
     },
     {
-      "rank": 49,
-      "code": "603906",
-      "heat": 1155096.0,
+      "rank": 46,
+      "code": "605255",
+      "heat": 1215653.0,
       "heatRatio": 0.19,
-      "popularityTag": null,
+      "popularityTag": "2天1板",
       "concepts": [
-        "钠离子电池",
-        "动力电池回收"
+        "汽车热管理",
+        "长安汽车概念"
       ],
       "popDays": 2,
       "popTrail": [
         {
-          "date": "2026-12-28",
-          "rank": 20
+          "date": "2026-12-29",
+          "rank": 48
         },
         {
-          "date": "2026-12-29",
-          "rank": 49
+          "date": "2026-12-30",
+          "rank": 46
         }
       ],
       "hits": [
-        "2026-12-25"
+        "2026-12-29"
       ],
       "leaders": [],
       "institution": null,
       "flow": null,
       "flowSource": null,
-      "name": "龙蟠科技",
+      "name": "天普股份",
       "source": "腾讯",
-      "price": 15.5,
-      "prevClose": 15.94,
-      "open": 15.75,
-      "high": 15.89,
-      "low": 14.81,
-      "trend": true,
-      "signals": [
-        {
-          "ma": 5,
-          "kind": "回踩",
-          "gap": 5.06
-        }
-      ],
+      "price": 24.8,
+      "prevClose": 27.1,
+      "open": 24.8,
+      "high": 24.8,
+      "low": 24.8,
+      "trend": false,
+      "signals": [],
       "averages": [
-        14.754,
-        14.309,
-        13.848
+        26.868,
+        34.205,
+        46.072
       ],
-      "change": -2.76,
-      "recentHigh": 16.4,
-      "stabilizeLow": 13.47,
-      "stabilizeDate": "2026-12-25",
-      "gain10d": 12.32,
-      "gain20d": 15.16,
-      "gain30d": 11.59,
-      "trigger10d": 27.78,
-      "headroom10d": 79.2,
-      "boardsLeft10d": 6,
-      "trigger30d": 40.59,
-      "headroom30d": 161.9,
-      "boardsLeft30d": 10,
+      "change": -8.49,
+      "recentHigh": 69.5,
+      "stabilizeLow": null,
+      "stabilizeDate": null,
+      "gain10d": -48.87,
+      "gain20d": -64.72,
+      "gain30d": -66.4,
+      "trigger10d": 96.58,
+      "headroom10d": 289.4,
+      "boardsLeft10d": 14,
+      "trigger30d": 199.32,
+      "headroom30d": 703.7,
+      "boardsLeft30d": 21,
       "recentDips": 1,
       "regularDips": 0,
       "deepDips": 1,
@@ -4187,20 +4020,152 @@
       "sealed": false
     },
     {
-      "rank": 50,
-      "code": "300674",
-      "heat": 1154541.0,
+      "rank": 47,
+      "code": "002645",
+      "heat": 1202459.0,
+      "heatRatio": 0.19,
+      "popularityTag": "4天2板",
+      "concepts": [
+        "稀土永磁",
+        "消费电子概念"
+      ],
+      "popDays": 2,
+      "popTrail": [
+        {
+          "date": "2026-12-29",
+          "rank": 43
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 47
+        }
+      ],
+      "hits": [
+        "2026-12-25",
+        "2026-12-28"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-25",
+        "net": 32688676.33
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "华宏科技",
+      "source": "腾讯",
+      "price": 14.73,
+      "prevClose": 15.2,
+      "open": 14.73,
+      "high": 14.73,
+      "low": 14.73,
+      "trend": true,
+      "signals": [],
+      "averages": [
+        14.134,
+        13.141,
+        12.668
+      ],
+      "change": -3.09,
+      "recentHigh": 15.63,
+      "stabilizeLow": 13.5,
+      "stabilizeDate": "2026-12-28",
+      "gain10d": 20.94,
+      "gain20d": 13.31,
+      "gain30d": 20.54,
+      "trigger10d": 24.24,
+      "headroom10d": 64.6,
+      "boardsLeft10d": 5,
+      "trigger30d": 35.97,
+      "headroom30d": 144.2,
+      "boardsLeft30d": 9,
+      "recentDips": 2,
+      "regularDips": 2,
+      "deepDips": 0,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 48,
+      "code": "002607",
+      "heat": 1199252.0,
       "heatRatio": 0.19,
       "popularityTag": null,
       "concepts": [
+        "职业教育",
+        "乡村振兴"
+      ],
+      "popDays": 2,
+      "popTrail": [
+        {
+          "date": "2026-12-29",
+          "rank": 45
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 48
+        }
+      ],
+      "hits": [],
+      "leaders": [],
+      "institution": null,
+      "flow": null,
+      "flowSource": null,
+      "name": "中公教育",
+      "source": "腾讯",
+      "price": 0.75,
+      "prevClose": 0.83,
+      "open": 0.75,
+      "high": 0.75,
+      "low": 0.75,
+      "trend": false,
+      "signals": [],
+      "averages": [
+        0.93,
+        1.155,
+        1.321
+      ],
+      "change": -9.64,
+      "recentHigh": 1.65,
+      "stabilizeLow": null,
+      "stabilizeDate": null,
+      "gain10d": -48.28,
+      "gain20d": -50.66,
+      "gain30d": -51.3,
+      "trigger10d": 2.86,
+      "headroom10d": 281.3,
+      "boardsLeft10d": 14,
+      "trigger30d": 4.5,
+      "headroom30d": 500.0,
+      "boardsLeft30d": 18,
+      "recentDips": 7,
+      "regularDips": 1,
+      "deepDips": 6,
+      "weakStreak": 7,
+      "isLimitDown": true,
+      "downStreak": 6,
+      "oneWordDownStreak": 5,
+      "unsealedLimitDown": false,
+      "sealed": false
+    },
+    {
+      "rank": 49,
+      "code": "688561",
+      "heat": 1185421.0,
+      "heatRatio": 0.19,
+      "popularityTag": "2天1板",
+      "concepts": [
         "数字货币",
-        "财税数字化"
+        "数据安全"
       ],
       "popDays": 1,
       "popTrail": [
         {
-          "date": "2026-12-29",
-          "rank": 50
+          "date": "2026-12-30",
+          "rank": 49
         }
       ],
       "hits": [],
@@ -4209,14 +4174,86 @@
       "flow": null,
       "flowSource": null,
       "excluded": true
+    },
+    {
+      "rank": 50,
+      "code": "003040",
+      "heat": 1164367.0,
+      "heatRatio": 0.19,
+      "popularityTag": null,
+      "concepts": [
+        "电子身份证",
+        "数字货币"
+      ],
+      "popDays": 4,
+      "popTrail": [
+        {
+          "date": "2026-12-25",
+          "rank": 25
+        },
+        {
+          "date": "2026-12-28",
+          "rank": 26
+        },
+        {
+          "date": "2026-12-29",
+          "rank": 47
+        },
+        {
+          "date": "2026-12-30",
+          "rank": 50
+        }
+      ],
+      "hits": [
+        "2026-12-03",
+        "2026-12-24"
+      ],
+      "leaders": [],
+      "institution": {
+        "date": "2026-12-28",
+        "net": 4198328.56
+      },
+      "flow": null,
+      "flowSource": null,
+      "name": "楚天龙",
+      "source": "腾讯",
+      "price": 14.0,
+      "prevClose": 14.39,
+      "open": 14.0,
+      "high": 14.0,
+      "low": 14.0,
+      "trend": false,
+      "signals": [],
+      "averages": [
+        14.072,
+        13.132,
+        13.337
+      ],
+      "change": -2.71,
+      "recentHigh": 15.78,
+      "stabilizeLow": 13.45,
+      "stabilizeDate": "2026-12-29",
+      "gain10d": 17.55,
+      "gain20d": 12.72,
+      "gain30d": 24.0,
+      "trigger10d": 24.44,
+      "headroom10d": 74.6,
+      "boardsLeft10d": 5,
+      "trigger30d": 32.31,
+      "headroom30d": 130.8,
+      "boardsLeft30d": 8,
+      "recentDips": 3,
+      "regularDips": 1,
+      "deepDips": 2,
+      "weakStreak": 1,
+      "isLimitDown": false,
+      "downStreak": 0,
+      "oneWordDownStreak": 0,
+      "unsealedLimitDown": false,
+      "sealed": false
     }
   ],
   "history": [
-    {
-      "day": "2026-12-16",
-      "count": 29,
-      "repeat": 5
-    },
     {
       "day": "2026-12-17",
       "count": 43,
@@ -4261,6 +4298,11 @@
       "day": "2026-12-29",
       "count": 52,
       "repeat": 7
+    },
+    {
+      "day": "2026-12-30",
+      "count": 5,
+      "repeat": 3
     }
   ]
 }
